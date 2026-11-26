@@ -1,0 +1,694 @@
+import type { View } from '../shared/types';
+import { art, brand, closeDialog, esc, home, isRoomDialogOpen, showDialog } from './presentation';
+
+const $ = document.getElementById('app')!;
+const toast = document.getElementById('toast')!;
+
+interface SavedSession {
+  code: string;
+  pid: string;
+}
+
+let V: View | null = null;
+let ws: WebSocket | undefined;
+let name = localStorage.getItem('ad-name') || '';
+let amt = 1;
+let key = '';
+let pick = -1;
+let lastPhase = '';
+let tt = 0;
+let reconnectTimer = 0;
+let connectWatchdog = 0;
+let isDisconnected = false;
+let copyFeedback: 'link' | 'code' | '' = '';
+let copyFeedbackTimer = 0;
+let pendingSubmit: { t: string; name: string; code: string } | null = null;
+let pendingSubmitTimer = 0;
+
+function extractRoomCode(raw: string): string {
+  const s = raw.trim();
+  const match = s.match(/[?&](?:room|code)=([A-Za-z0-9]{4})\b/i);
+  if (match) return match[1].toUpperCase();
+  const clean = s.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  return clean.length === 4 ? clean : s.toUpperCase().slice(0, 4);
+}
+
+function urlRoomCode(): string {
+  const p = new URLSearchParams(location.search);
+  const c = (p.get('room') || p.get('code') || '').trim().toUpperCase();
+  return /^[A-Z0-9]{4}$/.test(c) ? c : '';
+}
+
+function inviteUrl(code: string): string {
+  const u = new URL(location.href);
+  u.search = '';
+  u.hash = '';
+  u.searchParams.set('room', code);
+  return u.toString();
+}
+
+function syncRoomUrl(code: string) {
+  const u = new URL(location.href);
+  u.searchParams.delete('code');
+  if (code) u.searchParams.set('room', code);
+  else u.searchParams.delete('room');
+  const next = u.pathname + u.search + u.hash;
+  if (next !== location.pathname + location.search + location.hash) {
+    history.replaceState(null, '', next);
+  }
+}
+
+function getSavedSession(): SavedSession | null {
+  try {
+    const raw = sessionStorage.getItem('ad-s');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.code === 'string' && typeof parsed.pid === 'string') return parsed;
+  } catch {
+    // ignore corrupt storage
+  }
+  return null;
+}
+
+const initialUrlCode = urlRoomCode();
+const initialSession = getSavedSession();
+let pendingRejoin = Boolean(initialSession && (!initialUrlCode || initialUrlCode === initialSession.code));
+let handledInitialInvite = false;
+
+const send = (o: object) => ws?.readyState === WebSocket.OPEN && ws.send(JSON.stringify(o));
+
+function say(t: string) {
+  toast.textContent = t;
+  toast.classList.add('on');
+  clearTimeout(tt);
+  tt = window.setTimeout(() => toast.classList.remove('on'), 3200);
+}
+
+async function copyText(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fall through to execCommand fallback
+    }
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function handleCopy(kind: 'link' | 'code', text: string, okMsg: string, failMsg: string) {
+  copyText(text).then(ok => {
+    if (!ok) return say(failMsg);
+    copyFeedback = kind;
+    clearTimeout(copyFeedbackTimer);
+    copyFeedbackTimer = window.setTimeout(() => {
+      copyFeedback = '';
+      draw();
+    }, 2000);
+    draw();
+    say(okMsg);
+  });
+}
+
+async function openInvite(code: string) {
+  try {
+    const res = await fetch(`./api/room?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+    const info = await res.json();
+    if (!info?.ok) {
+      say(`Party ${code} wasn't found or has closed.`);
+      syncRoomUrl('');
+      return;
+    }
+    if (info.phase !== 'lobby') {
+      say(`Party ${code} has already started.`);
+      syncRoomUrl('');
+      return;
+    }
+    if (info.players >= info.max) {
+      say(`Party ${code} is full (${info.players}/${info.max} players).`);
+      syncRoomUrl('');
+      return;
+    }
+    showDialog('open-join', name, 0, {
+      code,
+      subtitle: `${info.host}'s party · ${info.players}/${info.max} players · ${info.theme}`,
+    });
+  } catch {
+    showDialog('open-join', name, 0, { code });
+  }
+}
+
+function clearPendingSubmit() {
+  pendingSubmit = null;
+  clearTimeout(pendingSubmitTimer);
+  const btn = document.querySelector<HTMLButtonElement>('dialog[open] form[data-room] button[type="submit"], dialog[open] form[data-room] button.primary');
+  if (btn) {
+    btn.disabled = false;
+    const form = btn.closest('form');
+    if (form?.dataset.room === 'join') btn.textContent = 'Join room';
+    else if (form?.dataset.room === 'create') btn.textContent = 'Create room';
+  }
+}
+
+function scheduleReconnect(delayMs = 800) {
+  clearTimeout(reconnectTimer);
+  reconnectTimer = window.setTimeout(() => {
+    if (location.protocol === 'http:' || location.protocol === 'https:') connect();
+  }, delayMs);
+}
+
+function ensureConnected() {
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  connect();
+}
+
+function connect() {
+  clearTimeout(reconnectTimer);
+  clearTimeout(connectWatchdog);
+  const prev = ws;
+  if (prev && (prev.readyState === WebSocket.OPEN || prev.readyState === WebSocket.CONNECTING)) return;
+
+  let socket: WebSocket;
+  try {
+    socket = new WebSocket(new URL('./', location.href).href.replace(/^http/, 'ws'));
+  } catch {
+    isDisconnected = true;
+    scheduleReconnect(1200);
+    return;
+  }
+  ws = socket;
+  connectWatchdog = window.setTimeout(() => {
+    if (ws === socket && socket.readyState === WebSocket.CONNECTING) {
+      try {
+        socket.close();
+      } catch {
+        // ignore
+      }
+    }
+  }, 4500);
+
+  socket.onopen = () => {
+    if (ws !== socket) return;
+    clearTimeout(connectWatchdog);
+    const wasDisconnected = isDisconnected;
+    isDisconnected = false;
+    if (pendingSubmit) {
+      const req = pendingSubmit;
+      clearPendingSubmit();
+      send(req);
+      return;
+    }
+    const s = getSavedSession();
+    const uCode = urlRoomCode();
+    if (s && (V || !uCode || uCode === s.code)) {
+      send({ t: 'rejoin', code: s.code, pid: s.pid });
+    } else if (uCode && !handledInitialInvite) {
+      handledInitialInvite = true;
+      openInvite(uCode);
+    }
+    if (wasDisconnected && V) say('Reconnected.');
+    draw();
+  };
+  socket.onmessage = e => {
+    if (ws !== socket) return;
+    const m = JSON.parse(e.data);
+    if (m.err) {
+      pendingRejoin = false;
+      clearPendingSubmit();
+      const inForm = isRoomDialogOpen();
+      const error = document.querySelector<HTMLElement>('dialog[open] .form-error');
+      if (error) {
+        error.hidden = false;
+        error.textContent = m.err;
+      } else {
+        say(m.err);
+      }
+      if (m.fatal) {
+        const failedCode = getSavedSession()?.code || urlRoomCode();
+        sessionStorage.removeItem('ad-s');
+        V = null;
+        document.title = 'Auction Draft';
+        if (inForm && m.reason === 'no-room') return;
+        if (m.reason === 'no-seat' && failedCode) {
+          draw();
+          openInvite(failedCode);
+          return;
+        }
+        syncRoomUrl('');
+        draw();
+      }
+      return;
+    }
+    pendingRejoin = false;
+    clearPendingSubmit();
+    if (isRoomDialogOpen()) closeDialog();
+    V = m;
+    pick = typeof m.myVote === 'number' ? m.myVote : -1;
+    sessionStorage.setItem('ad-s', JSON.stringify({ code: m.code, pid: m.pid }));
+    syncRoomUrl(m.code);
+    document.title =
+      m.phase === 'auction' && !m.sold && m.turn === m.you
+        ? 'Your bid! · Auction Draft'
+        : `Room ${m.code} · Auction Draft`;
+    draw();
+  };
+  socket.onclose = () => {
+    if (ws !== socket) return;
+    clearTimeout(connectWatchdog);
+    if (!isDisconnected && (V || pendingRejoin)) {
+      say('Connection lost. Reconnecting…');
+    }
+    isDisconnected = true;
+    scheduleReconnect(pendingSubmit ? 400 : 1000);
+  };
+}
+
+function joinNames(names: string[]) {
+  if (names.length <= 1) return names[0] || '';
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+}
+
+const previews: Record<string, string[]> = {
+  'Mixed collection': ['Hot air balloon ride', 'Burger', 'Games room', 'Classic vintage car'],
+  'Dream house': ['Mansion', 'Recording studio', 'Cinema room', 'Pool'],
+  'Food menu': ['Tacos', 'Pancakes', 'Pizza', 'Sushi'],
+};
+
+function bar(right: string) {
+  return `<div class="bar"><div class="bar-l">${brand()}${V ? `<span class="room-pill">Room ${V.code}</span>` : ''}</div><div class="r">${right}</div></div>`;
+}
+
+function lobby(v: View) {
+  const h = v.you === v.host;
+  const link = inviteUrl(v.code);
+  const allOnline = v.players.every(p => p.on);
+  const hostName = v.players[v.host]?.name || 'the host';
+  const statusText = !allOnline
+    ? 'Waiting for disconnected players to reconnect (or remove them).'
+    : v.players.length < 3
+      ? `Need ${3 - v.players.length} more player${3 - v.players.length === 1 ? '' : 's'} to start.`
+      : h
+        ? 'You are the host. Start when everyone is in.'
+        : `Waiting for ${esc(hostName)} to start.`;
+
+  return `<div class="wrap">${bar(
+    `<button class="btn ghost sm" id="help-btn" data-a="help">How to play</button><button class="btn ghost sm" id="leave-btn" data-a="leave">Leave</button>`,
+  )}<div class="two"><div class="panel lobby-settings">
+<p class="mute" style="margin:0 0 6px">Share this room code</p>
+<div class="code-row"><div class="code">${v.code}</div><button class="btn ghost sm" id="copy-code" data-a="copy-code">${copyFeedback === 'code' ? 'Copied!' : 'Copy code'}</button></div>
+<div class="invite-box"><label class="mute" for="inv-url">Invite link</label><div class="invite-row"><input id="inv-url" readonly value="${esc(link)}" aria-label="Invite link"><button class="btn sm" id="copy-link" data-a="copy-link">${copyFeedback === 'link' ? 'Copied!' : 'Copy invite link'}</button></div></div>
+<h2 style="margin:26px 0 14px">Theme</h2><div class="chips">${v.themes
+    .map(
+      (t, k) =>
+        `<button class="chip" id="theme-${k}" aria-pressed="${t === v.theme}" ${h ? `data-a="theme" data-v="${esc(t)}"` : 'disabled'}>${esc(t)}</button>`,
+    )
+    .join('')}</div>
+<div class="theme-preview">${(previews[v.theme] || [])
+    .map(n => {
+      const a = art(n);
+      return `<figure class="${a ? '' : 'text-only'}">${a}<figcaption>${esc(n)}</figcaption></figure>`;
+    })
+    .join('')}</div>
+<h3 style="margin:26px 0 12px">Rounds</h3><div class="chips">${[1, 3, 5]
+    .map(
+      n =>
+        `<button class="chip" id="rounds-${n}" aria-pressed="${n === v.rounds}" ${h ? `data-a="rounds" data-v="${n}"` : 'disabled'}>${n}</button>`,
+    )
+    .join('')}</div>
+<p class="mute">${statusText}</p>
+<div class="cta"><button class="btn big" id="start-btn" ${h && v.players.length >= 3 && allOnline ? '' : 'disabled'} data-a="start">Start round 1</button></div></div>
+<div class="panel players-panel"><h3 style="margin-bottom:14px">Players ${v.players.length}/8</h3><ul class="plist">${v.players
+    .map(
+      (p, i) => `<li class="${!p.on ? 'dim' : ''}"><span>${esc(p.name)}${i === v.you ? ' (you)' : ''}</span><span class="p-meta"><span class="mute">${
+        i === v.host ? 'Host' : p.reconnecting ? 'Reconnecting…' : !p.on ? 'Offline' : 'Ready'
+      }</span>${h && i !== v.you ? `<button class="link-btn" id="kick-${i}" data-a="kick" data-v="${i}">Remove</button>` : ''}</span></li>`,
+    )
+    .join('')}</ul></div></div></div>`;
+}
+
+function panel(v: View, p: View['players'][0], i: number) {
+  const full = p.slots.length === 4;
+  const turn = v.turn === i && !v.sold;
+  const mine = i === v.you;
+  const st = !p.on
+    ? p.reconnecting
+      ? 'Reconnecting…'
+      : 'Offline'
+    : full
+      ? 'Lineup full'
+      : turn
+        ? mine
+          ? 'Your turn'
+          : 'Bidding now'
+        : v.lead === i
+          ? 'Holding the bid'
+          : p.passed
+            ? 'Passed'
+            : 'Ready';
+
+  const rows = [0, 1, 2, 3]
+    .map(k => {
+      const s = p.slots[k];
+      return s
+        ? `<div class="pk">${art(s.t)}<span>${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`
+        : `<div class="pk e">0${k + 1} Empty pick</div>`;
+    })
+    .join('');
+
+  let my = '';
+  if (mine && !full && !v.sold) {
+    if (p.passed) {
+      my = `<div class="ctl-note mute">You passed on this lot.</div>`;
+    } else if (v.cap <= v.bid) {
+      my = `<div class="ctl"><div class="ctl-note">Max bid reached (<b>$${v.cap}</b>) — $1 kept per empty slot.</div><div class="btns" style="grid-template-columns:1fr"><button class="btn ghost" id="bid-pass" data-a="pass" ${turn ? '' : 'disabled'}>Pass</button></div></div>`;
+    } else {
+      const minBid = v.bid + 1;
+      const quick =
+        v.cap > minBid
+          ? `<div class="qstep"><button class="qbtn" id="bid-q2" data-a="q2" ${amt >= v.cap ? 'disabled' : ''}>+$2</button><button class="qbtn" id="bid-q5" data-a="q5" ${amt >= v.cap ? 'disabled' : ''}>+$5</button><button class="qbtn" id="bid-max" data-a="qmax" ${amt >= v.cap ? 'disabled' : ''}>Max $${v.cap}</button></div>`
+          : '';
+      my = `<div class="ctl"><div class="ctl-head"><label>Bid amount</label><span class="mute">Max $${v.cap}</span></div>
+      <div class="step"><button id="bid-dec" data-a="dec" aria-label="Lower bid" ${amt <= minBid ? 'disabled' : ''}>-</button><output>$${amt}</output><button id="bid-inc" data-a="inc" aria-label="Raise bid" ${amt >= v.cap ? 'disabled' : ''}>+</button></div>
+      ${quick}
+      <div class="btns"><button class="btn" id="bid-go" data-a="bid" ${turn ? '' : 'disabled'}>Bid $${amt}</button><button class="btn ghost" id="bid-pass" data-a="pass" ${turn ? '' : 'disabled'}>Pass</button></div></div>`;
+    }
+  }
+
+  return `<section class="pc${turn ? ' turn' : ''}${mine ? ' mine' : ''}${!p.on ? ' dim' : ''}"><div class="hd"><h3>${esc(p.name)}${mine ? ' (you)' : ''}</h3><b>$${p.money}</b></div><div class="st"><span>${st}</span><span>${v.rounds > 1 ? `${p.pts} pts · ` : ''}${p.slots.length}/4 picks</span></div>${rows}${my}</section>`;
+}
+
+function auction(v: View) {
+  const l = v.lot!;
+  const w = v.sold ? v.sold.w : -1;
+  const P = v.players;
+  const h = v.you === v.host;
+  if (`${l.n}:${v.bid}` !== key) {
+    key = `${l.n}:${v.bid}`;
+    amt = v.bid + 1;
+  }
+  amt = Math.max(v.bid + 1, Math.min(amt, Math.max(v.cap, v.bid + 1)));
+
+  const kick = v.sold
+    ? w >= 0
+      ? 'Sold'
+      : 'No bids. Back to the pile.'
+    : v.lead >= 0
+      ? 'Bidding is open'
+      : 'Opening bid is $1';
+
+  const priceText = v.sold && w < 0 ? '$0' : `$${v.sold ? v.sold.price : v.bid || 1}`;
+  const bidLabel = v.sold ? (w >= 0 ? 'Winning bid' : 'Unsold') : v.lead >= 0 ? 'Current bid' : 'Opening bid';
+  const leaderText = v.sold
+    ? w >= 0
+      ? esc(P[w].name)
+      : 'Goes to leftover pile'
+    : v.lead >= 0
+      ? esc(P[v.lead].name)
+      : 'No bids yet';
+
+  const line = v.sold
+    ? w >= 0
+      ? `<div class="kick ok">${esc(P[w].name)} wins | $${v.sold.price}</div>`
+      : ''
+    : v.turn === v.you
+      ? `<div class="turn-banner">Your turn to bid or pass</div>`
+      : v.turn >= 0
+        ? `<div class="mute">Waiting for ${esc(P[v.turn].name)}${P[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</div>`
+        : '';
+
+  const soldControls = v.sold
+    ? `<div class="timer-track" aria-hidden="true"><div class="timer-fill"></div></div>${h ? '<div><button class="btn" id="next-btn" data-a="next">Next lot</button></div>' : '<span class="mute">Next lot starting…</span>'}`
+    : '';
+
+  return `<div class="wrap">${bar(
+    `<span>Round ${v.round}/${v.rounds} · Lot ${String(l.n).padStart(2, '0')} of ${l.of}</span>${h && !v.sold ? '<button class="btn ghost sm" id="skip-btn" data-a="skip">Skip turn</button>' : ''}<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
+  )}
+<div class="hero">${art(l.name)}<div class="info"><span class="tag">${esc(v.theme)} · Round ${v.round}</span><div class="kick${w >= 0 ? ' ok' : ''}">${kick}</div><h2>${esc(l.name)}</h2>
+<div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${soldControls}</div></div>
+<div class="pg">${P.map((p, i) => panel(v, p, i)).join('')}</div></div>`;
+}
+
+function reveal(v: View) {
+  const rv = Math.min(v.rv, v.players.length - 1);
+  const p = v.players[rv];
+  const h = v.you === v.host;
+  const last = rv === v.players.length - 1;
+  return `<div class="wrap">${bar(
+    `<span>Round ${v.round}/${v.rounds} · Lineup ${rv + 1} of ${v.players.length}</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
+  )}<h2>${esc(p.name)}${rv === v.you ? ' (you)' : ''}</h2><p class="mute" style="margin-top:6px">$${p.money} unspent</p>
+<div class="cards">${p.slots
+    .map(s => `<div class="panel">${art(s.t)}<h3 style="margin-top:12px">${esc(s.t)}</h3><span class="mute">${s.p ? 'Won for $' + s.p : 'Leftover pick'}</span></div>`)
+    .join('')}</div>
+<div class="cta">${h ? `<button class="btn big" id="next-btn" data-a="next">${last ? 'Start voting' : 'Show ' + esc(v.players[rv + 1].name)}</button>` : '<span class="mute">The host is revealing lineups.</span>'}</div></div>`;
+}
+
+function vote(v: View) {
+  const waiting = v.players.filter(p => (p.on || p.reconnecting) && !p.voted);
+  const done = v.players.filter(p => (p.on || p.reconnecting) && p.voted).length;
+  const tot = done + waiting.length;
+  const waitText = waiting.length
+    ? `Waiting on ${joinNames(waiting.map(p => esc(p.name) + (p.reconnecting ? ' (reconnecting)' : '')))}`
+    : 'Tallying votes…';
+  return `<div class="wrap">${bar(
+    `<span>Round ${v.round}/${v.rounds} · ${done} of ${tot} voted</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
+  )}<h2>Which lineup works best as a whole?</h2><p class="mute">You can't vote for yourself. You can change your vote until everyone has voted · ${waitText}</p>
+<div class="cards">${v.players
+    .map((p, i) =>
+      i === v.you
+        ? ''
+        : `<button class="lc" id="vote-${i}" aria-pressed="${pick === i}" data-a="vote" data-v="${i}"><h3>${esc(p.name)}</h3><div class="vote-mosaic">${p.slots.map(s => art(s.t)).join('')}</div>${p.slots.map(s => `<div class="it"><span>${esc(s.t)}</span></div>`).join('')}</button>`,
+    )
+    .join('')}</div></div>`;
+}
+
+function results(v: View) {
+  const o = v.players.map((_, i) => i).sort((a, b) => v.votes![b] - v.votes![a]);
+  const top = v.votes![o[0]];
+  const ws_ = top > 0 ? o.filter(i => v.votes![i] === top) : [];
+  const h = v.you === v.host;
+  const headline = ws_.length
+    ? `${joinNames(ws_.map(i => esc(v.players[i].name)))} take${ws_.length > 1 ? '' : 's'} the round`
+    : 'No votes cast this round';
+  return `<div class="wrap">${bar(
+    `<span>Round ${v.round} of ${v.rounds}</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
+  )}<h2>${headline}</h2>
+${
+  ws_.length
+    ? `<div class="winner-picks">${ws_
+        .map(
+          i =>
+            `<div class="winner-block">${ws_.length > 1 ? `<div class="winner-name">${esc(v.players[i].name)}</div>` : ''}<div class="winner-lineup" aria-label="${esc(v.players[i].name)}">${v.players[i].slots
+              .map(s => `<figure>${art(s.t)}<figcaption>${esc(s.t)}</figcaption></figure>`)
+              .join('')}</div></div>`,
+        )
+        .join('')}</div>`
+    : ''
+}
+<div style="margin:26px 0">${o
+    .map(
+      i =>
+        `<div class="res"><span>${esc(v.players[i].name)}</span><i style="width:${top ? (v.votes![i] / top) * 100 : 0}%"></i><span class="${v.gain![i] === 3 ? 'win' : 'mute'}">${v.votes![i]} vote${v.votes![i] === 1 ? '' : 's'}, +${v.gain![i]}${v.rounds > 1 ? ` · ${v.players[i].pts} pts` : ''}</span></div>`,
+    )
+    .join('')}</div>
+<p class="mute">3 points for most votes, 1 for second.</p><div class="cta">${h ? `<button class="btn big" id="next-btn" data-a="next">${v.round < v.rounds ? 'Start round ' + (v.round + 1) : 'Final standings'}</button>` : '<span class="mute">Waiting for the host.</span>'}</div></div>`;
+}
+
+function final(v: View) {
+  const o = v.players.map((_, i) => i).sort((a, b) => v.players[b].pts - v.players[a].pts);
+  const topPts = v.players[o[0]].pts;
+  const champs = o.filter(i => v.players[i].pts === topPts);
+  const headline =
+    champs.length > 1
+      ? `${joinNames(champs.map(i => esc(v.players[i].name)))} tie for the win.`
+      : `${esc(v.players[champs[0]].name)} wins.`;
+  let rank = 1;
+  return `<div class="wrap">${bar(`<span>Final standings</span><button class="btn ghost sm" id="leave-btn" data-a="leave">Leave</button>`)}<h1 style="font-size:clamp(40px,8vw,84px)">${headline}</h1>
+<div style="margin:30px 0">${o
+    .map((i, r) => {
+      if (r > 0 && v.players[i].pts < v.players[o[r - 1]].pts) rank = r + 1;
+      const win = v.players[i].pts === topPts;
+      return `<div class="res" style="grid-template-columns:40px 1fr 110px"><span class="${win ? 'win' : 'mute'}">${rank}</span><span>${esc(v.players[i].name)}</span><span class="${win ? 'win' : 'mute'}">${v.players[i].pts} pts</span></div>`;
+    })
+    .join('')}</div>
+<div class="actions">${v.you === v.host ? '<button class="btn big" id="again-btn" data-a="again">Play again</button>' : '<span class="mute" style="align-self:center">Waiting for the host to start again.</span>'}<button class="btn ghost" id="leave-final" data-a="leave">Leave table</button></div></div>`;
+}
+
+function rejoiningScreen(code: string) {
+  return `<div class="wrap">${bar('')}<div class="panel" style="max-width:460px;margin:48px auto"><h2>Rejoining room ${esc(code)}…</h2><p class="mute" style="margin:10px 0 22px">Restoring your seat at the table.</p><button class="btn ghost" data-a="leave">Cancel and return home</button></div></div>`;
+}
+
+let previousBid = '';
+let previousScreen = '';
+function draw() {
+  const act = document.activeElement?.id;
+  const screen = V
+    ? [V.phase, V.round, V.lot?.n, V.phase === 'reveal' ? V.rv : '', V.sold ? 'sold' : ''].join('/')
+    : pendingRejoin
+      ? 'rejoining'
+      : 'home';
+  const entered = previousScreen !== screen;
+  previousScreen = screen;
+  if (!V) {
+    if (pendingRejoin && initialSession) {
+      if (entered) $.innerHTML = rejoiningScreen(initialSession.code);
+    } else if (entered) {
+      $.innerHTML = home();
+    }
+  } else {
+    if (V.phase !== lastPhase) {
+      lastPhase = V.phase;
+      pick = typeof V.myVote === 'number' ? V.myVote : -1;
+      window.scrollTo(0, 0);
+    }
+    $.innerHTML = { lobby, auction, reveal, vote, results, final }[V.phase](V);
+    if (entered) $.firstElementChild?.classList.add('enter');
+    const bidKey = screen + '/' + V.bid;
+    if (V.phase === 'auction' && V.bid && previousBid !== bidKey) document.getElementById('pr')?.classList.add('pop');
+    previousBid = bidKey;
+  }
+  if (act) document.getElementById(act)?.focus();
+}
+
+function leaveRoom() {
+  send({ t: 'leave' });
+  pendingRejoin = false;
+  sessionStorage.removeItem('ad-s');
+  syncRoomUrl('');
+  V = null;
+  pick = -1;
+  lastPhase = '';
+  document.title = 'Auction Draft';
+  closeDialog();
+  draw();
+}
+
+document.addEventListener('click', e => {
+  const target = e.target as HTMLElement;
+  if (target.id === 'inv-url') {
+    (target as HTMLInputElement).select();
+    return;
+  }
+  const b = target.closest('[data-a]') as HTMLButtonElement | null;
+  if (!b || b.disabled) return;
+  const a = b.dataset.a!;
+  const raw = b.dataset.v;
+  const n = Number(raw);
+  if (['open-create', 'open-join', 'collection', 'help'].includes(a)) {
+    if (a === 'open-create' || a === 'open-join') ensureConnected();
+    showDialog(a, name, n);
+  }
+  else if (a === 'dismiss') {
+    clearPendingSubmit();
+    closeDialog();
+  }
+  else if (a === 'ask-leave') showDialog('confirm-leave', name, 0);
+  else if (a === 'leave' || a === 'confirm-leave') leaveRoom();
+  else if (a === 'copy-link' && V) {
+    handleCopy('link', inviteUrl(V.code), 'Invite link copied.', 'Select and copy the invite link.');
+  } else if (a === 'copy-code' && V) {
+    const code = V.code;
+    handleCopy('code', code, `Room code ${code} copied.`, `Room code: ${code}`);
+  } else if (a === 'inc') {
+    amt++;
+    draw();
+  } else if (a === 'dec') {
+    amt--;
+    draw();
+  } else if (a === 'q2' && V) {
+    amt = Math.min(V.cap, amt + 2);
+    draw();
+  } else if (a === 'q5' && V) {
+    amt = Math.min(V.cap, amt + 5);
+    draw();
+  } else if (a === 'qmax' && V) {
+    amt = V.cap;
+    draw();
+  } else if (a === 'bid') {
+    send({ t: 'bid', v: amt });
+  } else {
+    if (a === 'vote') pick = n;
+    send({ t: a, v: raw !== undefined && raw !== '' && !isNaN(n) ? n : raw });
+    if (a === 'vote') draw();
+  }
+});
+
+document.addEventListener('paste', e => {
+  const target = e.target as HTMLInputElement;
+  if (target?.id !== 'cd') return;
+  const text = e.clipboardData?.getData('text');
+  if (!text) return;
+  const code = extractRoomCode(text);
+  if (code.length === 4) {
+    e.preventDefault();
+    target.value = code;
+  }
+});
+
+document.addEventListener('submit', e => {
+  const form = e.target as HTMLFormElement;
+  if (!form.dataset.room) return;
+  e.preventDefault();
+  const data = new FormData(form);
+  const error = form.querySelector<HTMLElement>('.form-error')!;
+  name = String(data.get('name') || '').trim();
+  if (!name) {
+    error.hidden = false;
+    error.textContent = 'Please enter your name.';
+    form.querySelector<HTMLInputElement>('#nm')?.focus();
+    return;
+  }
+  localStorage.setItem('ad-name', name);
+  const code = extractRoomCode(String(data.get('code') || ''));
+  if (form.dataset.room === 'join' && code.length !== 4) {
+    error.hidden = false;
+    error.textContent = 'Enter a 4-letter room code.';
+    form.querySelector<HTMLInputElement>('#cd')?.focus();
+    return;
+  }
+  error.hidden = true;
+  const payload = { t: form.dataset.room, name, code };
+  if (ws?.readyState === WebSocket.OPEN) {
+    send(payload);
+    return;
+  }
+  pendingSubmit = payload;
+  const btn = form.querySelector<HTMLButtonElement>('button.primary');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Connecting…';
+  }
+  ensureConnected();
+  clearTimeout(pendingSubmitTimer);
+  pendingSubmitTimer = window.setTimeout(() => {
+    if (!pendingSubmit) return;
+    clearPendingSubmit();
+    error.hidden = false;
+    error.textContent = 'Unable to connect to the server. Make sure it is running and try again.';
+  }, 5000);
+});
+
+document.getElementById('dialog')?.addEventListener('close', () => clearPendingSubmit());
+window.addEventListener('focus', ensureConnected);
+window.addEventListener('online', ensureConnected);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') ensureConnected();
+});
+
+draw();
+if (location.protocol === 'http:' || location.protocol === 'https:') connect();
