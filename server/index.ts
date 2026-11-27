@@ -4,7 +4,6 @@ import os from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { WebSocketServer, WebSocket } from 'ws';
-import { collections, photoUrl } from '../shared/collections';
 import { THEMES } from '../shared/themes';
 import type { View, Phase, Pick } from '../shared/types';
 
@@ -81,23 +80,27 @@ const shuffle = <T,>(a: T[]) => a.map(x => [Math.random(), x] as const).sort((a,
 const left = (p: P) => 4 - p.slots.length;
 const cap = (p: P) => p.money - (left(p) - 1); // keep $1 for every other empty slot
 
-const files = new Map([
-  ['/', 'index.html'],
-  ['/index.html', 'index.html'],
-  ['/app.js', 'app.js'],
-  ['/styles.css', 'styles.css'],
-]);
-for (const collection of collections) {
-  for (const lot of collection.lots) {
-    const filename = photoUrl(collection, lot);
-    files.set('/' + filename, filename);
-  }
-}
+const PUB_DIR = path.resolve(__dirname, '..', 'public');
+const { loadManifest, buildThemes, lookupPhoto, IMAGE_EXTS } = require('../lib/images') as {
+  loadManifest: () => { byName: Record<string, string>; byFolder: Record<string, Array<{ name: string; url: string }>> };
+  buildThemes: (m?: any) => Record<string, string[]>;
+  lookupPhoto: (m: any, name: string, theme?: string) => string;
+  IMAGE_EXTS: Set<string>;
+};
+const LIVE_MANIFEST = loadManifest();
+const LIVE_THEMES = buildThemes(LIVE_MANIFEST);
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
 };
 
 export function createAuctionServer(opts: ServerOptions = {}) {
@@ -243,7 +246,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       you: i,
       host: r.ps.findIndex(x => x.id === r.host),
       theme: r.theme,
-      themes: Object.keys(THEMES),
+      themes: Object.keys(LIVE_THEMES),
       round: r.round,
       rounds: r.rounds,
       lot: r.phase === 'auction' ? { n: r.idx + 1, of: r.items.length, name: r.items[r.idx] } : null,
@@ -344,7 +347,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
     for (const p of r.ps) {
       while (left(p) > 0 && pool.length) p.slots.push({ t: pool.pop()!, p: 0 });
     }
-    Object.assign(r, { phase: 'reveal', rv: 0, sold: null, turn: -1 });
+    Object.assign(r, { phase: 'vote', rv: 0, sold: null, turn: -1 });
     send(r);
   }
 
@@ -354,8 +357,11 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       p.slots = [];
       p.vote = -1;
     });
+    const list = LIVE_THEMES[r.theme] || THEMES[r.theme] || Object.values(LIVE_THEMES)[0];
+    const withPhoto = list.filter(x => Boolean(lookupPhoto(LIVE_MANIFEST, x, r.theme)));
+    const withoutPhoto = list.filter(x => !lookupPhoto(LIVE_MANIFEST, x, r.theme));
     Object.assign(r, {
-      items: shuffle(THEMES[r.theme]).slice(0, r.ps.length * 4 + 2),
+      items: [...shuffle(withPhoto), ...shuffle(withoutPhoto)].slice(0, r.ps.length * 4 + 2),
       pool: [],
       idx: -1,
       phase: 'auction',
@@ -488,7 +494,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
     const auction = r.phase === 'auction' && !r.sold;
     switch (m.t) {
       case 'theme':
-        if (host && r.phase === 'lobby' && THEMES[m.v]) r.theme = m.v;
+        if (host && r.phase === 'lobby' && (LIVE_THEMES[m.v] || THEMES[m.v])) r.theme = m.v;
         break;
       case 'rounds':
         if (host && r.phase === 'lobby' && [1, 3, 5].includes(m.v)) r.rounds = m.v;
@@ -546,7 +552,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
           return nextLot(r);
         }
         if (r.phase === 'reveal') {
-          if (++r.rv >= r.ps.length) r.phase = 'vote';
+          r.phase = 'vote';
         } else if (r.phase === 'results') {
           if (r.round < r.rounds) {
             r.round++;
@@ -603,19 +609,27 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       );
     }
 
-    const filename = files.get(u.pathname);
-    if (!filename) {
+    if (u.pathname === '/api/images') {
+      const manifest = loadManifest();
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(JSON.stringify({ byName: manifest.byName, byFolder: manifest.byFolder, themes: buildThemes(manifest) }));
+    }
+
+    const rel = u.pathname === '/' ? 'index.html' : u.pathname.replace(/^\/+/, '');
+    const full = path.resolve(PUB_DIR, rel);
+    if (!full.startsWith(PUB_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
       res.writeHead(404);
       return res.end('Not found');
     }
-    fs.readFile(path.join(__dirname, '..', 'public', filename), (err, data) => {
+    const ext = path.extname(full).toLowerCase();
+    fs.readFile(full, (err, data) => {
       if (err) {
         res.writeHead(500);
         return res.end('Asset unavailable');
       }
       res.writeHead(200, {
-        'Content-Type': TYPES[path.extname(filename)] || 'application/octet-stream',
-        'Cache-Control': filename.endsWith('.webp') ? 'public, max-age=86400' : 'no-cache',
+        'Content-Type': TYPES[ext] || 'application/octet-stream',
+        'Cache-Control': IMAGE_EXTS.has(ext) ? 'public, max-age=86400, stale-while-revalidate=604800' : 'no-cache',
       });
       res.end(data);
     });
