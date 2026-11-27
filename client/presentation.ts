@@ -152,6 +152,53 @@ export function brand() {
   return `<span class="brand">${icon('gavel')}Auction Draft</span>`;
 }
 
+export type ThemeMode = 'light' | 'dark';
+
+let themeMode: ThemeMode = (() => {
+  try {
+    const saved = localStorage.getItem('ad-theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
+  } catch {
+    // ignore storage errors
+  }
+  return 'light';
+})();
+
+export function getThemeMode(): ThemeMode {
+  return themeMode;
+}
+
+export function applyTheme() {
+  document.body.classList.toggle('dark', themeMode === 'dark');
+  document.documentElement.style.colorScheme = themeMode;
+}
+
+export function toggleThemeMode(): ThemeMode {
+  themeMode = themeMode === 'dark' ? 'light' : 'dark';
+  try {
+    localStorage.setItem('ad-theme', themeMode);
+  } catch {
+    // ignore storage errors
+  }
+  applyTheme();
+  return themeMode;
+}
+
+export function themeToggleButton(btnClass = 'btn ghost sm') {
+  const dark = themeMode === 'dark';
+  const sun =
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+  const moon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  return `<button type="button" class="${btnClass} theme-btn" id="theme-toggle-btn" data-a="toggle-theme" aria-pressed="${dark}" aria-label="${
+    dark ? 'Switch to light mode' : 'Switch to dark mode'
+  }"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${
+    dark ? sun : moon
+  }</svg><span>${dark ? 'Light' : 'Dark'}</span></button>`;
+}
+
+applyTheme();
+
 interface DisplayCollection {
   folder: string;
   title: string;
@@ -249,17 +296,17 @@ export function home() {
   const cols = getDisplayCollections();
   const totalLots = cols.reduce((sum, c) => sum + c.lots.length, 0);
   return `<div class="home-page"><header class="top"><div class="container nav">${brand()}
-    <button class="help-link" data-a="help">How to play</button></div></header>
+    <div class="nav-actions">${themeToggleButton('help-link nav-theme-btn')}<button class="help-link" data-a="help">How to play</button></div></div></header>
     <main class="container"><section class="landing">
       <div class="intro">
         <p class="hero-kicker">LIVE MULTIPLAYER PARTY DRAFT</p>
         <h1>Draft the XI.<br>Own the table.</h1>
-        <p class="lead">Outbid friends in live <b>1 · 2 · 3</b> gavel auctions. Build a <b>Full 11-a-side Football Squad (\$100 · Drag &amp; Drop 4-3-3)</b> with hidden bidders, or play 7-a-side across 14 categories and vote blind.</p>
+        <p class="lead">Outbid friends in live <b>1 · 2 · 3</b> gavel auctions. Collect <b>4 picks (\$20)</b> across classic categories, or draft a <b>Full 11-a-side Football Squad (\$100 · Drag &amp; Drop 4-3-3)</b> — then compare and vote blind.</p>
         <div class="actions"><button class="btn primary" data-a="open-create">Create room</button><button class="btn secondary" data-a="open-join">Join room</button></div>
         <div class="landing-badges">
           <span>Football Full XI · $100</span>
-          <span>7-a-side Draft · $40</span>
-          <span>1–2–3 Gavel · 3–8 Players</span>
+          <span>Party Draft · 4 Picks · $20</span>
+          <span>1–2–3 Gavel · AI Vote (+1)</span>
         </div>
       </div>
       ${homeShowcaseCard()}
@@ -300,7 +347,7 @@ export function showDialog(action: string, name: string, index: number, extras: 
       )
       .join('')}</div>`;
   } else if (action === 'help') {
-    content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or code with 2–7 friends.</li><li><b>Real 1 · 2 · 3 bidding.</b> Football squads draft 11 players with <b>$100</b>; 7-a-side categories use <b>$40</b>. Keep $1 per empty slot while identities stay hidden.</li><li><b>Build your FC XI.</b> Drag and drop drafted footballers across <b>4-3-3</b> (or switch formations) while the room bids. Leftovers fill empty spots for free.</li><li><b>Compare &amp; vote blind.</b> Compare full lineups side by side without names. Most votes earns 3 points, second earns 1.</li></ol>`;
+    content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or code with 2–7 friends.</li><li><b>Real 1 · 2 · 3 bidding.</b> Football squads draft 11 players with <b>$100</b>; all other categories draft 4 picks with <b>$20</b>. Keep $1 per empty slot while identities stay hidden.</li><li><b>Build your FC XI.</b> Drag and drop drafted footballers across <b>4-3-3</b> (or switch formations) while the room bids. Leftovers fill empty spots for free.</li><li><b>Compare &amp; vote blind.</b> Choose another lineup without knowing who drafted it, plus an impartial <b>AI Judge (+1 extra vote)</b>. Most votes earns 3 points, second earns 1.</li></ol>`;
   } else if (action === 'confirm-leave') {
     content = `<h2 id="dialog-title">Leave this table?</h2><p class="mute">The round is still underway. Your seat will be marked offline unless you rejoin with the link.</p><div class="actions" style="margin-top:22px"><button class="btn primary" data-a="confirm-leave">Leave table</button><button class="btn secondary" data-a="dismiss">Stay</button></div>`;
   } else {
