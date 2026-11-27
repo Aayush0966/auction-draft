@@ -93,20 +93,15 @@ async function main() {
       await act(turnP, 'pass');
     }
   }
-  check('auction finished', v.phase === 'reveal', v.phase);
+  const imgs = await (await fetch(`${B}/api/images`)).json();
+  check('/api/images lists all new themes', imgs?.themes?.Pokemon?.length >= 34 && imgs?.themes?.['Idaten Jump Bikes']?.length >= 34 && imgs?.themes?.['Doraemon Gadgets']?.length >= 34 && imgs?.themes?.['Cartoon characters']?.length >= 34, Object.keys(imgs?.themes || {}));
+  check('auction finished directly to vote', v.phase === 'vote', v.phase);
   check('cap enforcement was exercised', capChecked);
   check('everyone has 4 slots after leftovers fill', v.players.every(p => p.slots.length === 4), v.players.map(p => p.slots.length));
   const spent = v.players.reduce((s, p) => s + p.slots.reduce((a, x) => a + x.p, 0), 0);
   check('winning bids were paid', spent === bidLots.size && v.players.every(p => p.money === 20 - p.slots.reduce((a, x) => a + x.p, 0)), { spent, lots: bidLots.size });
 
-  // --- reveal + vote ----------------------------------------------------------
-  guard = 0;
-  while (guard++ < 20) {
-    v = await get(host.code, host.pid);
-    if (v.phase !== 'reveal') break;
-    await act(host, 'next');
-  }
-  check('reveal stepped through to vote', v.phase === 'vote', v.phase);
+  // --- vote -----------------------------------------------------------------
 
   const selfVote = await act(host, 'vote', hostView.you ?? 0);
   check('self-vote ignored', selfVote.phase === 'vote' && selfVote.myVote === -1, selfVote.myVote);

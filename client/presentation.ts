@@ -1,4 +1,27 @@
-import { collections, photoUrl, type Collection } from '../shared/collections';
+import catalog from '../shared/catalog.json';
+import initialManifest from '../lib/image-manifest.json';
+
+export interface LotEntry {
+  name: string;
+  url: string;
+}
+
+const ALIASES: Record<string, string> = {
+  'cinema room': 'home cinema',
+  pool: 'swimming pool',
+  'bowling lane': 'bowling alley',
+  chinese: 'chinese takeaway',
+  'rooftop garden': 'rooftop terrace',
+  'take copter': 'bamboo copter',
+  'bamboo copter take copter': 'bamboo copter',
+  'duplication clone yourself': 'duplication',
+  'your name anime movie': 'your name',
+  'scar lion king': 'scar',
+  'team rocket pokemon': 'team rocket',
+  'deku my hero academia': 'deku',
+  'tom and jerry one image together': 'tom and jerry',
+  'krishna little krishna': 'krishna',
+};
 
 const paths: Record<string, string> = {
   gavel: '<path d="m12.5 3 7 7-3 3-7-7zM5 21l-2-2 9-9 2 2zM13 21h8M15 18h4"/>',
@@ -12,37 +35,136 @@ export function icon(type: string) {
 export const esc = (s: unknown) =>
   String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+function slugify(s: string) {
+  return s
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/^\d+[-_\s]+/, '')
+    .replace(/[^a-z0-9]+/gi, ' ')
+    .trim()
+    .toLowerCase();
+}
+
 const photos = new Map<string, string>();
-for (const collection of collections) {
-  for (const lot of collection.lots) {
-    photos.set(lot.name.toLowerCase(), photoUrl(collection, lot));
+const byFolder = new Map<string, LotEntry[]>();
+const themeItems = new Map<string, string[]>();
+const preloaded = new Set<string>();
+
+export function mergeManifest(data: {
+  byName?: Record<string, string>;
+  byFolder?: Record<string, LotEntry[]>;
+  themes?: Record<string, string[]>;
+}) {
+  if (data.byName) {
+    for (const [k, v] of Object.entries(data.byName)) {
+      if (v) photos.set(k.toLowerCase(), v);
+    }
+  }
+  if (data.byFolder) {
+    for (const [folder, list] of Object.entries(data.byFolder)) {
+      byFolder.set(folder, list);
+    }
+  }
+  if (data.themes) {
+    for (const [t, items] of Object.entries(data.themes)) {
+      themeItems.set(t, items);
+    }
   }
 }
 
-const aliases: Record<string, string> = {
-  'Cinema room': 'home cinema',
-  'Pool': 'swimming pool',
-  'Bowling lane': 'bowling alley',
-  'Chinese': 'chinese takeaway',
-  'Rooftop garden': 'rooftop terrace',
-};
+mergeManifest(initialManifest as { byName: Record<string, string>; byFolder: Record<string, LotEntry[]> });
+for (const [t, items] of Object.entries(catalog.themes)) {
+  themeItems.set(t, items);
+}
 
-export function art(name: string) {
-  const photo = photos.get(aliases[name] || name.toLowerCase());
-  return photo ? `<div class="art"><img src="${photo}" alt="${esc(name)}"></div>` : '';
+export function getThemeItems(theme: string): string[] {
+  return themeItems.get(theme) || [];
+}
+
+export function photoFor(name: string, theme?: string): string {
+  const rawLower = String(name || '').trim().toLowerCase();
+  const slug = slugify(rawLower);
+  const alias = ALIASES[rawLower] || ALIASES[slug] || rawLower;
+  const aliasSlug = slugify(alias);
+
+  const folder = theme ? (catalog.themeFolders as Record<string, string> | undefined)?.[theme] : '';
+  if (folder) {
+    const list = byFolder.get(folder);
+    if (list) {
+      const hit = list.find(x => {
+        const xs = slugify(x.name);
+        return x.name.toLowerCase() === alias || xs === aliasSlug || xs === slug;
+      });
+      if (hit) return hit.url;
+    }
+  }
+
+  return photos.get(alias) || photos.get(aliasSlug) || photos.get(slug) || '';
+}
+
+export function hasPhoto(name: string, theme?: string): boolean {
+  return Boolean(photoFor(name, theme));
+}
+
+export function preloadImages(names: string[], theme?: string) {
+  for (const name of names) {
+    const photo = photoFor(name, theme);
+    if (!photo || preloaded.has(photo)) continue;
+    preloaded.add(photo);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = `./${photo}`;
+  }
+}
+
+export function art(name: string, theme?: string) {
+  const photo = photoFor(name, theme);
+  return photo
+    ? `<div class="art"><img src="./${esc(photo)}" alt="${esc(name)}" decoding="async" loading="eager"></div>`
+    : '';
 }
 
 export function brand() {
   return `<span class="brand">${icon('gavel')}Auction Draft</span>`;
 }
 
-function cover(c: Collection) {
-  return c.lots.find(l => l.file.slice(3) === c.cover)!;
+interface DisplayCollection {
+  folder: string;
+  title: string;
+  coverUrl: string;
+  lots: LotEntry[];
+}
+
+function getDisplayCollections(): DisplayCollection[] {
+  const out: DisplayCollection[] = [];
+  const seenFolders = new Set<string>();
+
+  for (const col of catalog.collections) {
+    seenFolders.add(col.folder);
+    const diskLots = byFolder.get(col.folder);
+    const lots: LotEntry[] =
+      diskLots && diskLots.length
+        ? diskLots
+        : col.lots.map(l => ({ name: l.name, url: `images/${col.folder}/${l.file}.webp` }));
+    if (!lots.length) continue;
+    const coverHit = lots.find(l => l.url.includes(col.cover)) || lots[0];
+    out.push({ folder: col.folder, title: col.title, coverUrl: coverHit.url, lots });
+  }
+
+  // Also include any newly populated theme folders (Pokemon, Powers, Heroes, etc.) once images are added
+  for (const [title, folder] of Object.entries(catalog.themeFolders || {})) {
+    if (seenFolders.has(folder)) continue;
+    seenFolders.add(folder);
+    const lots = byFolder.get(folder) || [];
+    if (!lots.length) continue;
+    out.push({ folder, title, coverUrl: lots[0].url, lots });
+  }
+
+  return out;
 }
 
 export function home() {
-  const garage = collections[3];
-  const featured = garage.lots.find(lot => lot.file === '02-classic-vintage-car')!;
+  const cols = getDisplayCollections();
+  const totalLots = cols.reduce((sum, c) => sum + c.lots.length, 0);
   return `<div class="home-page"><header class="top"><div class="container nav">${brand()}
     <button class="help-link" data-a="help">How to play</button></div></header>
     <main class="container"><section class="landing">
@@ -53,16 +175,16 @@ export function home() {
         <p class="game-facts">3–8 players · One device per player</p>
       </div>
       <figure class="feature">
-        <img src="${photoUrl(garage, featured)}" alt="A vintage sedan parked in the late afternoon sun" width="960" height="600" fetchpriority="high">
-        <figcaption><strong>${featured.name}</strong><span>${garage.title}</span></figcaption>
+        <img src="./images/dream-garage/02-classic-vintage-car.webp" alt="A vintage sedan parked in the late afternoon sun" width="960" height="600" fetchpriority="high" decoding="async">
+        <figcaption><strong>Classic vintage car</strong><span>Dream garage</span></figcaption>
       </figure>
     </section>
-    <section class="catalog"><div class="section-title"><h2>The lot catalogue</h2><span>${collections.reduce((sum, c) => sum + c.lots.length, 0)} lots</span></div>
-      <div class="collection-grid">${collections
+    <section class="catalog"><div class="section-title"><h2>The lot catalogue</h2><span>${totalLots} lots</span></div>
+      <div class="collection-grid">${cols
         .map(
           (c, i) => `<button class="collection" data-a="collection" data-v="${i}">
-        <div class="cover"><img src="${photoUrl(c, cover(c))}" alt=""></div>
-        <div class="collection-label"><strong>${c.title}</strong><small>${c.lots.length} lots</small></div></button>`,
+        <div class="cover"><img src="./${esc(c.coverUrl)}" alt="" loading="lazy" decoding="async"></div>
+        <div class="collection-label"><strong>${esc(c.title)}</strong><small>${c.lots.length} lots</small></div></button>`,
         )
         .join('')}</div>
     </section></main></div>`;
@@ -84,9 +206,10 @@ export function closeDialog() {
 export function showDialog(action: string, name: string, index: number, extras: DialogExtras = {}) {
   let content: string;
   if (action === 'collection') {
-    const c = collections[index];
-    content = `<h2 id="dialog-title">${c.title}</h2><p class="mute">20 lots in the mixed collection</p><div class="gallery">${c.lots
-      .map(l => `<figure><img loading="lazy" src="${photoUrl(c, l)}" alt=""><figcaption>${esc(l.name)}</figcaption></figure>`)
+    const cols = getDisplayCollections();
+    const c = cols[index] || cols[0];
+    content = `<h2 id="dialog-title">${esc(c.title)}</h2><p class="mute">${c.lots.length} lots in the mixed collection</p><div class="gallery">${c.lots
+      .map(l => `<figure><img loading="lazy" decoding="async" src="./${esc(l.url)}" alt=""><figcaption>${esc(l.name)}</figcaption></figure>`)
       .join('')}</div>`;
   } else if (action === 'help') {
     content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or four-letter code with 2–7 friends.</li><li><b>Bid or pass.</b> Start each round with $20. Keep at least $1 for each other empty slot.</li><li><b>Build your lineup.</b> Collect four picks. Leftover lots fill any empty slots for free.</li><li><b>Vote for a favorite.</b> Choose another player’s lineup. Most votes earns 3 points, second earns 1.</li></ol>`;
@@ -120,3 +243,16 @@ dialog.addEventListener('click', e => {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog();
   }
 });
+
+// Cleanly remove broken images instead of showing a broken image icon
+document.addEventListener(
+  'error',
+  e => {
+    const img = e.target as HTMLImageElement | null;
+    if (!img || img.tagName !== 'IMG') return;
+    const artBox = img.closest('.art');
+    if (artBox) artBox.remove();
+    else img.remove();
+  },
+  true,
+);
