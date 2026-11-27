@@ -88,6 +88,28 @@ export const collections = [
     { name: "Fire truck toy", file: '19-fire-truck-toy' },
     { name: "Horse carriage", file: '20-horse-carriage' },
   ] },
+  { folder: 'avengers', title: 'Avengers', icon: 'bolt', cover: 'iron-man', lots: [
+    { name: "Iron Man", file: '01-iron-man' },
+    { name: "Captain America", file: '02-captain-america' },
+    { name: "Thor", file: '03-thor' },
+    { name: "Hulk", file: '04-hulk' },
+    { name: "Black Widow", file: '05-black-widow' },
+    { name: "Hawkeye", file: '06-hawkeye' },
+    { name: "Spider-Man", file: '07-spider-man' },
+    { name: "Black Panther", file: '08-black-panther' },
+    { name: "Doctor Strange", file: '09-doctor-strange' },
+    { name: "Ant-Man", file: '10-ant-man' },
+    { name: "Scarlet Witch", file: '11-scarlet-witch' },
+    { name: "Vision", file: '12-vision' },
+    { name: "Captain Marvel", file: '13-captain-marvel' },
+    { name: "Falcon", file: '14-falcon' },
+    { name: "Winter Soldier", file: '15-winter-soldier' },
+    { name: "Loki", file: '16-loki' },
+    { name: "Thanos", file: '17-thanos' },
+    { name: "Star-Lord", file: '18-star-lord' },
+    { name: "Groot", file: '19-groot' },
+    { name: "Rocket Raccoon", file: '20-rocket-raccoon' },
+  ] },
 ] as const;
 
 export type Collection = typeof collections[number];
