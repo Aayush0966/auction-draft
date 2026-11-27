@@ -4,6 +4,27 @@ import initialManifest from '../lib/image-manifest.json';
 export interface LotEntry {
   name: string;
   url: string;
+  description?: string;
+}
+
+/**
+ * Small, clear one-line description for an item: the theme's own entry first,
+ * then any other category's entry for the same item, then a collection lot's
+ * own description. Returns '' when the item has no description.
+ */
+export function itemDescription(name: string, theme?: string): string {
+  const byTheme = (catalog as { itemDescriptions?: Record<string, Record<string, string>> }).itemDescriptions || {};
+  if (theme && byTheme[theme]?.[name]) return byTheme[theme][name];
+  const alias = ALIASES[String(name || '').trim().toLowerCase()];
+  for (const byItem of Object.values(byTheme)) {
+    if (byItem[name]) return byItem[name];
+    if (alias && byItem[alias]) return byItem[alias];
+  }
+  for (const col of catalog.collections) {
+    const lot = col.lots.find(l => l.name === name || (alias && l.name.toLowerCase() === alias));
+    if (lot && 'description' in lot && lot.description) return String(lot.description);
+  }
+  return '';
 }
 
 const ALIASES: Record<string, string> = {
@@ -143,8 +164,12 @@ function getDisplayCollections(): DisplayCollection[] {
     const diskLots = byFolder.get(col.folder);
     const lots: LotEntry[] =
       diskLots && diskLots.length
-        ? diskLots
-        : col.lots.map(l => ({ name: l.name, url: `images/${col.folder}/${l.file}.webp` }));
+        ? diskLots.map(l => ({ ...l, description: l.description || itemDescription(l.name, col.title) || undefined }))
+        : col.lots.map(l => ({
+            name: l.name,
+            url: `images/${col.folder}/${l.file}.webp`,
+            description: 'description' in l ? String(l.description || '') || undefined : undefined,
+          }));
     if (!lots.length) continue;
     const coverHit = lots.find(l => l.url.includes(col.cover)) || lots[0];
     out.push({ folder: col.folder, title: col.title, coverUrl: coverHit.url, lots });
@@ -154,8 +179,9 @@ function getDisplayCollections(): DisplayCollection[] {
   for (const [title, folder] of Object.entries(catalog.themeFolders || {})) {
     if (seenFolders.has(folder)) continue;
     seenFolders.add(folder);
-    const lots = byFolder.get(folder) || [];
-    if (!lots.length) continue;
+    const rawLots = byFolder.get(folder) || [];
+    if (!rawLots.length) continue;
+    const lots = rawLots.map(l => ({ ...l, description: l.description || itemDescription(l.name, title) || undefined }));
     out.push({ folder, title, coverUrl: lots[0].url, lots });
   }
 
@@ -209,7 +235,10 @@ export function showDialog(action: string, name: string, index: number, extras: 
     const cols = getDisplayCollections();
     const c = cols[index] || cols[0];
     content = `<h2 id="dialog-title">${esc(c.title)}</h2><p class="mute">${c.lots.length} lots in the mixed collection</p><div class="gallery">${c.lots
-      .map(l => `<figure><img loading="lazy" decoding="async" src="./${esc(l.url)}" alt=""><figcaption>${esc(l.name)}</figcaption></figure>`)
+      .map(
+        l =>
+          `<figure><img loading="lazy" decoding="async" src="./${esc(l.url)}" alt=""><figcaption>${esc(l.name)}${l.description ? `<small>${esc(l.description)}</small>` : ''}</figcaption></figure>`,
+      )
       .join('')}</div>`;
   } else if (action === 'help') {
     content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or four-letter code with 2–7 friends.</li><li><b>Bid or pass.</b> Start each round with $20. Keep at least $1 for each other empty slot.</li><li><b>Build your lineup.</b> Collect four picks. Leftover lots fill any empty slots for free.</li><li><b>Vote for a favorite.</b> Choose another player’s lineup. Most votes earns 3 points, second earns 1.</li></ol>`;
