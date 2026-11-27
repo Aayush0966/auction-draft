@@ -114,9 +114,9 @@ async function main() {
   }
   v = await get(host.code, host.pid);
   check('all voted -> results', v.phase === 'results', v.phase);
-  check('tally: 1 vote each', Array.isArray(v.votes) && v.votes.every(x => x === 1), v.votes);
-  check('tally: tied top shares 3 pts each', Array.isArray(v.gain) && v.gain.every(x => x === 3), v.gain);
-  check('points applied', v.players.every(p => p.pts === 3), v.players.map(p => p.pts));
+  const totalVotes = Array.isArray(v.votes) ? v.votes.reduce((s, x) => s + x, 0) : 0;
+  check('AI extra vote picks a valid best lineup (+1 vote)', v.aiVote >= 0 && v.aiVote < players.length && typeof v.aiReason === 'string' && v.aiReason.length > 0 && totalVotes === players.length + 1, { aiVote: v.aiVote, aiReason: v.aiReason, votes: v.votes });
+  check('tally breaks cyclic tie with AI +1 vote & awards points cleanly', v.votes[v.aiVote] === 2 && v.gain[v.aiVote] === 3 && v.players[v.aiVote].pts === 3 && v.players.every((p, idx) => p.pts === v.gain[idx]), { votes: v.votes, gain: v.gain, pts: v.players.map(p => p.pts) });
 
   v = await act(host, 'next');
   check('results -> final (1 round)', v.phase === 'final', v.phase);
@@ -130,6 +130,46 @@ async function main() {
   await act(host, 'slots', 7);
   v = await get(host.code, host.pid);
   check('host can switch back to 7-a-side ($40)', v.slots === 7 && v.players.every(p => p.money === 40), v.slots);
+
+  // --- football 11-a-side ($100, popular first, pitch swap & hidden opponent rosters) ---
+  await act(host, 'theme', 'Football players');
+  await act(host, 'rounds', 1);
+  v = await get(host.code, host.pid);
+  check('football auto-switches to 11-a-side $100', v.theme === 'Football players' && v.slots === 11 && v.budget === 100 && v.players.every(p => p.money === 100), { slots: v.slots, budget: v.budget });
+  v = await act(host, 'start');
+  const ratings = require('../shared/catalog.json').footballRatings;
+  check('football starts with Tier-1 popular player & all 96 players in lot', v.phase === 'auction' && v.lot?.of === 96 && ratings[v.lot?.name]?.tier === 1 && v.players.every(p => p.pitch === undefined || v.players.indexOf(p) === v.you), { lot: v.lot });
+  for (let g = 0; g < 900; g++) {
+    v = await get(host.code, host.pid);
+    if (v.phase !== 'auction') break;
+    if (v.sold) {
+      await act(host, 'next');
+      continue;
+    }
+    const tp = players[v.turn];
+    const tv = await get(tp.code, tp.pid);
+    if (tv.phase !== 'auction' || tv.sold || tv.turn !== tv.you) continue;
+    if (tv.bid === 0) await act(tp, 'bid', 2);
+    else await act(tp, 'pass');
+    // Check opponent slots hidden during football bidding once first win lands, plus test pitch swap/formation
+    const checkOther = await get(bob.code, bob.pid);
+    if (checkOther.phase === 'auction' && checkOther.players[checkOther.you].slots.length >= 1) {
+      const myIdx = checkOther.players[checkOther.you].pitch.findIndex(x => x >= 0);
+      const otherIdx = (myIdx + 1) % 11;
+      await act(bob, 'formation', '4-2-3-1');
+      await act(bob, 'swap', { a: myIdx, b: otherIdx });
+    }
+  }
+  v = await get(bob.code, bob.pid);
+  check('football finished to vote with 11-slot squads & formation persisted', v.phase === 'vote' && v.players.every(p => p.slots.length === 11) && v.players[v.you].formation === '4-2-3-1', { phase: v.phase, formation: v.players[v.you].formation, counts: v.players.map(p => p.slots.length) });
+  check('football vote exposes opponent full XI for comparison', v.players.every(p => p.slots.every(s => !!s.t) && Array.isArray(p.pitch) && p.pitch.length === 11));
+  for (let k = 0; k < players.length; k++) {
+    const pv = await get(players[k].code, players[k].pid);
+    await act(players[k], 'vote', (pv.you + 1) % players.length);
+  }
+  await act(host, 'next'); // results -> final
+  v = await act(host, 'again');
+  check('football play again -> lobby', v.phase === 'lobby' && v.players.length === 3, v.phase);
 
   // --- kick + leave -----------------------------------------------------------
   const carolIdx = v.players.findIndex(p => p.name === 'Carol');

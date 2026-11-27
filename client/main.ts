@@ -1,5 +1,15 @@
 import type { View } from '../shared/types';
 import {
+  DEFAULT_FORMATION,
+  FORMATION_NAMES,
+  footballMeta,
+  getFormationNodes,
+  isFootballTheme,
+  resolvePitch,
+  shortCardName,
+  slotChemistry,
+} from '../shared/football';
+import {
   art,
   brand,
   closeDialog,
@@ -10,6 +20,7 @@ import {
   isRoomDialogOpen,
   itemDescription,
   mergeManifest,
+  photoFor,
   preloadImages,
   showDialog,
 } from './presentation';
@@ -40,6 +51,16 @@ let mutEpoch = 0;
 let pendingBtn = '';
 let lastRenderSig = '';
 let lastLotKey = '';
+let soundOn = localStorage.getItem('ad-snd') !== '0';
+let selectedPitchIdx = -1;
+let draggingPitchIdx = -1;
+let compareIdx = -1;
+let soldAnchorKey = '';
+let soldAnchorPerf = 0;
+let soldBaseMs = 0;
+let lastHammerBeat = 0;
+let hammerTimer = 0;
+let audioCtx: AudioContext | null = null;
 
 function extractRoomCode(raw: string): string {
   const s = raw.trim();
@@ -238,6 +259,21 @@ function handleView(m: any, fromMutation = false) {
   clearPendingSubmit();
   if (fromMutation) pendingBtn = '';
   if (isRoomDialogOpen()) closeDialog();
+  const nextSoldKey = m.phase === 'auction' && m.sold && m.lot ? `${m.round}/${m.lot.n}/sold` : '';
+  if (nextSoldKey && nextSoldKey !== soldAnchorKey) {
+    soldAnchorKey = nextSoldKey;
+    soldAnchorPerf = performance.now();
+    soldBaseMs = Number(m.soldElapsedMs) || 0;
+    lastHammerBeat = 0;
+  } else if (!nextSoldKey) {
+    soldAnchorKey = '';
+    soldBaseMs = 0;
+    lastHammerBeat = 0;
+  }
+  if (m.phase !== V?.phase || m.round !== V?.round) {
+    selectedPitchIdx = -1;
+    compareIdx = -1;
+  }
   V = m;
   if (fromMutation || m.phase !== 'vote' || pick < 0) {
     pick = typeof m.myVote === 'number' ? m.myVote : -1;
@@ -399,12 +435,199 @@ function bar(right: string) {
   return `<div class="bar"><div class="bar-l">${brand()}${V ? `<span class="room-pill">Room ${V.code}</span>` : ''}</div><div class="r">${right}</div></div>`;
 }
 
+function playGavelSound(beat: 1 | 2 | 3, won: boolean) {
+  if (!soundOn) return;
+  try {
+    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    if (!audioCtx) audioCtx = new Ctor();
+    if (audioCtx.state === 'suspended') void audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = beat === 3 && won ? 'triangle' : 'sine';
+    const startFreq = beat === 1 ? 185 : beat === 2 ? 225 : won ? 520 : 140;
+    const endFreq = beat === 1 ? 75 : beat === 2 ? 90 : won ? 260 : 65;
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, now + (beat === 3 ? 0.24 : 0.12));
+    gain.gain.setValueAtTime(beat === 3 ? 0.16 : 0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (beat === 3 ? 0.28 : 0.14));
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.3);
+  } catch {
+    // Ignore autoplay/WebAudio blocks cleanly
+  }
+}
+
+function soldProgress(v: View) {
+  const duration = v.soldDurationMs || 4500;
+  const elapsed = soldAnchorKey ? soldBaseMs + Math.max(0, performance.now() - soldAnchorPerf) : v.soldElapsedMs || 0;
+  const beat: 1 | 2 | 3 = elapsed < duration / 3 ? 1 : elapsed < (duration * 2) / 3 ? 2 : 3;
+  const pct = Math.min(100, Math.round((elapsed / duration) * 100));
+  const won = Boolean(v.sold && v.sold.w >= 0);
+  const label = beat === 1 ? (won ? 'GOING ONCE…' : 'NO BIDS…') : beat === 2 ? (won ? 'GOING TWICE…' : 'FINAL CALL…') : won ? 'SOLD!' : 'UNSOLD';
+  return { beat, pct, label, won };
+}
+
+function hammerStageHtml(v: View) {
+  if (!v.sold) {
+    return `<div class="gavel-bar ready" aria-label="Auction call sequence"><span class="gavel-step"><b>1</b> Once</span><span class="gavel-step"><b>2</b> Twice</span><span class="gavel-step"><b>3</b> Sold</span></div>`;
+  }
+  const { beat, pct, label, won } = soldProgress(v);
+  if (beat > lastHammerBeat) {
+    lastHammerBeat = beat;
+    playGavelSound(beat, won);
+  }
+  const step = (n: 1 | 2 | 3, text: string) =>
+    `<span class="gavel-step${beat === n ? ' active' : beat > n ? ' done' : ''}" data-beat="${n}"><b>${n}</b> ${text}</span>`;
+  return `<div class="gavel-bar live${beat === 3 ? (won ? ' sold' : ' unsold') : ''}" data-hammer-stage><div class="gavel-steps">${step(1, won ? 'Once' : 'No bid')}${step(2, won ? 'Twice' : 'Call')}${step(3, won ? 'SOLD!' : 'Unsold')}</div><div class="gavel-meta"><strong class="gavel-call-text">${label}</strong><div class="gavel-progress"><i class="gavel-progress-fill" style="width:${pct}%"></i></div></div></div>`;
+}
+
+function syncHammerTicker() {
+  if (!V || V.phase !== 'auction' || !V.sold) {
+    if (hammerTimer) {
+      clearInterval(hammerTimer);
+      hammerTimer = 0;
+    }
+    return;
+  }
+  if (hammerTimer) return;
+  hammerTimer = window.setInterval(() => {
+    if (!V || V.phase !== 'auction' || !V.sold) {
+      clearInterval(hammerTimer);
+      hammerTimer = 0;
+      return;
+    }
+    const stage = document.querySelector<HTMLElement>('[data-hammer-stage]');
+    if (!stage) return;
+    const { beat, pct, label, won } = soldProgress(V);
+    if (beat > lastHammerBeat) {
+      lastHammerBeat = beat;
+      playGavelSound(beat, won);
+    }
+    stage.classList.toggle('sold', beat === 3 && won);
+    stage.classList.toggle('unsold', beat === 3 && !won);
+    const call = stage.querySelector<HTMLElement>('.gavel-call-text');
+    if (call) call.textContent = label;
+    const fill = stage.querySelector<HTMLElement>('.gavel-progress-fill');
+    if (fill) fill.style.width = `${pct}%`;
+    stage.querySelectorAll<HTMLElement>('.gavel-step').forEach(el => {
+      const n = Number(el.dataset.beat);
+      el.classList.toggle('active', n === beat);
+      el.classList.toggle('done', beat > n);
+    });
+  }, 90);
+}
+
+function soundToggleButton() {
+  return `<button class="btn ghost sm" id="sound-btn" data-a="toggle-sound" title="Toggle auctioneer gavel sound">${soundOn ? 'Sound: On' : 'Sound: Off'}</button>`;
+}
+
+interface PitchRenderOpts {
+  player: View['players'][0];
+  theme: string;
+  interactive?: boolean;
+  compact?: boolean;
+  title?: string;
+  actionHtml?: string;
+}
+
+function renderPitch(opts: PitchRenderOpts) {
+  const { player, theme, interactive = false, compact = false, title, actionHtml = '' } = opts;
+  const formation = player.formation || DEFAULT_FORMATION;
+  const nodes = getFormationNodes(formation);
+  const assignment = resolvePitch(player.pitch, player.slots.length, 11);
+  const drafted = player.slots.length;
+  const spent = player.slots.reduce((s, x) => s + (x.p || 0), 0);
+  const avgOvr = drafted
+    ? Math.round(player.slots.reduce((s, x) => s + footballMeta(x.t).ovr, 0) / drafted)
+    : 0;
+
+  const cardsHtml = nodes
+    .map((node, nodeIdx) => {
+      const slotIdx = assignment[nodeIdx];
+      const selected = interactive && selectedPitchIdx === nodeIdx;
+      const pickItem = slotIdx >= 0 ? player.slots[slotIdx] : null;
+      if (pickItem) {
+        const meta = footballMeta(pickItem.t);
+        const chem = slotChemistry(meta.pos, node);
+        const photo = photoFor(pickItem.t, theme);
+        const initials = esc(
+          pickItem.t
+            .split(/\s+/)
+            .map(w => w[0] || '')
+            .join('')
+            .slice(0, 2)
+            .toUpperCase(),
+        );
+        const cardInner = `<div class="fc-card-top"><span class="fc-ovr">${meta.ovr}</span><span class="fc-pos">${esc(meta.pos)}</span><i class="fc-chem ${chem}" title="${chem === 'exact' ? 'Natural position' : chem === 'line' ? 'Close role fit' : 'Out of position'}"></i></div>
+          <div class="fc-card-face">${photo ? `<img src="./${esc(photo)}" alt="${esc(pickItem.t)}" decoding="sync" loading="eager">` : `<span class="fc-crest">${initials}</span>`}</div>
+          <div class="fc-card-name">${esc(shortCardName(pickItem.t))}</div>
+          <div class="fc-card-foot"><span>${esc(node.label)}</span><b>${pickItem.p ? '$' + pickItem.p : 'FREE'}</b></div>`;
+        if (interactive) {
+          return `<button type="button" class="fc-node filled${selected ? ' selected' : ''}" style="left:${node.x}%;top:${node.y}%" draggable="true" data-pitch-idx="${nodeIdx}" data-a="pitch-slot" data-v="${nodeIdx}" aria-label="${esc(pickItem.t)} (${meta.pos}) in ${esc(node.label)} — drag or tap to move">${cardInner}</button>`;
+        }
+        return `<div class="fc-node filled" style="left:${node.x}%;top:${node.y}%" title="${esc(pickItem.t)} (${meta.pos} · OVR ${meta.ovr})">${cardInner}</div>`;
+      }
+
+      const emptyInner = `<span class="fc-empty-pos">${esc(node.label)}</span><span class="fc-empty-plus">+</span>`;
+      if (interactive) {
+        return `<button type="button" class="fc-node empty${selected ? ' selected' : ''}" style="left:${node.x}%;top:${node.y}%" data-pitch-idx="${nodeIdx}" data-a="pitch-slot" data-v="${nodeIdx}" aria-label="Empty ${esc(node.label)} position">${emptyInner}</button>`;
+      }
+      return `<div class="fc-node empty" style="left:${node.x}%;top:${node.y}%"><span>${esc(node.label)}</span></div>`;
+    })
+    .join('');
+
+  const head = title || !compact
+    ? `<div class="fc-pitch-head">
+        <div>
+          <h3>${title || 'Your Starting XI'}</h3>
+          <div class="fc-pitch-stats"><span>${drafted}/11 players</span><span>Formation ${esc(formation)}</span><span>Avg OVR ${avgOvr || '—'}</span><span>$${spent} spent · $${player.money} left</span></div>
+        </div>
+        ${actionHtml}
+      </div>`
+    : '';
+
+  const formationBar = interactive
+    ? `<div class="fc-form-bar"><div class="fc-form-chips">${FORMATION_NAMES.map(
+        f => `<button type="button" class="chip sm-chip" aria-pressed="${f === formation}" data-a="formation" data-v="${f}">${f}</button>`,
+      ).join('')}</div><span class="fc-drag-hint">${
+        selectedPitchIdx >= 0
+          ? 'Tap another slot to move/swap (or tap again to cancel).'
+          : 'Drag cards onto any position — or tap two slots to swap.'
+      }</span></div>`
+    : '';
+
+  return `<div class="fc-pitch-panel${compact ? ' compact' : ''}">
+    ${head}
+    ${formationBar}
+    <div class="fc-pitch" role="region" aria-label="${esc(formation)} football formation pitch">
+      <svg class="pitch-svg" viewBox="0 0 600 720" preserveAspectRatio="none" aria-hidden="true">
+        <defs><pattern id="fc-turf-${compact ? 'c' : 'f'}" width="600" height="120" patternUnits="userSpaceOnUse"><rect width="600" height="60" fill="#103925"/><rect y="60" width="600" height="60" fill="#0d3120"/></pattern></defs>
+        <rect width="600" height="720" fill="url(#fc-turf-${compact ? 'c' : 'f'})"/>
+        <rect x="18" y="18" width="564" height="684" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="2.5"/>
+        <line x1="18" y1="360" x2="582" y2="360" stroke="rgba(255,255,255,.26)" stroke-width="2.5"/>
+        <circle cx="300" cy="360" r="74" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="2.5"/>
+        <circle cx="300" cy="360" r="4" fill="rgba(255,255,255,.35)"/>
+        <rect x="140" y="18" width="320" height="106" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="2.5"/>
+        <rect x="218" y="18" width="164" height="42" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+        <rect x="140" y="596" width="320" height="106" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="2.5"/>
+        <rect x="218" y="660" width="164" height="42" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+      </svg>
+      ${cardsHtml}
+    </div>
+  </div>`;
+}
+
 function lobby(v: View) {
   const h = v.you === v.host;
   const link = inviteUrl(v.code);
   const allOnline = v.players.every(p => p.on);
   const hostName = v.players[v.host]?.name || 'the host';
-  const slots = v.slots || 7;
+  const football = isFootballTheme(v.theme);
+  const slots = v.slots || (football ? 11 : 7);
   const themeCount = getThemeItems(v.theme).length;
   const needSlots = v.players.length * slots;
   const tooFewItems = themeCount < needSlots;
@@ -416,10 +639,24 @@ function lobby(v: View) {
     : v.players.length < 3
       ? `Need ${3 - v.players.length} more player${3 - v.players.length === 1 ? '' : 's'} to start.`
       : tooFewItems
-        ? `${esc(v.theme)} has ${themeCount} items (${needSlots} needed for ${v.players.length} players at ${slots} picks). Choose Football players, Mixed collection, or switch to 4 picks.`
+        ? football
+          ? `${esc(v.theme)} supports up to ${Math.floor(themeCount / slots)} managers in 11-a-side.`
+          : `${esc(v.theme)} has ${themeCount} items (${needSlots} needed for ${v.players.length} players at ${slots} picks). Switch to 4 picks or another category.`
         : h
           ? 'You are the host. Start when everyone is in.'
           : `Waiting for ${esc(hostName)} to start.`;
+
+  const sizeSection = football
+    ? `<h3 class="sec-h-sm">Squad Format</h3><div class="chips"><span class="chip fc-mode-pill" aria-pressed="true">Full XI · 11 players · $100 · Drag &amp; Drop Pitch</span></div>`
+    : `<h3 class="sec-h-sm">Lineup size</h3><div class="chips">${[
+        { v: 7, label: '7-a-side ($40)' },
+        { v: 4, label: '4 picks ($20)' },
+      ]
+        .map(
+          opt =>
+            `<button class="chip" id="slots-${opt.v}" aria-pressed="${opt.v === slots}" ${h ? `data-a="slots" data-v="${opt.v}"` : 'disabled'}>${opt.label}</button>`,
+        )
+        .join('')}</div>`;
 
   return `<div class="wrap">${bar(
     `<button class="btn ghost sm" id="help-btn" data-a="help">How to play</button><button class="btn ghost sm" id="leave-btn" data-a="leave">Leave</button>`,
@@ -443,15 +680,7 @@ function lobby(v: View) {
       return `<figure class="${a ? '' : 'text-only'}">${a}<figcaption>${esc(n)}</figcaption></figure>`;
     })
     .join('')}</div>
-<h3 class="sec-h-sm">Lineup size</h3><div class="chips">${[
-    { v: 7, label: '7-a-side ($40)' },
-    { v: 4, label: '4 picks ($20)' },
-  ]
-    .map(
-      opt =>
-        `<button class="chip" id="slots-${opt.v}" aria-pressed="${opt.v === slots}" ${h ? `data-a="slots" data-v="${opt.v}"` : 'disabled'}>${opt.label}</button>`,
-    )
-    .join('')}</div>
+${sizeSection}
 <h3 class="sec-h-sm">Rounds</h3><div class="chips">${[1, 3, 5]
     .map(
       n =>
@@ -506,9 +735,12 @@ function buildBidConsole(v: View, labels: string[]) {
   }
 
   const minBid = v.bid + 1;
+  const highBudget = (v.budget || 40) >= 80;
   const quick =
     v.cap > minBid
-      ? `<div class="qstep"><button class="qbtn" id="bid-q2" data-a="q2" ${amt >= v.cap ? 'disabled' : ''}>+$2</button><button class="qbtn" id="bid-q5" data-a="q5" ${amt >= v.cap ? 'disabled' : ''}>+$5</button><button class="qbtn" id="bid-max" data-a="qmax" ${amt >= v.cap ? 'disabled' : ''}>Max $${v.cap}</button></div>`
+      ? `<div class="qstep"><button class="qbtn" id="bid-q2" data-a="q2" ${amt >= v.cap ? 'disabled' : ''}>+$2</button><button class="qbtn" id="bid-q5" data-a="q5" ${amt >= v.cap ? 'disabled' : ''}>+$5</button>${
+          highBudget ? `<button class="qbtn" id="bid-q10" data-a="q10" ${amt >= v.cap ? 'disabled' : ''}>+$10</button>` : ''
+        }<button class="qbtn" id="bid-max" data-a="qmax" ${amt >= v.cap ? 'disabled' : ''}>Max $${v.cap}</button></div>`
       : '';
 
   return `<section class="bid-console${turn ? ' active' : ''}">
@@ -535,7 +767,7 @@ function updateControlsInPlace() {
   if (bidGo && pendingBtn !== 'bid-go') bidGo.textContent = `Bid $${amt}`;
   const dec = document.getElementById('bid-dec') as HTMLButtonElement | null;
   if (dec) dec.disabled = amt <= minBid;
-  for (const id of ['bid-inc', 'bid-q2', 'bid-q5', 'bid-max']) {
+  for (const id of ['bid-inc', 'bid-q2', 'bid-q5', 'bid-q10', 'bid-max']) {
     const el = document.getElementById(id) as HTMLButtonElement | null;
     if (el) el.disabled = amt >= V.cap;
   }
@@ -589,18 +821,50 @@ function panel(v: View, p: View['players'][0], i: number, label: string) {
   return `<section class="pc${turn ? ' turn' : ''}${mine ? ' mine' : ''}${leading ? ' leading' : ''}${!p.on ? ' dim' : ''}"><div class="hd"><h3>${esc(label)}</h3><b>$${p.money}</b></div><div class="st"><span class="${stClass}">${st}</span><span class="pk-meta">${v.rounds > 1 ? `${p.pts} pts · ` : ''}${p.slots.length}/${maxSlots} picks</span></div><div class="pk-list">${rows}</div></section>`;
 }
 
+function footballBidderStrip(v: View, order: number[], labels: string[]) {
+  const maxSlots = v.slots || 11;
+  return `<div class="fc-bidders" aria-label="Bidders at the table">${order
+    .map(i => {
+      const p = v.players[i];
+      const mine = i === v.you;
+      const turn = v.turn === i && !v.sold;
+      const lead = !v.sold && v.lead === i;
+      const status = !p.on
+        ? p.reconnecting
+          ? 'Reconnecting'
+          : 'Offline'
+        : p.slots.length >= maxSlots
+          ? 'Full XI'
+          : turn
+            ? mine
+              ? 'Your turn'
+              : 'On deck'
+            : lead
+              ? 'Holding bid'
+              : p.passed
+                ? 'Passed'
+                : 'Ready';
+      return `<div class="fc-bidder${mine ? ' mine' : ''}${turn ? ' turn' : ''}${lead ? ' lead' : ''}${!p.on ? ' dim' : ''}">
+        <div class="fc-bidder-top"><b>${esc(labels[i])}</b><span>$${p.money}</span></div>
+        <div class="fc-bidder-bot"><span class="st-pill${turn ? ' turn' : lead ? ' lead' : ''}">${status}</span><small>${p.slots.length}/${maxSlots}</small></div>
+      </div>`;
+    })
+    .join('')}</div>`;
+}
+
 function auction(v: View) {
   const l = v.lot!;
   const w = v.sold ? v.sold.w : -1;
   const P = v.players;
   const h = v.you === v.host;
+  const football = isFootballTheme(v.theme);
   const { order, labels } = auctionOrderAndLabels(v);
   if (`${l.n}:${v.bid}` !== key) {
     key = `${l.n}:${v.bid}`;
     amt = v.bid + 1;
   }
   amt = Math.max(v.bid + 1, Math.min(amt, Math.max(v.cap, v.bid + 1)));
-  preloadImages([l.name, ...P.flatMap(p => p.slots.map(s => s.t))], v.theme);
+  preloadImages([l.name, ...P.flatMap(p => p.slots.filter(s => s.t).map(s => s.t))], v.theme);
 
   const kick = v.sold
     ? w >= 0
@@ -631,22 +895,59 @@ function auction(v: View) {
   const advancing = pendingBtn === 'next-btn';
   const skipping = pendingBtn === 'skip-btn';
   const soldControls = v.sold
-    ? `<div class="timer-track" aria-hidden="true"><div class="timer-fill"></div></div>${
+    ? `${
         h
           ? `<div><button class="btn${advancing ? ' busy' : ''}" id="next-btn" data-a="next" ${advancing ? 'disabled' : ''}>${advancing ? 'Advancing…' : 'Next lot'}</button></div>`
           : '<span class="mute">Next lot starting…</span>'
       }`
     : '';
 
-  return `<div class="wrap">${bar(
-    `<span class="round-pill">Round ${v.round}/${v.rounds} · Lot ${String(l.n).padStart(2, '0')}/${l.of}</span>${
-      h && !v.sold
-        ? `<button class="btn ghost sm${skipping ? ' busy' : ''}" id="skip-btn" data-a="skip" ${skipping ? 'disabled' : ''}>${skipping ? 'Skipping…' : 'Skip turn'}</button>`
-        : ''
-    }<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
-  )}
-<div class="hero">${art(l.name, v.theme)}<div class="info"><div class="info-meta"><span class="tag">${esc(v.theme)} · Round ${v.round}</span><span class="kick-pill${w >= 0 ? ' ok' : ''}">${kick}</span></div><h2>${esc(l.name)}</h2>${itemDescription(l.name, v.theme) ? `<p class="lot-desc">${esc(itemDescription(l.name, v.theme))}</p>` : ''}
-<div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${soldControls}</div></div>
+  const fMeta = football ? footballMeta(l.name) : null;
+  const lotPhotoHtml = art(l.name, v.theme);
+  const heroArt =
+    lotPhotoHtml ||
+    (football && fMeta
+      ? `<div class="art fc-crest-hero"><div class="fc-hero-shield"><span class="fc-hero-ovr">${fMeta.ovr}</span><span class="fc-hero-pos">${esc(fMeta.pos)}</span><b>${esc(
+          l.name
+            .split(/\s+/)
+            .map(s => s[0] || '')
+            .join('')
+            .slice(0, 2)
+            .toUpperCase(),
+        )}</b><small>${fMeta.tier === 1 ? 'ICON / SUPERSTAR' : fMeta.tier === 2 ? 'STAR' : 'FIRST XI'}</small></div></div>`
+      : '');
+  const metaBadge =
+    football && fMeta
+      ? `<span class="tag">${esc(v.theme)} · ${fMeta.pos} · OVR ${fMeta.ovr}${fMeta.tier === 1 ? ' · Top Star' : ''}</span>`
+      : `<span class="tag">${esc(v.theme)} · Round ${v.round}</span>`;
+
+  const topControls = `<span class="round-pill">Round ${v.round}/${v.rounds} · Lot ${String(l.n).padStart(2, '0')}/${l.of}</span>${
+    h && !v.sold
+      ? `<button class="btn ghost sm${skipping ? ' busy' : ''}" id="skip-btn" data-a="skip" ${skipping ? 'disabled' : ''}>${skipping ? 'Skipping…' : 'Skip turn'}</button>`
+      : ''
+  }${soundToggleButton()}<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`;
+
+  const heroBox = `<div class="hero${football ? ' fc-spotlight' : ''}">${heroArt}<div class="info"><div class="info-meta">${metaBadge}<span class="kick-pill${w >= 0 ? ' ok' : ''}">${kick}</span></div><h2>${esc(l.name)}</h2>${itemDescription(l.name, v.theme) ? `<p class="lot-desc">${esc(itemDescription(l.name, v.theme))}</p>` : ''}
+<div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${hammerStageHtml(v)}${soldControls}</div></div>`;
+
+  if (football) {
+    const me = P[v.you];
+    return `<div class="wrap fc-wrap">${bar(topControls)}
+    <div class="fc-stage">
+      <div class="fc-bid-col">
+        ${heroBox}
+        ${buildBidConsole(v, labels)}
+      </div>
+      <div class="fc-pitch-col">
+        ${me ? renderPitch({ player: me, theme: v.theme, interactive: true, title: 'Your Starting XI' }) : ''}
+      </div>
+    </div>
+    ${footballBidderStrip(v, order, labels)}
+    </div>`;
+  }
+
+  return `<div class="wrap">${bar(topControls)}
+${heroBox}
 ${buildBidConsole(v, labels)}
 <div class="pg">${order.map(i => panel(v, P[i], i, labels[i])).join('')}</div></div>`;
 }
@@ -672,15 +973,75 @@ function vote(v: View) {
   const waiting = v.players.filter(p => (p.on || p.reconnecting) && !p.voted);
   const done = v.players.filter(p => (p.on || p.reconnecting) && p.voted).length;
   const tot = done + waiting.length;
+  const football = isFootballTheme(v.theme);
   const waitText = waiting.length
     ? `Waiting on ${joinNames(waiting.map(p => esc(p.name) + (p.reconnecting ? ' (reconnecting)' : '')))}`
     : 'Tallying votes…';
-  preloadImages(v.players.flatMap(p => p.slots.map(s => s.t)), v.theme);
+  preloadImages(v.players.flatMap(p => p.slots.filter(s => s.t).map(s => s.t)), v.theme);
 
   const others = seededOrder(
     `${v.code}:${v.round}:${v.you}`,
     v.players.map((_, i) => i).filter(i => i !== v.you),
   );
+
+  if (football) {
+    if (compareIdx < 0 || !others.includes(compareIdx)) {
+      compareIdx = pick >= 0 && others.includes(pick) ? pick : others[0] ?? -1;
+    }
+    const labelMap = new Map<number, string>();
+    others.forEach((pi, idx) => labelMap.set(pi, `Lineup ${idx + 1}`));
+    const voteCards = others
+      .map((i, idx) => {
+        const p = v.players[i];
+        const avgOvr = p.slots.length
+          ? Math.round(p.slots.reduce((s, x) => s + footballMeta(x.t).ovr, 0) / p.slots.length)
+          : 0;
+        const chosen = pick === i;
+        const comparing = compareIdx === i;
+        const topStars = p.slots.slice(0, 4).map(s => art(s.t, v.theme)).join('');
+        return `<article class="lc${chosen ? ' win-card' : ''}${comparing ? ' comparing' : ''}" id="vote-${i}" aria-pressed="${chosen}">
+          <div class="lc-head"><h3>Lineup ${idx + 1}</h3><span class="st-pill${chosen ? ' turn' : ''}">${p.formation || '4-3-3'} · OVR ${avgOvr}</span></div>
+          ${topStars ? `<div class="vote-mosaic">${topStars}</div>` : ''}
+          <div class="fc-vote-actions">
+            <button type="button" class="btn ghost sm" data-a="compare" data-v="${i}">${comparing ? 'Comparing' : 'Compare XI'}</button>
+            <button type="button" class="btn sm" data-a="vote" data-v="${i}">${chosen ? 'Voted' : 'Vote'}</button>
+          </div>
+          ${p.slots.slice(0, 11).map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${footballMeta(s.t).pos} · ${footballMeta(s.t).ovr}</small></div>`).join('')}
+        </article>`;
+      })
+      .join('');
+
+    const me = v.players[v.you];
+    const comparePlayer = compareIdx >= 0 ? v.players[compareIdx] : null;
+    const compareLabel = compareIdx >= 0 ? labelMap.get(compareIdx) || 'Opponent' : '';
+    const comparePanel =
+      comparePlayer && me
+        ? `<section class="fc-compare-deck">
+            <div class="fc-compare-col">
+              ${renderPitch({
+                player: comparePlayer,
+                theme: v.theme,
+                title: `${compareLabel} (${comparePlayer.formation || '4-3-3'})`,
+                actionHtml: `<button type="button" class="btn sm" data-a="vote" data-v="${compareIdx}">${pick === compareIdx ? 'Voted for XI' : `Vote for ${compareLabel}`}</button>`,
+              })}
+            </div>
+            <div class="fc-compare-col">
+              ${renderPitch({
+                player: me,
+                theme: v.theme,
+                title: `Your Starting XI ($${me.money} left)`,
+              })}
+            </div>
+          </section>`
+        : '';
+
+    return `<div class="wrap fc-wrap">${bar(
+      `<span class="round-pill">Round ${v.round}/${v.rounds} · ${done} of ${tot} voted</span>${soundToggleButton()}<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
+    )}<h2>Compare XIs &amp; vote blind</h2><p class="mute" style="margin-top:8px">Player names stay hidden during voting. Select any opponent squad to compare head-to-head with your pitch · ${waitText}</p>
+    ${comparePanel}
+    <h3 class="sec-h">All Anonymous Squads</h3>
+    <div class="cards">${voteCards}</div></div>`;
+  }
 
   const voteCards = others
     .map((i, idx) => {
@@ -710,6 +1071,7 @@ function results(v: View) {
   const top = v.votes![o[0]];
   const ws_ = top > 0 ? o.filter(i => v.votes![i] === top) : [];
   const h = v.you === v.host;
+  const football = isFootballTheme(v.theme);
   const advancing = pendingBtn === 'next-btn';
   const headline = ws_.length
     ? `${joinNames(ws_.map(i => esc(v.players[i].name)))} take${ws_.length > 1 ? '' : 's'} the round`
@@ -719,34 +1081,55 @@ function results(v: View) {
       const p = v.players[i];
       const votes = v.votes![i];
       const isWin = v.gain![i] === 3 && top > 0;
-      return `<article class="lc${isWin ? ' win-card' : ''}"><div class="lc-head"><h3>${esc(p.name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</h3><span class="st-pill${isWin ? ' turn' : ''}">${votes} vote${votes === 1 ? '' : 's'}</span></div><div class="vote-mosaic">${p.slots.map(s => art(s.t, v.theme)).join('')}</div>${p.slots
+      const isAiPick = v.aiVote === i;
+      return `<article class="lc${isWin ? ' win-card' : ''}${isAiPick ? ' ai-card' : ''}"><div class="lc-head"><h3>${esc(p.name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</h3><div class="lc-badges">${isAiPick ? '<span class="ai-vote-pill">AI Pick +1</span>' : ''}<span class="st-pill${isWin ? ' turn' : ''}">${votes} vote${votes === 1 ? '' : 's'}</span></div></div><div class="vote-mosaic">${p.slots.map(s => art(s.t, v.theme)).join('')}</div>${p.slots
         .map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${s.p ? '$' + s.p : 'Free'}</small></div>`)
         .join('')}</article>`;
     })
     .join('');
 
-  return `<div class="wrap">${bar(
+  const aiBanner =
+    typeof v.aiVote === 'number' && v.aiVote >= 0 && v.players[v.aiVote]
+      ? `<aside class="ai-verdict" aria-label="AI judge verdict">
+          <div class="ai-verdict-top"><span class="ai-badge">AI JUDGE · +1 EXTRA VOTE</span>${v.aiModel ? `<span class="ai-model">${esc(v.aiModel)}</span>` : ''}</div>
+          <h3>AI chooses <b>${esc(v.players[v.aiVote].name)}</b>'s lineup as the best${v.aiVote === v.you ? ' <span class="badge-you">You</span>' : ''}</h3>
+          ${v.aiReason ? `<p class="ai-reason">${esc(v.aiReason)}</p>` : ''}
+        </aside>`
+      : '';
+
+  const winnerDisplay = ws_.length
+    ? football
+      ? `<div class="fc-winner-pitches">${ws_
+          .map(i =>
+            renderPitch({
+              player: v.players[i],
+              theme: v.theme,
+              title: `${esc(v.players[i].name)}'s Winning XI`,
+            }),
+          )
+          .join('')}</div>`
+      : `<div class="winner-picks">${ws_
+          .map(
+            i =>
+              `<div class="winner-block">${ws_.length > 1 ? `<div class="winner-name">${esc(v.players[i].name)}</div>` : ''}<div class="winner-lineup" aria-label="${esc(v.players[i].name)}">${v.players[i].slots
+                .map(s => `<figure>${art(s.t, v.theme)}<figcaption>${esc(s.t)}</figcaption></figure>`)
+                .join('')}</div></div>`,
+          )
+          .join('')}</div>`
+    : '';
+
+  return `<div class="wrap${football ? ' fc-wrap' : ''}">${bar(
     `<span>Round ${v.round} of ${v.rounds}</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
   )}<h2>${headline}</h2>
-${
-  ws_.length
-    ? `<div class="winner-picks">${ws_
-        .map(
-          i =>
-            `<div class="winner-block">${ws_.length > 1 ? `<div class="winner-name">${esc(v.players[i].name)}</div>` : ''}<div class="winner-lineup" aria-label="${esc(v.players[i].name)}">${v.players[i].slots
-              .map(s => `<figure>${art(s.t, v.theme)}<figcaption>${esc(s.t)}</figcaption></figure>`)
-              .join('')}</div></div>`,
-        )
-        .join('')}</div>`
-    : ''
-}
+${aiBanner}
+${winnerDisplay}
 <div style="margin:26px 0">${o
     .map(
       i =>
-        `<div class="res"><span>${esc(v.players[i].name)}</span><i style="width:${top ? (v.votes![i] / top) * 100 : 0}%"></i><span class="${v.gain![i] === 3 ? 'win' : 'mute'}">${v.votes![i]} vote${v.votes![i] === 1 ? '' : 's'}, +${v.gain![i]}${v.rounds > 1 ? ` · ${v.players[i].pts} pts` : ''}</span></div>`,
+        `<div class="res"><span>${esc(v.players[i].name)}${v.aiVote === i ? ' <span class="ai-vote-pill">AI +1</span>' : ''}</span><i style="width:${top ? (v.votes![i] / top) * 100 : 0}%"></i><span class="${v.gain![i] === 3 ? 'win' : 'mute'}">${v.votes![i]} vote${v.votes![i] === 1 ? '' : 's'}, +${v.gain![i]}${v.rounds > 1 ? ` · ${v.players[i].pts} pts` : ''}</span></div>`,
     )
     .join('')}</div>
-<p class="mute">3 points for most votes, 1 for second.</p><div class="cta">${
+<p class="mute">3 points for most votes (including +1 AI vote), 1 for second.</p><div class="cta">${
     h
       ? `<button class="btn big${advancing ? ' busy' : ''}" id="next-btn" data-a="next" ${advancing ? 'disabled' : ''}>${
           advancing ? 'Loading…' : v.round < v.rounds ? 'Start round ' + (v.round + 1) : 'Final standings'
@@ -801,11 +1184,27 @@ function fitHeroArt() {
   else img.addEventListener('load', apply, { once: true });
 }
 
+function performPitchSwap(a: number, b: number) {
+  if (!V || V.phase !== 'auction' || !isFootballTheme(V.theme) || a === b || a < 0 || b < 0 || a >= 11 || b >= 11) return;
+  const me = V.players[V.you];
+  if (!me) return;
+  const nextPitch = resolvePitch(me.pitch, me.slots.length, 11);
+  if (nextPitch[a] < 0 && nextPitch[b] < 0) return;
+  [nextPitch[a], nextPitch[b]] = [nextPitch[b], nextPitch[a]];
+  me.pitch = nextPitch;
+  selectedPitchIdx = -1;
+  mutEpoch++;
+  draw(true);
+  void postAct('swap', { a, b });
+}
+
 let previousBid = '';
 let previousScreen = '';
 function draw(force = false) {
+  document.body.classList.toggle('fc-theme', Boolean(V && isFootballTheme(V.theme)));
+  if (!force && draggingPitchIdx >= 0) return;
   const renderSig = V
-    ? JSON.stringify([V, pick, copyFeedback, pendingBtn])
+    ? JSON.stringify([V, pick, compareIdx, selectedPitchIdx, soundOn, copyFeedback, pendingBtn])
     : pendingRejoin
       ? 'rejoin'
       : 'home';
@@ -858,6 +1257,7 @@ function draw(force = false) {
     if (V.phase === 'auction' && V.bid && previousBid !== bidKey) document.getElementById('pr')?.classList.add('pop');
     previousBid = bidKey;
   }
+  syncHammerTicker();
   if (act) document.getElementById(act)?.focus();
 }
 
@@ -911,9 +1311,40 @@ document.addEventListener('click', e => {
   } else if (a === 'q5' && V) {
     amt = Math.min(V.cap, amt + 5);
     if (!updateControlsInPlace()) draw();
+  } else if (a === 'q10' && V) {
+    amt = Math.min(V.cap, amt + 10);
+    if (!updateControlsInPlace()) draw();
   } else if (a === 'qmax' && V) {
     amt = V.cap;
     if (!updateControlsInPlace()) draw();
+  } else if (a === 'toggle-sound') {
+    soundOn = !soundOn;
+    localStorage.setItem('ad-snd', soundOn ? '1' : '0');
+    draw(true);
+  } else if (a === 'formation' && V && raw) {
+    const me = V.players[V.you];
+    if (me) me.formation = raw;
+    mutEpoch++;
+    draw(true);
+    send({ t: 'formation', v: raw });
+  } else if (a === 'pitch-slot' && V && !isNaN(n)) {
+    const me = V.players[V.you];
+    if (!me) return;
+    const resolved = resolvePitch(me.pitch, me.slots.length, 11);
+    if (selectedPitchIdx < 0) {
+      if (resolved[n] >= 0) {
+        selectedPitchIdx = n;
+        draw(true);
+      }
+    } else if (selectedPitchIdx === n) {
+      selectedPitchIdx = -1;
+      draw(true);
+    } else {
+      performPitchSwap(selectedPitchIdx, n);
+    }
+  } else if (a === 'compare' && !isNaN(n)) {
+    compareIdx = n;
+    draw(true);
   } else if (a === 'bid') {
     send({ t: 'bid', v: amt }, 'bid-go');
   } else if (a === 'pass') {
@@ -927,7 +1358,8 @@ document.addEventListener('click', e => {
   } else if (a === 'again') {
     send({ t: 'again' }, 'again-btn');
   } else if (a === 'theme' && V && raw) {
-    V = { ...V, theme: raw };
+    const slots = isFootballTheme(raw) ? 11 : 7;
+    V = { ...V, theme: raw, slots, budget: slots === 11 ? 100 : 40 };
     draw();
     send({ t: 'theme', v: raw });
   } else if (a === 'rounds' && V && !isNaN(n)) {
@@ -935,16 +1367,68 @@ document.addEventListener('click', e => {
     draw();
     send({ t: 'rounds', v: n });
   } else if (a === 'slots' && V && (n === 4 || n === 7)) {
-    V = { ...V, slots: n };
+    V = { ...V, slots: n, budget: n === 7 ? 40 : 20 };
     draw();
     send({ t: 'slots', v: n });
   } else if (a === 'vote') {
     pick = n;
+    compareIdx = n;
     draw();
     send({ t: 'vote', v: n });
   } else {
     send({ t: a, v: raw !== undefined && raw !== '' && !isNaN(n) ? n : raw });
   }
+});
+
+document.addEventListener('dragstart', e => {
+  const node = (e.target as HTMLElement)?.closest<HTMLElement>('[data-pitch-idx]');
+  if (!node || !node.getAttribute('draggable')) return;
+  draggingPitchIdx = Number(node.dataset.pitchIdx);
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(draggingPitchIdx));
+  }
+  node.classList.add('is-dragging');
+});
+
+document.addEventListener('dragover', e => {
+  if (draggingPitchIdx < 0) return;
+  const node = (e.target as HTMLElement)?.closest<HTMLElement>('[data-pitch-idx]');
+  if (!node) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.fc-node.drop-over').forEach(el => {
+    if (el !== node) el.classList.remove('drop-over');
+  });
+  node.classList.add('drop-over');
+});
+
+document.addEventListener('dragleave', e => {
+  const node = (e.target as HTMLElement)?.closest<HTMLElement>('[data-pitch-idx]');
+  if (node && !node.contains(e.relatedTarget as Node | null)) {
+    node.classList.remove('drop-over');
+  }
+});
+
+document.addEventListener('drop', e => {
+  if (draggingPitchIdx < 0) return;
+  const node = (e.target as HTMLElement)?.closest<HTMLElement>('[data-pitch-idx]');
+  const from = draggingPitchIdx;
+  draggingPitchIdx = -1;
+  document.querySelectorAll('.fc-node.drop-over, .fc-node.is-dragging').forEach(el => {
+    el.classList.remove('drop-over', 'is-dragging');
+  });
+  if (!node) return;
+  e.preventDefault();
+  const to = Number(node.dataset.pitchIdx);
+  performPitchSwap(from, to);
+});
+
+document.addEventListener('dragend', () => {
+  draggingPitchIdx = -1;
+  document.querySelectorAll('.fc-node.drop-over, .fc-node.is-dragging').forEach(el => {
+    el.classList.remove('drop-over', 'is-dragging');
+  });
 });
 
 document.addEventListener('paste', e => {
