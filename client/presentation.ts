@@ -58,6 +58,8 @@ export const esc = (s: unknown) =>
 
 function slugify(s: string) {
   return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/\.[a-z0-9]+$/i, '')
     .replace(/^\d+[-_\s]+/, '')
     .replace(/[^a-z0-9]+/gi, ' ')
@@ -132,15 +134,15 @@ export function preloadImages(names: string[], theme?: string) {
     if (!photo || preloaded.has(photo)) continue;
     preloaded.add(photo);
     const img = new Image();
-    img.decoding = 'async';
     img.src = `./${photo}`;
+    img.decode?.().catch(() => {});
   }
 }
 
 export function art(name: string, theme?: string) {
   const photo = photoFor(name, theme);
   return photo
-    ? `<div class="art"><img src="./${esc(photo)}" alt="${esc(name)}" decoding="async" loading="eager"></div>`
+    ? `<div class="art"><img src="./${esc(photo)}" alt="${esc(name)}" decoding="sync" loading="eager"></div>`
     : '';
 }
 

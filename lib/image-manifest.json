@@ -173,6 +173,9 @@
     "phil foden": "images/football-players/21-phil-foden.webp",
     "trent alexander-arnold": "images/football-players/22-trent-alexander-arnold.jpg",
     "trent alexander arnold": "images/football-players/22-trent-alexander-arnold.jpg",
+    "pelé": "images/football-players/23-pele.jpg",
+    "pele": "images/football-players/23-pele.jpg",
+    "diego maradona": "images/football-players/24-diego-maradona.jpg",
     "batman": "images/heroes/03-batman.png",
     "superman": "images/heroes/04-superman.webp",
     "wonder woman": "images/heroes/08-wonder-woman.jpg",
@@ -948,6 +951,14 @@
       {
         "name": "Trent Alexander-Arnold",
         "url": "images/football-players/22-trent-alexander-arnold.jpg"
+      },
+      {
+        "name": "Pelé",
+        "url": "images/football-players/23-pele.jpg"
+      },
+      {
+        "name": "Diego Maradona",
+        "url": "images/football-players/24-diego-maradona.jpg"
       }
     ],
     "heroes": [

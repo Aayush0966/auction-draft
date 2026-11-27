@@ -214,6 +214,7 @@ input { width: 100%; min-width: 0; background: var(--surface); border: 1px solid
 .lc { display: flex; flex-direction: column; padding: 16px; text-align: left; transition: transform .12s, box-shadow .15s, border-color .15s; }
 button.lc:hover { transform: translateY(-2px); border-color: #9e9687; }
 .lc.yours { background: var(--paper); border-style: dashed; box-shadow: none; }
+.lc.win-card { border-color: var(--accent); background: #fdf8f6; }
 .lc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lc[aria-pressed=true] { outline: 2px solid var(--accent); border-color: var(--accent); background: #fdf8f6; }
 .vote-mosaic { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; margin: 12px 0; border-radius: var(--r-sm); overflow: hidden; }
