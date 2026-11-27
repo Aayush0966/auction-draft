@@ -404,6 +404,10 @@ function lobby(v: View) {
   const link = inviteUrl(v.code);
   const allOnline = v.players.every(p => p.on);
   const hostName = v.players[v.host]?.name || 'the host';
+  const slots = v.slots || 7;
+  const themeCount = getThemeItems(v.theme).length;
+  const needSlots = v.players.length * slots;
+  const tooFewItems = themeCount < needSlots;
   const previewList = previewItemsFor(v.theme);
   preloadImages(previewList, v.theme);
   const starting = pendingBtn === 'start-btn';
@@ -411,9 +415,11 @@ function lobby(v: View) {
     ? 'Waiting for disconnected players to reconnect (or remove them).'
     : v.players.length < 3
       ? `Need ${3 - v.players.length} more player${3 - v.players.length === 1 ? '' : 's'} to start.`
-      : h
-        ? 'You are the host. Start when everyone is in.'
-        : `Waiting for ${esc(hostName)} to start.`;
+      : tooFewItems
+        ? `${esc(v.theme)} has ${themeCount} items (${needSlots} needed for ${v.players.length} players at ${slots} picks). Choose Football players, Mixed collection, or switch to 4 picks.`
+        : h
+          ? 'You are the host. Start when everyone is in.'
+          : `Waiting for ${esc(hostName)} to start.`;
 
   return `<div class="wrap">${bar(
     `<button class="btn ghost sm" id="help-btn" data-a="help">How to play</button><button class="btn ghost sm" id="leave-btn" data-a="leave">Leave</button>`,
@@ -437,6 +443,15 @@ function lobby(v: View) {
       return `<figure class="${a ? '' : 'text-only'}">${a}<figcaption>${esc(n)}</figcaption></figure>`;
     })
     .join('')}</div>
+<h3 class="sec-h-sm">Lineup size</h3><div class="chips">${[
+    { v: 7, label: '7-a-side ($40)' },
+    { v: 4, label: '4 picks ($20)' },
+  ]
+    .map(
+      opt =>
+        `<button class="chip" id="slots-${opt.v}" aria-pressed="${opt.v === slots}" ${h ? `data-a="slots" data-v="${opt.v}"` : 'disabled'}>${opt.label}</button>`,
+    )
+    .join('')}</div>
 <h3 class="sec-h-sm">Rounds</h3><div class="chips">${[1, 3, 5]
     .map(
       n =>
@@ -444,7 +459,7 @@ function lobby(v: View) {
     )
     .join('')}</div>
 <p class="mute">${statusText}</p>
-<div class="cta"><button class="btn big${starting ? ' busy' : ''}" id="start-btn" ${h && v.players.length >= 3 && allOnline && !starting ? '' : 'disabled'} data-a="start">${starting ? 'Starting…' : 'Start round 1'}</button></div></div>
+<div class="cta"><button class="btn big${starting ? ' busy' : ''}" id="start-btn" ${h && v.players.length >= 3 && allOnline && !tooFewItems && !starting ? '' : 'disabled'} data-a="start">${starting ? 'Starting…' : 'Start round 1'}</button></div></div>
 <div class="panel players-panel"><div class="panel-head"><h3>Players</h3><span class="count-pill">${v.players.length}/8</span></div><ul class="plist">${v.players
     .map((p, i) => {
       const initial = esc((p.name.trim()[0] || '?').toUpperCase());
@@ -455,9 +470,23 @@ function lobby(v: View) {
     .join('')}</ul></div></div></div>`;
 }
 
-function buildBidConsole(v: View) {
+function auctionOrderAndLabels(v: View) {
+  const order = seededOrder(
+    `${v.code}:${v.round}:bid`,
+    v.players.map((_, idx) => idx),
+  );
+  const labels = v.players.map(() => '');
+  let bidderNum = 1;
+  for (const idx of order) {
+    labels[idx] = idx === v.you ? 'You' : `Bidder ${bidderNum++}`;
+  }
+  return { order, labels };
+}
+
+function buildBidConsole(v: View, labels: string[]) {
   const me = v.players[v.you];
-  if (!me || me.slots.length === 4 || v.sold) return '';
+  const maxSlots = v.slots || 7;
+  if (!me || me.slots.length >= maxSlots || v.sold) return '';
   const turn = v.turn === v.you;
   const passing = pendingBtn === 'bid-pass';
   const bidding = pendingBtn === 'bid-go';
@@ -469,7 +498,7 @@ function buildBidConsole(v: View) {
   const turnHeader = turn
     ? `<div class="turn-banner">Your turn to bid or pass</div>`
     : v.turn >= 0
-      ? `<div class="ctl-status"><span class="st-pill">On deck</span><span class="mute">Waiting for ${esc(v.players[v.turn].name)}${v.players[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</span></div>`
+      ? `<div class="ctl-status"><span class="st-pill">On deck</span><span class="mute">Waiting for ${esc(labels[v.turn])}${v.players[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</span></div>`
       : '';
 
   if (v.cap <= v.bid) {
@@ -513,8 +542,9 @@ function updateControlsInPlace() {
   return true;
 }
 
-function panel(v: View, p: View['players'][0], i: number) {
-  const full = p.slots.length === 4;
+function panel(v: View, p: View['players'][0], i: number, label: string) {
+  const maxSlots = v.slots || 7;
+  const full = p.slots.length >= maxSlots;
   const turn = v.turn === i && !v.sold;
   const leading = !v.sold && !full && v.lead === i && Boolean(v.lot);
   let previewShown = false;
@@ -545,20 +575,18 @@ function panel(v: View, p: View['players'][0], i: number) {
           ? 'st-pill lead'
           : 'st-pill';
 
-  const rows = [0, 1, 2, 3]
-    .map(k => {
-      const s = p.slots[k];
-      if (s) return `<div class="pk">${art(s.t, v.theme)}<span class="pk-name">${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`;
-      if (leading && !previewShown) {
-        previewShown = true;
-        const lotName = v.lot!.name;
-        return `<div class="pk pending" role="note" aria-label="Currently leading ${esc(lotName)} at $${v.bid} — not won yet" title="Pending: ${esc(p.name)} holds the highest bid so far"><div class="pk-top"><span class="pending-tag">Leading</span><span class="pending-hint">if bidding ends</span><b>$${v.bid}</b></div><div class="pk-main">${art(lotName, v.theme)}<span class="pending-name">${esc(lotName)}</span></div></div>`;
-      }
-      return `<div class="pk e"><span class="pk-num">0${k + 1}</span><span>Empty pick</span></div>`;
-    })
-    .join('');
+  const rows = Array.from({ length: maxSlots }, (_, k) => {
+    const s = p.slots[k];
+    if (s) return `<div class="pk">${art(s.t, v.theme)}<span class="pk-name">${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`;
+    if (leading && !previewShown) {
+      previewShown = true;
+      const lotName = v.lot!.name;
+      return `<div class="pk pending" role="note" aria-label="Currently leading ${esc(lotName)} at $${v.bid} — not won yet" title="Pending: ${esc(label)} holds the highest bid so far"><div class="pk-top"><span class="pending-tag">Leading</span><span class="pending-hint">if ends</span><b>$${v.bid}</b></div><div class="pk-main">${art(lotName, v.theme)}<span class="pending-name">${esc(lotName)}</span></div></div>`;
+    }
+    return `<div class="pk e"><span class="pk-num">${String(k + 1).padStart(2, '0')}</span><span>Empty pick</span></div>`;
+  }).join('');
 
-  return `<section class="pc${turn ? ' turn' : ''}${mine ? ' mine' : ''}${leading ? ' leading' : ''}${!p.on ? ' dim' : ''}"><div class="hd"><h3>${esc(p.name)}${mine ? ' <span class="badge-you">You</span>' : ''}</h3><b>$${p.money}</b></div><div class="st"><span class="${stClass}">${st}</span><span class="pk-meta">${v.rounds > 1 ? `${p.pts} pts · ` : ''}${p.slots.length}/4 picks</span></div><div class="pk-list">${rows}</div></section>`;
+  return `<section class="pc${turn ? ' turn' : ''}${mine ? ' mine' : ''}${leading ? ' leading' : ''}${!p.on ? ' dim' : ''}"><div class="hd"><h3>${esc(label)}</h3><b>$${p.money}</b></div><div class="st"><span class="${stClass}">${st}</span><span class="pk-meta">${v.rounds > 1 ? `${p.pts} pts · ` : ''}${p.slots.length}/${maxSlots} picks</span></div><div class="pk-list">${rows}</div></section>`;
 }
 
 function auction(v: View) {
@@ -566,6 +594,7 @@ function auction(v: View) {
   const w = v.sold ? v.sold.w : -1;
   const P = v.players;
   const h = v.you === v.host;
+  const { order, labels } = auctionOrderAndLabels(v);
   if (`${l.n}:${v.bid}` !== key) {
     key = `${l.n}:${v.bid}`;
     amt = v.bid + 1;
@@ -585,18 +614,18 @@ function auction(v: View) {
   const bidLabel = v.sold ? (w >= 0 ? 'Winning bid' : 'Unsold') : v.lead >= 0 ? 'Current bid' : 'Opening bid';
   const leaderText = v.sold
     ? w >= 0
-      ? esc(P[w].name)
+      ? esc(labels[w])
       : 'Goes to leftover pile'
     : v.lead >= 0
-      ? esc(P[v.lead].name)
+      ? esc(labels[v.lead])
       : 'No bids yet';
 
   const line = v.sold
     ? w >= 0
-      ? `<div class="kick ok">${esc(P[w].name)} wins for $${v.sold.price}</div>`
+      ? `<div class="kick ok">${w === v.you ? 'You win' : `${esc(labels[w])} wins`} for $${v.sold.price}</div>`
       : ''
     : v.turn >= 0 && v.turn !== v.you
-      ? `<div class="mute">Waiting for ${esc(P[v.turn].name)}${P[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</div>`
+      ? `<div class="mute">Waiting for ${esc(labels[v.turn])}${P[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</div>`
       : '';
 
   const advancing = pendingBtn === 'next-btn';
@@ -618,8 +647,8 @@ function auction(v: View) {
   )}
 <div class="hero">${art(l.name, v.theme)}<div class="info"><div class="info-meta"><span class="tag">${esc(v.theme)} · Round ${v.round}</span><span class="kick-pill${w >= 0 ? ' ok' : ''}">${kick}</span></div><h2>${esc(l.name)}</h2>${itemDescription(l.name, v.theme) ? `<p class="lot-desc">${esc(itemDescription(l.name, v.theme))}</p>` : ''}
 <div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${soldControls}</div></div>
-${buildBidConsole(v)}
-<div class="pg">${P.map((p, i) => panel(v, p, i)).join('')}</div></div>`;
+${buildBidConsole(v, labels)}
+<div class="pg">${order.map(i => panel(v, P[i], i, labels[i])).join('')}</div></div>`;
 }
 
 function seededOrder(seedStr: string, items: number[]): number[] {
@@ -905,6 +934,10 @@ document.addEventListener('click', e => {
     V = { ...V, rounds: n };
     draw();
     send({ t: 'rounds', v: n });
+  } else if (a === 'slots' && V && (n === 4 || n === 7)) {
+    V = { ...V, slots: n };
+    draw();
+    send({ t: 'slots', v: n });
   } else if (a === 'vote') {
     pick = n;
     draw();
