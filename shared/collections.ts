@@ -3,6 +3,8 @@ import catalog from './catalog.json';
 export interface PhotoLot {
   name: string;
   file: string;
+  /** Small, clear one-line description of this lot. */
+  description?: string;
   url?: string;
 }
 

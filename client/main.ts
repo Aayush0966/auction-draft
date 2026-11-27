@@ -8,6 +8,7 @@ import {
   hasPhoto,
   home,
   isRoomDialogOpen,
+  itemDescription,
   mergeManifest,
   preloadImages,
   showDialog,
@@ -489,6 +490,10 @@ function updateControlsInPlace() {
 function panel(v: View, p: View['players'][0], i: number) {
   const full = p.slots.length === 4;
   const turn = v.turn === i && !v.sold;
+  // The player holding the current bid gets a ghost preview of the lot in
+  // their next empty slot — it is only theirs if the bidding ends that way.
+  const leading = !v.sold && !full && v.lead === i && Boolean(v.lot);
+  let previewShown = false;
   const mine = i === v.you;
   const st = !p.on
     ? p.reconnecting
@@ -509,14 +514,18 @@ function panel(v: View, p: View['players'][0], i: number) {
   const rows = [0, 1, 2, 3]
     .map(k => {
       const s = p.slots[k];
-      return s
-        ? `<div class="pk">${art(s.t, v.theme)}<span>${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`
-        : `<div class="pk e">0${k + 1} Empty pick</div>`;
+      if (s) return `<div class="pk">${art(s.t, v.theme)}<span>${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`;
+      if (leading && !previewShown) {
+        previewShown = true;
+        const lotName = v.lot!.name;
+        return `<div class="pk pending" role="note" aria-label="Currently winning ${esc(lotName)} for $${v.bid} — not won yet" title="Not won yet — ${esc(p.name)} is only holding the current bid">${art(lotName, v.theme)}<span class="pending-name">${esc(lotName)}<small>Winning so far · not yours yet</small></span><b>$${v.bid}</b><span class="pending-tag">Leading</span></div>`;
+      }
+      return `<div class="pk e">0${k + 1} Empty pick</div>`;
     })
     .join('');
 
   const my = mine && !full && !v.sold ? buildBidControls(v, turn, p.passed) : '';
-  return `<section class="pc${turn ? ' turn' : ''}${mine ? ' mine' : ''}${!p.on ? ' dim' : ''}"><div class="hd"><h3>${esc(p.name)}${mine ? ' (you)' : ''}</h3><b>$${p.money}</b></div><div class="st"><span>${st}</span><span>${v.rounds > 1 ? `${p.pts} pts · ` : ''}${p.slots.length}/4 picks</span></div>${rows}${my}</section>`;
+  return `<section class="pc${turn ? ' turn' : ''}${mine ? ' mine' : ''}${leading ? ' leading' : ''}${!p.on ? ' dim' : ''}"><div class="hd"><h3>${esc(p.name)}${mine ? ' (you)' : ''}</h3><b>$${p.money}</b></div><div class="st"><span>${st}</span><span>${v.rounds > 1 ? `${p.pts} pts · ` : ''}${p.slots.length}/4 picks</span></div>${rows}${my}</section>`;
 }
 
 function auction(v: View) {
@@ -576,7 +585,7 @@ function auction(v: View) {
         : ''
     }<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
   )}
-<div class="hero">${art(l.name, v.theme)}<div class="info"><span class="tag">${esc(v.theme)} · Round ${v.round}</span><div class="kick${w >= 0 ? ' ok' : ''}">${kick}</div><h2>${esc(l.name)}</h2>
+<div class="hero">${art(l.name, v.theme)}<div class="info"><span class="tag">${esc(v.theme)} · Round ${v.round}</span><div class="kick${w >= 0 ? ' ok' : ''}">${kick}</div><h2>${esc(l.name)}</h2>${itemDescription(l.name, v.theme) ? `<p class="lot-desc">${esc(itemDescription(l.name, v.theme))}</p>` : ''}
 <div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${soldControls}</div></div>
 <div class="pg">${P.map((p, i) => panel(v, p, i)).join('')}</div></div>`;
 }
