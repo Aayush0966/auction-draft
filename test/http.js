@@ -1,0 +1,170 @@
+// End-to-end HTTP test for the serverless port. Boots `node server.js`
+// (in-memory store) on a scratch port, plays a full game over /api/game,
+// and checks phases, scoring and error messages along the way.
+// Run with: npm test
+'use strict';
+
+const { spawn } = require('child_process');
+const path = require('path');
+
+const PORT = process.env.PORT || 3217;
+const B = `http://localhost:${PORT}`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let failures = 0;
+function check(label, cond, extra) {
+  if (cond) console.log('ok   -', label);
+  else { failures++; console.log('FAIL -', label, extra !== undefined ? JSON.stringify(extra) : ''); }
+}
+
+const post = async body => {
+  const res = await fetch(`${B}/api/game`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+};
+const get = async (code, pid) => (await fetch(`${B}/api/game?code=${code}&pid=${pid}`)).json();
+const info = async code => (await fetch(`${B}/api/room?code=${code}`)).json();
+const act = async (p, t, v) => post({ a: 'act', code: p.code, pid: p.pid, t, v });
+
+async function main() {
+  const html = await (await fetch(`${B}/`)).text();
+  check('index.html served', html.includes('Auction Draft'));
+
+  // --- room setup -----------------------------------------------------------
+  const badJoin = await post({ a: 'join', code: 'ZZZZ', name: 'Nobody' });
+  check('join bad code error', badJoin.err === 'Party not found. Check the code.' && badJoin.reason === 'no-room', badJoin);
+  check('room info for missing room', (await info('ZZZZ')).ok === false);
+
+  const hostView = await post({ a: 'create', name: 'Alice' });
+  check('create returns lobby view', hostView.phase === 'lobby' && !!hostView.pid && !!hostView.code, hostView);
+  const host = { code: hostView.code, pid: hostView.pid };
+  const bobView = await post({ a: 'join', code: host.code, name: 'Bob' });
+  const carolView = await post({ a: 'join', code: host.code, name: 'Carol' });
+  check('join returns views', bobView.phase === 'lobby' && carolView.phase === 'lobby', { bobView, carolView });
+  const bob = { code: host.code, pid: bobView.pid };
+  const carol = { code: host.code, pid: carolView.pid };
+
+  const inf = await info(host.code);
+  check('/api/room info', inf.ok === true && inf.players === 3 && inf.max === 8 && inf.host === 'Alice' && inf.phase === 'lobby', inf);
+
+  const dupe = await post({ a: 'join', code: host.code, name: 'alice' });
+  check('duplicate name gets unique suffix', dupe.players?.some(p => p.name.toLowerCase() === 'alice 2'), dupe);
+  await post({ a: 'leave', code: host.code, pid: dupe.pid }); // back to 3 players
+
+  await act(host, 'theme', 'Food menu');
+  await act(host, 'rounds', 1);
+  let v = await get(host.code, host.pid);
+  check('host set theme/rounds', v.theme === 'Food menu' && v.rounds === 1, { theme: v.theme, rounds: v.rounds });
+
+  const earlyStart = await act(bob, 'start');
+  check('non-host start is ignored', earlyStart.phase === 'lobby', earlyStart.phase);
+
+  v = await act(host, 'start');
+  check('host start -> auction', v.phase === 'auction' && !!v.lot, v.phase);
+
+  const lateJoin = await post({ a: 'join', code: host.code, name: 'Dave' });
+  check('join after start error', lateJoin.err === 'That game has already started.', lateJoin);
+
+  // --- auction --------------------------------------------------------------
+  const players = [host, bob, carol];
+  const bidLots = new Set();
+  let capChecked = false;
+  let guard = 0;
+  while (guard++ < 600) {
+    v = await get(host.code, host.pid);
+    if (v.phase !== 'auction') break;
+    if (v.sold) { await act(host, 'next'); continue; }
+    const turnP = players[v.turn];
+    if (!turnP) throw new Error('no player for turn ' + v.turn);
+    const tv = await get(turnP.code, turnP.pid);
+    if (tv.phase !== 'auction' || tv.sold || tv.turn !== tv.you) continue; // stale read; re-poll
+    if (!capChecked) {
+      const bad = await act(turnP, 'bid', tv.cap + 5);
+      check('bid above cap rejected', bad.err === 'That bid is not allowed.', bad);
+      capChecked = true;
+    }
+    if (tv.bid === 0 && !bidLots.has(tv.lot.n)) {
+      bidLots.add(tv.lot.n);
+      await act(turnP, 'bid', 1); // opening bid $1, everyone else passes
+    } else {
+      await act(turnP, 'pass');
+    }
+  }
+  check('auction finished', v.phase === 'reveal', v.phase);
+  check('cap enforcement was exercised', capChecked);
+  check('everyone has 4 slots after leftovers fill', v.players.every(p => p.slots.length === 4), v.players.map(p => p.slots.length));
+  const spent = v.players.reduce((s, p) => s + p.slots.reduce((a, x) => a + x.p, 0), 0);
+  check('winning bids were paid', spent === bidLots.size && v.players.every(p => p.money === 20 - p.slots.reduce((a, x) => a + x.p, 0)), { spent, lots: bidLots.size });
+
+  // --- reveal + vote ----------------------------------------------------------
+  guard = 0;
+  while (guard++ < 20) {
+    v = await get(host.code, host.pid);
+    if (v.phase !== 'reveal') break;
+    await act(host, 'next');
+  }
+  check('reveal stepped through to vote', v.phase === 'vote', v.phase);
+
+  const selfVote = await act(host, 'vote', hostView.you ?? 0);
+  check('self-vote ignored', selfVote.phase === 'vote' && selfVote.myVote === -1, selfVote.myVote);
+
+  // Cyclic votes: each player votes for the next, so everyone gets 1 vote.
+  for (let k = 0; k < players.length; k++) {
+    const pv = await get(players[k].code, players[k].pid);
+    await act(players[k], 'vote', (pv.you + 1) % players.length);
+  }
+  v = await get(host.code, host.pid);
+  check('all voted -> results', v.phase === 'results', v.phase);
+  check('tally: 1 vote each', Array.isArray(v.votes) && v.votes.every(x => x === 1), v.votes);
+  check('tally: tied top shares 3 pts each', Array.isArray(v.gain) && v.gain.every(x => x === 3), v.gain);
+  check('points applied', v.players.every(p => p.pts === 3), v.players.map(p => p.pts));
+
+  v = await act(host, 'next');
+  check('results -> final (1 round)', v.phase === 'final', v.phase);
+
+  v = await act(host, 'again');
+  check('play again -> lobby', v.phase === 'lobby' && v.players.length === 3, v.phase);
+
+  // --- kick + leave -----------------------------------------------------------
+  const carolIdx = v.players.findIndex(p => p.name === 'Carol');
+  await act(host, 'kick', carolIdx);
+  const carolAfter = await get(carol.code, carol.pid);
+  check('kicked player discovers it on next poll', carolAfter.err === 'You were removed from the lobby.' && carolAfter.fatal === true && carolAfter.reason === 'kicked', carolAfter);
+
+  await post({ a: 'leave', code: bob.code, pid: bob.pid });
+  v = await get(host.code, host.pid);
+  check('explicit leave removes lobby seat', v.players.length === 1 && v.players[0].name === 'Alice', v.players.map(p => p.name));
+
+  await post({ a: 'leave', code: host.code, pid: host.pid });
+  check('last leave deletes the room', (await info(host.code)).ok === false);
+
+  console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL TESTS PASSED');
+  process.exitCode = failures ? 1 : 0;
+}
+
+const server = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
+  env: { ...process.env, PORT: String(PORT) },
+  stdio: 'pipe',
+});
+let serverLog = '';
+server.stdout.on('data', d => { serverLog += d; });
+server.stderr.on('data', d => { serverLog += d; });
+
+(async () => {
+  try {
+    for (let i = 0; i < 50; i++) {
+      try { const r = await fetch(`${B}/`); if (r.ok) break; } catch { /* not up yet */ }
+      await sleep(100);
+    }
+    await main();
+  } catch (e) {
+    console.error('TEST CRASHED:', e);
+    console.log('server log:', serverLog);
+    process.exitCode = 1;
+  } finally {
+    server.kill();
+  }
+})();
