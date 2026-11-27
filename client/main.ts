@@ -1,5 +1,17 @@
 import type { View } from '../shared/types';
-import { art, brand, closeDialog, esc, home, isRoomDialogOpen, showDialog } from './presentation';
+import {
+  art,
+  brand,
+  closeDialog,
+  esc,
+  getThemeItems,
+  hasPhoto,
+  home,
+  isRoomDialogOpen,
+  mergeManifest,
+  preloadImages,
+  showDialog,
+} from './presentation';
 
 const $ = document.getElementById('app')!;
 const toast = document.getElementById('toast')!;
@@ -23,6 +35,10 @@ let copyFeedback: 'link' | 'code' | '' = '';
 let copyFeedbackTimer = 0;
 let pendingSubmit: { t: string; name: string; code: string } | null = null;
 let pendingSubmitTimer = 0;
+let mutEpoch = 0;
+let pendingBtn = '';
+let lastRenderSig = '';
+let lastLotKey = '';
 
 function extractRoomCode(raw: string): string {
   const s = raw.trim();
@@ -76,11 +92,11 @@ let handledInitialInvite = false;
 
 type OutMsg = { t: string; v?: unknown; name?: string; code?: string };
 
-const send = (o: object) => {
+const send = (o: object, btnId = '') => {
   const msg = o as OutMsg;
   if (msg.t === 'create' || msg.t === 'join') void submitRoom(msg.t, msg.name || name, msg.code || '');
   else if (msg.t === 'leave') postLeave();
-  else void postAct(msg.t, msg.v);
+  else void postAct(msg.t, msg.v, btnId);
 };
 
 function say(t: string) {
@@ -161,7 +177,9 @@ async function openInvite(code: string) {
 function clearPendingSubmit() {
   pendingSubmit = null;
   clearTimeout(pendingSubmitTimer);
-  const btn = document.querySelector<HTMLButtonElement>('dialog[open] form[data-room] button[type="submit"], dialog[open] form[data-room] button.primary');
+  const btn = document.querySelector<HTMLButtonElement>(
+    'dialog[open] form[data-room] button[type="submit"], dialog[open] form[data-room] button.primary',
+  );
   if (btn) {
     btn.disabled = false;
     const form = btn.closest('form');
@@ -183,6 +201,7 @@ async function postJson(body: object): Promise<any> {
 function handleError(m: any) {
   pendingRejoin = false;
   clearPendingSubmit();
+  pendingBtn = '';
   const inForm = isRoomDialogOpen();
   const error = document.querySelector<HTMLElement>('dialog[open] .form-error');
   if (error) {
@@ -199,21 +218,29 @@ function handleError(m: any) {
     stopPolling();
     if (inForm && m.reason === 'no-room') return;
     if (m.reason === 'no-seat' && failedCode) {
-      draw();
+      draw(true);
       openInvite(failedCode);
       return;
     }
     syncRoomUrl('');
+    draw(true);
+  } else {
     draw();
   }
 }
 
-function handleView(m: any) {
+function handleView(m: any, fromMutation = false) {
+  if (!fromMutation && V?.ver && typeof m.ver === 'number' && m.ver < V.ver) {
+    return;
+  }
   pendingRejoin = false;
   clearPendingSubmit();
+  if (fromMutation) pendingBtn = '';
   if (isRoomDialogOpen()) closeDialog();
   V = m;
-  pick = typeof m.myVote === 'number' ? m.myVote : -1;
+  if (fromMutation || m.phase !== 'vote' || pick < 0) {
+    pick = typeof m.myVote === 'number' ? m.myVote : -1;
+  }
   sessionStorage.setItem('ad-s', JSON.stringify({ code: m.code, pid: m.pid }));
   syncRoomUrl(m.code);
   document.title =
@@ -224,10 +251,10 @@ function handleView(m: any) {
   startPolling();
 }
 
-function handleResponse(m: any) {
+function handleResponse(m: any, fromMutation = false) {
   if (!m || typeof m !== 'object') return;
   if (m.err) return handleError(m);
-  if (typeof m.pid === 'string') handleView(m);
+  if (typeof m.pid === 'string') handleView(m, fromMutation);
 }
 
 function notePollFailure() {
@@ -245,6 +272,7 @@ async function poll() {
     return;
   }
   pollInFlight = true;
+  const epoch = mutEpoch;
   try {
     const res = await fetch(`./api/game?code=${encodeURIComponent(s.code)}&pid=${encodeURIComponent(s.pid)}`, {
       cache: 'no-store',
@@ -252,7 +280,9 @@ async function poll() {
     const m = await res.json();
     const wasDisconnected = isDisconnected;
     isDisconnected = false;
-    handleResponse(m);
+    // Discard stale non-fatal poll responses if a newer user click ran while this poll was in flight
+    if (epoch !== mutEpoch && !m?.fatal) return;
+    handleResponse(m, false);
     if (wasDisconnected && V) say('Reconnected.');
   } catch {
     notePollFailure();
@@ -264,7 +294,7 @@ async function poll() {
 function startPolling() {
   if (pollTimer) return;
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-  pollTimer = window.setInterval(() => void poll(), 1000);
+  pollTimer = window.setInterval(() => void poll(), 900);
 }
 
 function stopPolling() {
@@ -279,23 +309,36 @@ function pollNow() {
   }
 }
 
-async function postAct(t: string, v: unknown) {
+async function postAct(t: string, v: unknown, btnId = '') {
   const s = getSavedSession();
   if (!s) return;
+  const myEpoch = ++mutEpoch;
+  if (btnId) {
+    pendingBtn = btnId;
+    draw();
+  }
   try {
     const m = await postJson({ a: 'act', code: s.code, pid: s.pid, t, v });
     isDisconnected = false;
-    handleResponse(m);
+    if (myEpoch === mutEpoch) {
+      pendingBtn = '';
+      handleResponse(m, true);
+    }
   } catch {
+    if (myEpoch === mutEpoch) {
+      pendingBtn = '';
+      draw();
+    }
     notePollFailure();
   }
 }
 
 async function submitRoom(kind: string, nm: string, code: string) {
+  mutEpoch++;
   try {
     const m = await postJson({ a: kind, name: nm, code });
     isDisconnected = false;
-    handleResponse(m);
+    handleResponse(m, true);
   } catch {
     if (!pendingSubmit) return;
     clearPendingSubmit();
@@ -312,6 +355,7 @@ async function submitRoom(kind: string, nm: string, code: string) {
 function postLeave() {
   const s = getSavedSession();
   if (!s) return;
+  mutEpoch++;
   const body = JSON.stringify({ a: 'leave', code: s.code, pid: s.pid });
   try {
     if (navigator.sendBeacon) {
@@ -335,12 +379,20 @@ function joinNames(names: string[]) {
   return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
 }
 
-const previews: Record<string, string[]> = {
+const curatedPreviews: Record<string, string[]> = {
   'Mixed collection': ['Hot air balloon ride', 'Burger', 'Games room', 'Classic vintage car'],
   'Dream house': ['Mansion', 'Recording studio', 'Cinema room', 'Pool'],
   'Food menu': ['Tacos', 'Pancakes', 'Pizza', 'Sushi'],
   'Avengers': ['Iron Man', 'Thor', 'Hulk', 'Captain America'],
 };
+
+function previewItemsFor(theme: string): string[] {
+  if (curatedPreviews[theme]) return curatedPreviews[theme];
+  const all = getThemeItems(theme);
+  const withImg = all.filter(x => hasPhoto(x, theme));
+  const withoutImg = all.filter(x => !hasPhoto(x, theme));
+  return [...withImg, ...withoutImg].slice(0, 4);
+}
 
 function bar(right: string) {
   return `<div class="bar"><div class="bar-l">${brand()}${V ? `<span class="room-pill">Room ${V.code}</span>` : ''}</div><div class="r">${right}</div></div>`;
@@ -351,6 +403,9 @@ function lobby(v: View) {
   const link = inviteUrl(v.code);
   const allOnline = v.players.every(p => p.on);
   const hostName = v.players[v.host]?.name || 'the host';
+  const previewList = previewItemsFor(v.theme);
+  preloadImages(previewList, v.theme);
+  const starting = pendingBtn === 'start-btn';
   const statusText = !allOnline
     ? 'Waiting for disconnected players to reconnect (or remove them).'
     : v.players.length < 3
@@ -371,9 +426,9 @@ function lobby(v: View) {
         `<button class="chip" id="theme-${k}" aria-pressed="${t === v.theme}" ${h ? `data-a="theme" data-v="${esc(t)}"` : 'disabled'}>${esc(t)}</button>`,
     )
     .join('')}</div>
-<div class="theme-preview">${(previews[v.theme] || [])
+<div class="theme-preview">${previewList
     .map(n => {
-      const a = art(n);
+      const a = art(n, v.theme);
       return `<figure class="${a ? '' : 'text-only'}">${a}<figcaption>${esc(n)}</figcaption></figure>`;
     })
     .join('')}</div>
@@ -384,7 +439,7 @@ function lobby(v: View) {
     )
     .join('')}</div>
 <p class="mute">${statusText}</p>
-<div class="cta"><button class="btn big" id="start-btn" ${h && v.players.length >= 3 && allOnline ? '' : 'disabled'} data-a="start">Start round 1</button></div></div>
+<div class="cta"><button class="btn big${starting ? ' busy' : ''}" id="start-btn" ${h && v.players.length >= 3 && allOnline && !starting ? '' : 'disabled'} data-a="start">${starting ? 'Starting…' : 'Start round 1'}</button></div></div>
 <div class="panel players-panel"><h3 style="margin-bottom:14px">Players ${v.players.length}/8</h3><ul class="plist">${v.players
     .map(
       (p, i) => `<li class="${!p.on ? 'dim' : ''}"><span>${esc(p.name)}${i === v.you ? ' (you)' : ''}</span><span class="p-meta"><span class="mute">${
@@ -392,6 +447,43 @@ function lobby(v: View) {
       }</span>${h && i !== v.you ? `<button class="link-btn" id="kick-${i}" data-a="kick" data-v="${i}">Remove</button>` : ''}</span></li>`,
     )
     .join('')}</ul></div></div></div>`;
+}
+
+function buildBidControls(v: View, turn: boolean, passed: boolean) {
+  if (passed) return `<div class="ctl-note mute">You passed on this lot.</div>`;
+  const passing = pendingBtn === 'bid-pass';
+  const bidding = pendingBtn === 'bid-go';
+  if (v.cap <= v.bid) {
+    return `<div class="ctl"><div class="ctl-note">Max bid reached (<b>$${v.cap}</b>) — $1 kept per empty slot.</div><div class="btns" style="grid-template-columns:1fr"><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" ${turn && !passing ? '' : 'disabled'}>${passing ? 'Passing…' : 'Pass'}</button></div></div>`;
+  }
+  const minBid = v.bid + 1;
+  const quick =
+    v.cap > minBid
+      ? `<div class="qstep"><button class="qbtn" id="bid-q2" data-a="q2" ${amt >= v.cap ? 'disabled' : ''}>+$2</button><button class="qbtn" id="bid-q5" data-a="q5" ${amt >= v.cap ? 'disabled' : ''}>+$5</button><button class="qbtn" id="bid-max" data-a="qmax" ${amt >= v.cap ? 'disabled' : ''}>Max $${v.cap}</button></div>`
+      : '';
+  return `<div class="ctl"><div class="ctl-head"><label>Bid amount</label><span class="mute">Max $${v.cap}</span></div>
+      <div class="step"><button id="bid-dec" data-a="dec" aria-label="Lower bid" ${amt <= minBid ? 'disabled' : ''}>-</button><output id="bid-amt">$${amt}</output><button id="bid-inc" data-a="inc" aria-label="Raise bid" ${amt >= v.cap ? 'disabled' : ''}>+</button></div>
+      ${quick}
+      <div class="btns"><button class="btn${bidding ? ' busy' : ''}" id="bid-go" data-a="bid" ${turn && !bidding && !passing ? '' : 'disabled'}>${bidding ? 'Bidding…' : `Bid $${amt}`}</button><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" ${turn && !bidding && !passing ? '' : 'disabled'}>${passing ? 'Passing…' : 'Pass'}</button></div></div>`;
+}
+
+function updateControlsInPlace() {
+  if (!V || V.phase !== 'auction' || V.sold) return false;
+  const ctl = document.querySelector('.pc.mine .ctl');
+  if (!ctl) return false;
+  const minBid = V.bid + 1;
+  amt = Math.max(minBid, Math.min(amt, Math.max(V.cap, minBid)));
+  const out = document.getElementById('bid-amt');
+  if (out) out.textContent = `$${amt}`;
+  const bidGo = document.getElementById('bid-go') as HTMLButtonElement | null;
+  if (bidGo && pendingBtn !== 'bid-go') bidGo.textContent = `Bid $${amt}`;
+  const dec = document.getElementById('bid-dec') as HTMLButtonElement | null;
+  if (dec) dec.disabled = amt <= minBid;
+  for (const id of ['bid-inc', 'bid-q2', 'bid-q5', 'bid-max']) {
+    const el = document.getElementById(id) as HTMLButtonElement | null;
+    if (el) el.disabled = amt >= V.cap;
+  }
+  return true;
 }
 
 function panel(v: View, p: View['players'][0], i: number) {
@@ -418,30 +510,12 @@ function panel(v: View, p: View['players'][0], i: number) {
     .map(k => {
       const s = p.slots[k];
       return s
-        ? `<div class="pk">${art(s.t)}<span>${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`
+        ? `<div class="pk">${art(s.t, v.theme)}<span>${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`
         : `<div class="pk e">0${k + 1} Empty pick</div>`;
     })
     .join('');
 
-  let my = '';
-  if (mine && !full && !v.sold) {
-    if (p.passed) {
-      my = `<div class="ctl-note mute">You passed on this lot.</div>`;
-    } else if (v.cap <= v.bid) {
-      my = `<div class="ctl"><div class="ctl-note">Max bid reached (<b>$${v.cap}</b>) — $1 kept per empty slot.</div><div class="btns" style="grid-template-columns:1fr"><button class="btn ghost" id="bid-pass" data-a="pass" ${turn ? '' : 'disabled'}>Pass</button></div></div>`;
-    } else {
-      const minBid = v.bid + 1;
-      const quick =
-        v.cap > minBid
-          ? `<div class="qstep"><button class="qbtn" id="bid-q2" data-a="q2" ${amt >= v.cap ? 'disabled' : ''}>+$2</button><button class="qbtn" id="bid-q5" data-a="q5" ${amt >= v.cap ? 'disabled' : ''}>+$5</button><button class="qbtn" id="bid-max" data-a="qmax" ${amt >= v.cap ? 'disabled' : ''}>Max $${v.cap}</button></div>`
-          : '';
-      my = `<div class="ctl"><div class="ctl-head"><label>Bid amount</label><span class="mute">Max $${v.cap}</span></div>
-      <div class="step"><button id="bid-dec" data-a="dec" aria-label="Lower bid" ${amt <= minBid ? 'disabled' : ''}>-</button><output>$${amt}</output><button id="bid-inc" data-a="inc" aria-label="Raise bid" ${amt >= v.cap ? 'disabled' : ''}>+</button></div>
-      ${quick}
-      <div class="btns"><button class="btn" id="bid-go" data-a="bid" ${turn ? '' : 'disabled'}>Bid $${amt}</button><button class="btn ghost" id="bid-pass" data-a="pass" ${turn ? '' : 'disabled'}>Pass</button></div></div>`;
-    }
-  }
-
+  const my = mine && !full && !v.sold ? buildBidControls(v, turn, p.passed) : '';
   return `<section class="pc${turn ? ' turn' : ''}${mine ? ' mine' : ''}${!p.on ? ' dim' : ''}"><div class="hd"><h3>${esc(p.name)}${mine ? ' (you)' : ''}</h3><b>$${p.money}</b></div><div class="st"><span>${st}</span><span>${v.rounds > 1 ? `${p.pts} pts · ` : ''}${p.slots.length}/4 picks</span></div>${rows}${my}</section>`;
 }
 
@@ -455,6 +529,7 @@ function auction(v: View) {
     amt = v.bid + 1;
   }
   amt = Math.max(v.bid + 1, Math.min(amt, Math.max(v.cap, v.bid + 1)));
+  preloadImages([l.name, ...P.flatMap(p => p.slots.map(s => s.t))], v.theme);
 
   const kick = v.sold
     ? w >= 0
@@ -484,30 +559,26 @@ function auction(v: View) {
         ? `<div class="mute">Waiting for ${esc(P[v.turn].name)}${P[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</div>`
         : '';
 
+  const advancing = pendingBtn === 'next-btn';
+  const skipping = pendingBtn === 'skip-btn';
   const soldControls = v.sold
-    ? `<div class="timer-track" aria-hidden="true"><div class="timer-fill"></div></div>${h ? '<div><button class="btn" id="next-btn" data-a="next">Next lot</button></div>' : '<span class="mute">Next lot starting…</span>'}`
+    ? `<div class="timer-track" aria-hidden="true"><div class="timer-fill"></div></div>${
+        h
+          ? `<div><button class="btn${advancing ? ' busy' : ''}" id="next-btn" data-a="next" ${advancing ? 'disabled' : ''}>${advancing ? 'Advancing…' : 'Next lot'}</button></div>`
+          : '<span class="mute">Next lot starting…</span>'
+      }`
     : '';
 
   return `<div class="wrap">${bar(
-    `<span>Round ${v.round}/${v.rounds} · Lot ${String(l.n).padStart(2, '0')} of ${l.of}</span>${h && !v.sold ? '<button class="btn ghost sm" id="skip-btn" data-a="skip">Skip turn</button>' : ''}<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
+    `<span>Round ${v.round}/${v.rounds} · Lot ${String(l.n).padStart(2, '0')} of ${l.of}</span>${
+      h && !v.sold
+        ? `<button class="btn ghost sm${skipping ? ' busy' : ''}" id="skip-btn" data-a="skip" ${skipping ? 'disabled' : ''}>${skipping ? 'Skipping…' : 'Skip turn'}</button>`
+        : ''
+    }<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
   )}
-<div class="hero">${art(l.name)}<div class="info"><span class="tag">${esc(v.theme)} · Round ${v.round}</span><div class="kick${w >= 0 ? ' ok' : ''}">${kick}</div><h2>${esc(l.name)}</h2>
+<div class="hero">${art(l.name, v.theme)}<div class="info"><span class="tag">${esc(v.theme)} · Round ${v.round}</span><div class="kick${w >= 0 ? ' ok' : ''}">${kick}</div><h2>${esc(l.name)}</h2>
 <div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${soldControls}</div></div>
 <div class="pg">${P.map((p, i) => panel(v, p, i)).join('')}</div></div>`;
-}
-
-function reveal(v: View) {
-  const rv = Math.min(v.rv, v.players.length - 1);
-  const p = v.players[rv];
-  const h = v.you === v.host;
-  const last = rv === v.players.length - 1;
-  return `<div class="wrap">${bar(
-    `<span>Round ${v.round}/${v.rounds} · Lineup ${rv + 1} of ${v.players.length}</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
-  )}<h2>${esc(p.name)}${rv === v.you ? ' (you)' : ''}</h2><p class="mute" style="margin-top:6px">$${p.money} unspent</p>
-<div class="cards">${p.slots
-    .map(s => `<div class="panel">${art(s.t)}<h3 style="margin-top:12px">${esc(s.t)}</h3><span class="mute">${s.p ? 'Won for $' + s.p : 'Leftover pick'}</span></div>`)
-    .join('')}</div>
-<div class="cta">${h ? `<button class="btn big" id="next-btn" data-a="next">${last ? 'Start voting' : 'Show ' + esc(v.players[rv + 1].name)}</button>` : '<span class="mute">The host is revealing lineups.</span>'}</div></div>`;
 }
 
 function vote(v: View) {
@@ -517,16 +588,25 @@ function vote(v: View) {
   const waitText = waiting.length
     ? `Waiting on ${joinNames(waiting.map(p => esc(p.name) + (p.reconnecting ? ' (reconnecting)' : '')))}`
     : 'Tallying votes…';
+  preloadImages(v.players.flatMap(p => p.slots.map(s => s.t)), v.theme);
+
+  const cards = v.players
+    .map((p, i) => {
+      const mosaic = `<div class="vote-mosaic">${p.slots.map(s => art(s.t, v.theme)).join('')}</div>`;
+      const items = p.slots
+        .map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${s.p ? '$' + s.p : 'Free'}</small></div>`)
+        .join('');
+      if (i === v.you) {
+        return `<article class="lc yours"><div class="lc-head"><h3>${esc(p.name)} (you)</h3><span class="mute">$${p.money} left</span></div>${mosaic}${items}</article>`;
+      }
+      return `<button class="lc" id="vote-${i}" aria-pressed="${pick === i}" data-a="vote" data-v="${i}"><div class="lc-head"><h3>${esc(p.name)}</h3><span class="mute">$${p.money} left</span></div>${mosaic}${items}</button>`;
+    })
+    .join('');
+
   return `<div class="wrap">${bar(
     `<span>Round ${v.round}/${v.rounds} · ${done} of ${tot} voted</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
-  )}<h2>Which lineup works best as a whole?</h2><p class="mute">You can't vote for yourself. You can change your vote until everyone has voted · ${waitText}</p>
-<div class="cards">${v.players
-    .map((p, i) =>
-      i === v.you
-        ? ''
-        : `<button class="lc" id="vote-${i}" aria-pressed="${pick === i}" data-a="vote" data-v="${i}"><h3>${esc(p.name)}</h3><div class="vote-mosaic">${p.slots.map(s => art(s.t)).join('')}</div>${p.slots.map(s => `<div class="it"><span>${esc(s.t)}</span></div>`).join('')}</button>`,
-    )
-    .join('')}</div></div>`;
+  )}<h2>Final lineups — vote for the best</h2><p class="mute">Pick another player's lineup. You can change your vote until everyone has voted · ${waitText}</p>
+<div class="cards">${cards}</div></div>`;
 }
 
 function results(v: View) {
@@ -534,6 +614,7 @@ function results(v: View) {
   const top = v.votes![o[0]];
   const ws_ = top > 0 ? o.filter(i => v.votes![i] === top) : [];
   const h = v.you === v.host;
+  const advancing = pendingBtn === 'next-btn';
   const headline = ws_.length
     ? `${joinNames(ws_.map(i => esc(v.players[i].name)))} take${ws_.length > 1 ? '' : 's'} the round`
     : 'No votes cast this round';
@@ -546,7 +627,7 @@ ${
         .map(
           i =>
             `<div class="winner-block">${ws_.length > 1 ? `<div class="winner-name">${esc(v.players[i].name)}</div>` : ''}<div class="winner-lineup" aria-label="${esc(v.players[i].name)}">${v.players[i].slots
-              .map(s => `<figure>${art(s.t)}<figcaption>${esc(s.t)}</figcaption></figure>`)
+              .map(s => `<figure>${art(s.t, v.theme)}<figcaption>${esc(s.t)}</figcaption></figure>`)
               .join('')}</div></div>`,
         )
         .join('')}</div>`
@@ -558,13 +639,20 @@ ${
         `<div class="res"><span>${esc(v.players[i].name)}</span><i style="width:${top ? (v.votes![i] / top) * 100 : 0}%"></i><span class="${v.gain![i] === 3 ? 'win' : 'mute'}">${v.votes![i]} vote${v.votes![i] === 1 ? '' : 's'}, +${v.gain![i]}${v.rounds > 1 ? ` · ${v.players[i].pts} pts` : ''}</span></div>`,
     )
     .join('')}</div>
-<p class="mute">3 points for most votes, 1 for second.</p><div class="cta">${h ? `<button class="btn big" id="next-btn" data-a="next">${v.round < v.rounds ? 'Start round ' + (v.round + 1) : 'Final standings'}</button>` : '<span class="mute">Waiting for the host.</span>'}</div></div>`;
+<p class="mute">3 points for most votes, 1 for second.</p><div class="cta">${
+    h
+      ? `<button class="btn big${advancing ? ' busy' : ''}" id="next-btn" data-a="next" ${advancing ? 'disabled' : ''}>${
+          advancing ? 'Loading…' : v.round < v.rounds ? 'Start round ' + (v.round + 1) : 'Final standings'
+        }</button>`
+      : '<span class="mute">Waiting for the host.</span>'
+  }</div></div>`;
 }
 
 function final(v: View) {
   const o = v.players.map((_, i) => i).sort((a, b) => v.players[b].pts - v.players[a].pts);
   const topPts = v.players[o[0]].pts;
   const champs = o.filter(i => v.players[i].pts === topPts);
+  const restarting = pendingBtn === 'again-btn';
   const headline =
     champs.length > 1
       ? `${joinNames(champs.map(i => esc(v.players[i].name)))} tie for the win.`
@@ -578,7 +666,11 @@ function final(v: View) {
       return `<div class="res" style="grid-template-columns:40px 1fr 110px"><span class="${win ? 'win' : 'mute'}">${rank}</span><span>${esc(v.players[i].name)}</span><span class="${win ? 'win' : 'mute'}">${v.players[i].pts} pts</span></div>`;
     })
     .join('')}</div>
-<div class="actions">${v.you === v.host ? '<button class="btn big" id="again-btn" data-a="again">Play again</button>' : '<span class="mute" style="align-self:center">Waiting for the host to start again.</span>'}<button class="btn ghost" id="leave-final" data-a="leave">Leave table</button></div></div>`;
+<div class="actions">${
+    v.you === v.host
+      ? `<button class="btn big${restarting ? ' busy' : ''}" id="again-btn" data-a="again" ${restarting ? 'disabled' : ''}>${restarting ? 'Returning…' : 'Play again'}</button>`
+      : '<span class="mute" style="align-self:center">Waiting for the host to start again.</span>'
+  }<button class="btn ghost" id="leave-final" data-a="leave">Leave table</button></div></div>`;
 }
 
 function rejoiningScreen(code: string) {
@@ -587,19 +679,29 @@ function rejoiningScreen(code: string) {
 
 let previousBid = '';
 let previousScreen = '';
-function draw() {
+function draw(force = false) {
+  const renderSig = V
+    ? JSON.stringify([V, pick, copyFeedback, pendingBtn])
+    : pendingRejoin
+      ? 'rejoin'
+      : 'home';
+  if (!force && renderSig === lastRenderSig) return;
+  lastRenderSig = renderSig;
+
   const act = document.activeElement?.id;
   const screen = V
-    ? [V.phase, V.round, V.lot?.n, V.phase === 'reveal' ? V.rv : '', V.sold ? 'sold' : ''].join('/')
+    ? [V.phase, V.round, V.lot?.n, V.sold ? 'sold' : ''].join('/')
     : pendingRejoin
       ? 'rejoining'
       : 'home';
   const entered = previousScreen !== screen;
   previousScreen = screen;
+
   if (!V) {
+    lastLotKey = '';
     if (pendingRejoin && initialSession) {
-      if (entered) $.innerHTML = rejoiningScreen(initialSession.code);
-    } else if (entered) {
+      $.innerHTML = rejoiningScreen(initialSession.code);
+    } else {
       $.innerHTML = home();
     }
   } else {
@@ -608,7 +710,24 @@ function draw() {
       pick = typeof V.myVote === 'number' ? V.myVote : -1;
       window.scrollTo(0, 0);
     }
-    $.innerHTML = { lobby, auction, reveal, vote, results, final }[V.phase](V);
+    const lotKey = V.phase === 'auction' && V.lot ? `${V.round}/${V.lot.n}` : '';
+    const existingHeroArt =
+      lotKey && lotKey === lastLotKey ? document.querySelector<HTMLElement>('.hero > .art') : null;
+    lastLotKey = lotKey;
+
+    const renderer = V.phase === 'reveal' ? vote : { lobby, auction, vote, results, final }[V.phase];
+    $.innerHTML = renderer(V);
+
+    // Keep the exact hero .art node on the same lot so bids never cause image flicker
+    if (existingHeroArt) {
+      const nextHeroArt = document.querySelector<HTMLElement>('.hero > .art');
+      const oldSrc = existingHeroArt.querySelector('img')?.getAttribute('src');
+      const nextSrc = nextHeroArt?.querySelector('img')?.getAttribute('src');
+      if (nextHeroArt && oldSrc && oldSrc === nextSrc) {
+        nextHeroArt.replaceWith(existingHeroArt);
+      }
+    }
+
     if (entered) $.firstElementChild?.classList.add('enter');
     const bidKey = screen + '/' + V.bid;
     if (V.phase === 'auction' && V.bid && previousBid !== bidKey) document.getElementById('pr')?.classList.add('pop');
@@ -621,6 +740,7 @@ function leaveRoom() {
   send({ t: 'leave' });
   stopPolling();
   pendingRejoin = false;
+  pendingBtn = '';
   sessionStorage.removeItem('ad-s');
   syncRoomUrl('');
   V = null;
@@ -628,7 +748,7 @@ function leaveRoom() {
   lastPhase = '';
   document.title = 'Auction Draft';
   closeDialog();
-  draw();
+  draw(true);
 }
 
 document.addEventListener('click', e => {
@@ -644,12 +764,10 @@ document.addEventListener('click', e => {
   const n = Number(raw);
   if (['open-create', 'open-join', 'collection', 'help'].includes(a)) {
     showDialog(a, name, n);
-  }
-  else if (a === 'dismiss') {
+  } else if (a === 'dismiss') {
     clearPendingSubmit();
     closeDialog();
-  }
-  else if (a === 'ask-leave') showDialog('confirm-leave', name, 0);
+  } else if (a === 'ask-leave') showDialog('confirm-leave', name, 0);
   else if (a === 'leave' || a === 'confirm-leave') leaveRoom();
   else if (a === 'copy-link' && V) {
     handleCopy('link', inviteUrl(V.code), 'Invite link copied.', 'Select and copy the invite link.');
@@ -658,25 +776,45 @@ document.addEventListener('click', e => {
     handleCopy('code', code, `Room code ${code} copied.`, `Room code: ${code}`);
   } else if (a === 'inc') {
     amt++;
-    draw();
+    if (!updateControlsInPlace()) draw();
   } else if (a === 'dec') {
     amt--;
-    draw();
+    if (!updateControlsInPlace()) draw();
   } else if (a === 'q2' && V) {
     amt = Math.min(V.cap, amt + 2);
-    draw();
+    if (!updateControlsInPlace()) draw();
   } else if (a === 'q5' && V) {
     amt = Math.min(V.cap, amt + 5);
-    draw();
+    if (!updateControlsInPlace()) draw();
   } else if (a === 'qmax' && V) {
     amt = V.cap;
-    draw();
+    if (!updateControlsInPlace()) draw();
   } else if (a === 'bid') {
-    send({ t: 'bid', v: amt });
+    send({ t: 'bid', v: amt }, 'bid-go');
+  } else if (a === 'pass') {
+    send({ t: 'pass' }, 'bid-pass');
+  } else if (a === 'skip') {
+    send({ t: 'skip' }, 'skip-btn');
+  } else if (a === 'next') {
+    send({ t: 'next' }, 'next-btn');
+  } else if (a === 'start') {
+    send({ t: 'start' }, 'start-btn');
+  } else if (a === 'again') {
+    send({ t: 'again' }, 'again-btn');
+  } else if (a === 'theme' && V && raw) {
+    V = { ...V, theme: raw };
+    draw();
+    send({ t: 'theme', v: raw });
+  } else if (a === 'rounds' && V && !isNaN(n)) {
+    V = { ...V, rounds: n };
+    draw();
+    send({ t: 'rounds', v: n });
+  } else if (a === 'vote') {
+    pick = n;
+    draw();
+    send({ t: 'vote', v: n });
   } else {
-    if (a === 'vote') pick = n;
     send({ t: a, v: raw !== undefined && raw !== '' && !isNaN(n) ? n : raw });
-    if (a === 'vote') draw();
   }
 });
 
@@ -737,10 +875,18 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') pollNow();
 });
 
-draw();
+draw(true);
 if (location.protocol === 'http:' || location.protocol === 'https:') {
+  fetch('./api/images', { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      if (!data) return;
+      mergeManifest(data);
+      if (!V || V.phase === 'lobby') draw(true);
+    })
+    .catch(() => {});
+
   if (initialSession && (!initialUrlCode || initialUrlCode === initialSession.code)) {
-    // Attempt to rejoin the saved seat; the poll is the rejoin.
     startPolling();
     void poll();
   } else if (initialUrlCode && !handledInitialInvite) {

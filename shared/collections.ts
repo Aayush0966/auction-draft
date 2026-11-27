@@ -1,120 +1,21 @@
-// The filenames and lot names follow the supplied image pack.
-export const collections = [
-  { folder: 'dream-house', title: 'Dream house', icon: 'house', cover: 'mansion', lots: [
-    { name: "Mansion", file: '01-mansion' },
-    { name: "Supercar", file: '02-supercar' },
-    { name: "Games room", file: '03-games-room' },
-    { name: "Recording studio", file: '04-recording-studio' },
-    { name: "Golf simulator", file: '05-golf-simulator' },
-    { name: "Tennis court", file: '06-tennis-court' },
-    { name: "Private gym", file: '07-private-gym' },
-    { name: "Home cinema", file: '08-home-cinema' },
-    { name: "Swimming pool", file: '09-swimming-pool' },
-    { name: "Hot tub", file: '10-hot-tub' },
-    { name: "Wine cellar", file: '11-wine-cellar' },
-    { name: "Treehouse", file: '12-treehouse' },
-    { name: "Home office", file: '13-home-office' },
-    { name: "Walk-in wardrobe", file: '14-walk-in-wardrobe' },
-    { name: "Sauna", file: '15-sauna' },
-    { name: "Basketball court", file: '16-basketball-court' },
-    { name: "Bowling alley", file: '17-bowling-alley' },
-    { name: "Library", file: '18-library' },
-    { name: "Rooftop terrace", file: '19-rooftop-terrace' },
-    { name: "Aquarium wall", file: '20-aquarium-wall' },
-  ] },
-  { folder: 'food-draft', title: 'Food draft', icon: 'food', cover: 'pizza', lots: [
-    { name: "Burrito", file: '01-burrito' },
-    { name: "Chinese takeaway", file: '02-chinese-takeaway' },
-    { name: "Pizza", file: '03-pizza' },
-    { name: "Dumplings", file: '04-dumplings' },
-    { name: "Ramen", file: '05-ramen' },
-    { name: "Shawarma", file: '06-shawarma' },
-    { name: "Barbecue", file: '07-barbecue' },
-    { name: "Tacos", file: '08-tacos' },
-    { name: "Sushi", file: '09-sushi' },
-    { name: "Burger", file: '10-burger' },
-    { name: "Pasta", file: '11-pasta' },
-    { name: "Curry", file: '12-curry' },
-    { name: "Fried chicken", file: '13-fried-chicken' },
-    { name: "Steak", file: '14-steak' },
-    { name: "Pancakes", file: '15-pancakes' },
-    { name: "Ice cream sundae", file: '16-ice-cream-sundae' },
-    { name: "Salad bowl", file: '17-salad-bowl' },
-    { name: "Soup", file: '18-soup' },
-    { name: "Sandwich", file: '19-sandwich' },
-    { name: "Chocolate cake", file: '20-chocolate-cake' },
-  ] },
-  { folder: 'dream-holiday', title: 'Dream holiday', icon: 'sun', cover: 'santorini-greece', lots: [
-    { name: "Beach villa Maldives", file: '01-beach-villa-maldives' },
-    { name: "Ski chalet Alps", file: '02-ski-chalet-alps' },
-    { name: "Safari lodge Africa", file: '03-safari-lodge-africa' },
-    { name: "Tokyo city trip", file: '04-tokyo-city-trip' },
-    { name: "Paris romantic trip", file: '05-paris-romantic-trip' },
-    { name: "Northern lights Iceland", file: '06-northern-lights-iceland' },
-    { name: "Desert camp Dubai", file: '07-desert-camp-dubai' },
-    { name: "Cruise ship", file: '08-cruise-ship' },
-    { name: "Mountain cabin", file: '09-mountain-cabin' },
-    { name: "Tropical island Bali", file: '10-tropical-island-bali' },
-    { name: "Road trip USA", file: '11-road-trip-usa' },
-    { name: "Castle stay Scotland", file: '12-castle-stay-scotland' },
-    { name: "Santorini Greece", file: '13-santorini-greece' },
-    { name: "Camping under stars", file: '14-camping-under-stars' },
-    { name: "Luxury train journey", file: '15-luxury-train-journey' },
-    { name: "Waterfall retreat", file: '16-waterfall-retreat' },
-    { name: "Snow igloo hotel", file: '17-snow-igloo-hotel' },
-    { name: "Vineyard tour Italy", file: '18-vineyard-tour-italy' },
-    { name: "Theme park trip", file: '19-theme-park-trip' },
-    { name: "Hot air balloon ride", file: '20-hot-air-balloon-ride' },
-  ] },
-  { folder: 'dream-garage', title: 'Dream garage', icon: 'car', cover: 'sports-supercar', lots: [
-    { name: "Sports supercar", file: '01-sports-supercar' },
-    { name: "Classic vintage car", file: '02-classic-vintage-car' },
-    { name: "Electric car", file: '03-electric-car' },
-    { name: "Convertible", file: '04-convertible' },
-    { name: "Motorbike", file: '05-motorbike' },
-    { name: "Pickup truck", file: '06-pickup-truck' },
-    { name: "Luxury limousine", file: '07-luxury-limousine' },
-    { name: "Off-road jeep", file: '08-off-road-jeep' },
-    { name: "Mini city car", file: '09-mini-city-car' },
-    { name: "Race car", file: '10-race-car' },
-    { name: "Camper van", file: '11-camper-van' },
-    { name: "Speed boat", file: '12-speed-boat' },
-    { name: "Private jet", file: '13-private-jet' },
-    { name: "Helicopter", file: '14-helicopter' },
-    { name: "Bicycle collection", file: '15-bicycle-collection' },
-    { name: "Scooter", file: '16-scooter' },
-    { name: "Monster truck", file: '17-monster-truck' },
-    { name: "Police car", file: '18-police-car' },
-    { name: "Fire truck toy", file: '19-fire-truck-toy' },
-    { name: "Horse carriage", file: '20-horse-carriage' },
-  ] },
-  { folder: 'avengers', title: 'Avengers', icon: 'bolt', cover: 'iron-man', lots: [
-    { name: "Iron Man", file: '01-iron-man' },
-    { name: "Captain America", file: '02-captain-america' },
-    { name: "Thor", file: '03-thor' },
-    { name: "Hulk", file: '04-hulk' },
-    { name: "Black Widow", file: '05-black-widow' },
-    { name: "Hawkeye", file: '06-hawkeye' },
-    { name: "Spider-Man", file: '07-spider-man' },
-    { name: "Black Panther", file: '08-black-panther' },
-    { name: "Doctor Strange", file: '09-doctor-strange' },
-    { name: "Ant-Man", file: '10-ant-man' },
-    { name: "Scarlet Witch", file: '11-scarlet-witch' },
-    { name: "Vision", file: '12-vision' },
-    { name: "Captain Marvel", file: '13-captain-marvel' },
-    { name: "Falcon", file: '14-falcon' },
-    { name: "Winter Soldier", file: '15-winter-soldier' },
-    { name: "Loki", file: '16-loki' },
-    { name: "Thanos", file: '17-thanos' },
-    { name: "Star-Lord", file: '18-star-lord' },
-    { name: "Groot", file: '19-groot' },
-    { name: "Rocket Raccoon", file: '20-rocket-raccoon' },
-  ] },
-] as const;
+import catalog from './catalog.json';
 
-export type Collection = typeof collections[number];
-export type PhotoLot = Collection['lots'][number];
+export interface PhotoLot {
+  name: string;
+  file: string;
+  url?: string;
+}
 
-export function photoUrl(collection: Collection, lot: PhotoLot) {
-  return `images/${collection.folder}/${lot.file}.webp`;
+export interface Collection {
+  folder: string;
+  title: string;
+  icon: string;
+  cover: string;
+  lots: readonly PhotoLot[];
+}
+
+export const collections: readonly Collection[] = catalog.collections;
+
+export function photoUrl(collection: Pick<Collection, 'folder'>, lot: PhotoLot) {
+  return lot.url || `images/${collection.folder}/${lot.file}.webp`;
 }

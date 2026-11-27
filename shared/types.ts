@@ -19,6 +19,7 @@ export interface PubPlayer {
 export interface View {
   pid: string;
   code: string;
+  ver?: number;
   phase: Phase;
   you: number;
   host: number;
