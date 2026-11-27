@@ -55,16 +55,9 @@ let mutEpoch = 0;
 let pendingBtn = '';
 let lastRenderSig = '';
 let lastLotKey = '';
-let soundOn = localStorage.getItem('ad-snd') !== '0';
 let selectedPitchIdx = -1;
 let draggingPitchIdx = -1;
 let compareIdx = -1;
-let soldAnchorKey = '';
-let soldAnchorPerf = 0;
-let soldBaseMs = 0;
-let lastHammerBeat = 0;
-let hammerTimer = 0;
-let audioCtx: AudioContext | null = null;
 
 function extractRoomCode(raw: string): string {
   const s = raw.trim();
@@ -263,17 +256,6 @@ function handleView(m: any, fromMutation = false) {
   clearPendingSubmit();
   if (fromMutation) pendingBtn = '';
   if (isRoomDialogOpen()) closeDialog();
-  const nextSoldKey = m.phase === 'auction' && m.sold && m.lot ? `${m.round}/${m.lot.n}/sold` : '';
-  if (nextSoldKey && nextSoldKey !== soldAnchorKey) {
-    soldAnchorKey = nextSoldKey;
-    soldAnchorPerf = performance.now();
-    soldBaseMs = Number(m.soldElapsedMs) || 0;
-    lastHammerBeat = 0;
-  } else if (!nextSoldKey) {
-    soldAnchorKey = '';
-    soldBaseMs = 0;
-    lastHammerBeat = 0;
-  }
   if (m.phase !== V?.phase || m.round !== V?.round) {
     selectedPitchIdx = -1;
     compareIdx = -1;
@@ -437,96 +419,6 @@ function previewItemsFor(theme: string): string[] {
 
 function bar(right: string) {
   return `<div class="bar"><div class="bar-l">${brand()}${V ? `<span class="room-pill">Room ${V.code}</span>` : ''}</div><div class="r">${right}${themeToggleButton()}</div></div>`;
-}
-
-function playGavelSound(beat: 1 | 2 | 3, won: boolean) {
-  if (!soundOn) return;
-  try {
-    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) return;
-    if (!audioCtx) audioCtx = new Ctor();
-    if (audioCtx.state === 'suspended') void audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = beat === 3 && won ? 'triangle' : 'sine';
-    const startFreq = beat === 1 ? 185 : beat === 2 ? 225 : won ? 520 : 140;
-    const endFreq = beat === 1 ? 75 : beat === 2 ? 90 : won ? 260 : 65;
-    osc.frequency.setValueAtTime(startFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(endFreq, now + (beat === 3 ? 0.24 : 0.12));
-    gain.gain.setValueAtTime(beat === 3 ? 0.16 : 0.11, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (beat === 3 ? 0.28 : 0.14));
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.3);
-  } catch {
-    // Ignore autoplay/WebAudio blocks cleanly
-  }
-}
-
-function soldProgress(v: View) {
-  const duration = v.soldDurationMs || 4500;
-  const elapsed = soldAnchorKey ? soldBaseMs + Math.max(0, performance.now() - soldAnchorPerf) : v.soldElapsedMs || 0;
-  const beat: 1 | 2 | 3 = elapsed < duration / 3 ? 1 : elapsed < (duration * 2) / 3 ? 2 : 3;
-  const pct = Math.min(100, Math.round((elapsed / duration) * 100));
-  const won = Boolean(v.sold && v.sold.w >= 0);
-  const label = beat === 1 ? (won ? 'GOING ONCE…' : 'NO BIDS…') : beat === 2 ? (won ? 'GOING TWICE…' : 'FINAL CALL…') : won ? 'SOLD!' : 'UNSOLD';
-  return { beat, pct, label, won };
-}
-
-function hammerStageHtml(v: View) {
-  if (!v.sold) {
-    return `<div class="gavel-bar ready" aria-label="Auction call sequence"><span class="gavel-step"><b>1</b> Once</span><span class="gavel-step"><b>2</b> Twice</span><span class="gavel-step"><b>3</b> Sold</span></div>`;
-  }
-  const { beat, pct, label, won } = soldProgress(v);
-  if (beat > lastHammerBeat) {
-    lastHammerBeat = beat;
-    playGavelSound(beat, won);
-  }
-  const step = (n: 1 | 2 | 3, text: string) =>
-    `<span class="gavel-step${beat === n ? ' active' : beat > n ? ' done' : ''}" data-beat="${n}"><b>${n}</b> ${text}</span>`;
-  return `<div class="gavel-bar live${beat === 3 ? (won ? ' sold' : ' unsold') : ''}" data-hammer-stage><div class="gavel-steps">${step(1, won ? 'Once' : 'No bid')}${step(2, won ? 'Twice' : 'Call')}${step(3, won ? 'SOLD!' : 'Unsold')}</div><div class="gavel-meta"><strong class="gavel-call-text">${label}</strong><div class="gavel-progress"><i class="gavel-progress-fill" style="width:${pct}%"></i></div></div></div>`;
-}
-
-function syncHammerTicker() {
-  if (!V || V.phase !== 'auction' || !V.sold) {
-    if (hammerTimer) {
-      clearInterval(hammerTimer);
-      hammerTimer = 0;
-    }
-    return;
-  }
-  if (hammerTimer) return;
-  hammerTimer = window.setInterval(() => {
-    if (!V || V.phase !== 'auction' || !V.sold) {
-      clearInterval(hammerTimer);
-      hammerTimer = 0;
-      return;
-    }
-    const stage = document.querySelector<HTMLElement>('[data-hammer-stage]');
-    if (!stage) return;
-    const { beat, pct, label, won } = soldProgress(V);
-    if (beat > lastHammerBeat) {
-      lastHammerBeat = beat;
-      playGavelSound(beat, won);
-    }
-    stage.classList.toggle('sold', beat === 3 && won);
-    stage.classList.toggle('unsold', beat === 3 && !won);
-    const call = stage.querySelector<HTMLElement>('.gavel-call-text');
-    if (call) call.textContent = label;
-    const fill = stage.querySelector<HTMLElement>('.gavel-progress-fill');
-    if (fill) fill.style.width = `${pct}%`;
-    stage.querySelectorAll<HTMLElement>('.gavel-step').forEach(el => {
-      const n = Number(el.dataset.beat);
-      el.classList.toggle('active', n === beat);
-      el.classList.toggle('done', beat > n);
-    });
-  }, 90);
-}
-
-function soundToggleButton() {
-  return `<button class="btn ghost sm" id="sound-btn" data-a="toggle-sound" title="Toggle auctioneer gavel sound">${soundOn ? 'Sound: On' : 'Sound: Off'}</button>`;
 }
 
 interface PitchRenderOpts {
@@ -711,6 +603,8 @@ function buildBidConsole(v: View, labels: string[]) {
   const maxSlots = v.slots || (isFootballTheme(v.theme) ? 11 : 4);
   if (!me || me.slots.length >= maxSlots || v.sold) return '';
   const turn = v.turn === v.you;
+  const leading = v.lead === v.you;
+  const canPrePass = !leading && !me.passed;
   const passing = pendingBtn === 'bid-pass';
   const bidding = pendingBtn === 'bid-go';
 
@@ -720,16 +614,20 @@ function buildBidConsole(v: View, labels: string[]) {
 
   const turnHeader = turn
     ? `<div class="turn-banner">Your turn to bid or pass</div>`
-    : v.turn >= 0
-      ? `<div class="ctl-status"><span class="st-pill">On deck</span><span class="mute">Waiting for ${esc(labels[v.turn])}${v.players[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</span></div>`
-      : '';
+    : leading
+      ? `<div class="ctl-status"><span class="st-pill lead">Leading</span><span class="mute">You hold the highest bid — waiting for ${v.turn >= 0 ? esc(labels[v.turn]) : 'others'}.</span></div>`
+      : v.turn >= 0
+        ? `<div class="ctl-status"><span class="st-pill">On deck</span><span class="mute">Waiting for ${esc(labels[v.turn])}${v.players[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</span></div>`
+        : '';
+
+  const passLabel = passing ? 'Passing…' : turn ? 'Pass' : leading ? 'Leading' : 'Pass early';
 
   if (v.cap <= v.bid) {
-    return `<section class="bid-console${turn ? ' active' : ''}"><div class="bid-console-top">${turnHeader}<span class="mute">Max bid <b>$${v.cap}</b> ($1 kept per empty slot)</span></div><div class="ctl"><div class="btns single"><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" ${turn && !passing ? '' : 'disabled'}>${passing ? 'Passing…' : 'Pass on lot'}</button></div></div></section>`;
+    return `<section class="bid-console${turn ? ' active' : ''}"><div class="bid-console-top">${turnHeader}<span class="mute">Max bid <b>$${v.cap}</b> ($1 kept per empty slot)</span></div><div class="ctl"><div class="btns single"><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" ${canPrePass && !passing ? '' : 'disabled'}>${passLabel}</button></div></div></section>`;
   }
 
   const minBid = v.bid + 1;
-  const highBudget = (v.budget || 40) >= 80;
+  const highBudget = (v.budget || 20) >= 80;
   const quick =
     v.cap > minBid
       ? `<div class="qstep"><button class="qbtn" id="bid-q2" data-a="q2" ${amt >= v.cap ? 'disabled' : ''}>+$2</button><button class="qbtn" id="bid-q5" data-a="q5" ${amt >= v.cap ? 'disabled' : ''}>+$5</button>${
@@ -744,7 +642,7 @@ function buildBidConsole(v: View, labels: string[]) {
         <div class="step"><button id="bid-dec" data-a="dec" aria-label="Lower bid" ${amt <= minBid ? 'disabled' : ''}>-</button><output id="bid-amt">$${amt}</output><button id="bid-inc" data-a="inc" aria-label="Raise bid" ${amt >= v.cap ? 'disabled' : ''}>+</button></div>
         ${quick}
       </div>
-      <div class="btns"><button class="btn${bidding ? ' busy' : ''}" id="bid-go" data-a="bid" ${turn && !bidding && !passing ? '' : 'disabled'}>${bidding ? 'Bidding…' : `Bid $${amt}`}</button><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" ${turn && !bidding && !passing ? '' : 'disabled'}>${passing ? 'Passing…' : 'Pass'}</button></div>
+      <div class="btns"><button class="btn${bidding ? ' busy' : ''}" id="bid-go" data-a="bid" ${turn && !bidding && !passing ? '' : 'disabled'}>${bidding ? 'Bidding…' : `Bid $${amt}`}</button><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" title="${turn ? 'Pass on this lot' : leading ? 'You hold the highest bid' : 'Pass before your turn so others do not wait on you'}" ${canPrePass && !bidding && !passing ? '' : 'disabled'}>${passLabel}</button></div>
     </div>
   </section>`;
 }
@@ -889,7 +787,7 @@ function auction(v: View) {
   const advancing = pendingBtn === 'next-btn';
   const skipping = pendingBtn === 'skip-btn';
   const soldControls = v.sold
-    ? `${
+    ? `<div class="timer-track" aria-hidden="true"><div class="timer-fill"></div></div>${
         h
           ? `<div><button class="btn${advancing ? ' busy' : ''}" id="next-btn" data-a="next" ${advancing ? 'disabled' : ''}>${advancing ? 'Advancing…' : 'Next lot'}</button></div>`
           : '<span class="mute">Next lot starting…</span>'
@@ -919,10 +817,10 @@ function auction(v: View) {
     h && !v.sold
       ? `<button class="btn ghost sm${skipping ? ' busy' : ''}" id="skip-btn" data-a="skip" ${skipping ? 'disabled' : ''}>${skipping ? 'Skipping…' : 'Skip turn'}</button>`
       : ''
-  }${soundToggleButton()}<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`;
+  }<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`;
 
   const heroBox = `<div class="hero${football ? ' fc-spotlight' : ''}">${heroArt}<div class="info"><div class="info-meta">${metaBadge}<span class="kick-pill${w >= 0 ? ' ok' : ''}">${kick}</span></div><h2>${esc(l.name)}</h2>${itemDescription(l.name, v.theme) ? `<p class="lot-desc">${esc(itemDescription(l.name, v.theme))}</p>` : ''}
-<div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${hammerStageHtml(v)}${soldControls}</div></div>`;
+<div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${soldControls}</div></div>`;
 
   if (football) {
     const me = P[v.you];
@@ -1030,7 +928,7 @@ function vote(v: View) {
         : '';
 
     return `<div class="wrap fc-wrap">${bar(
-      `<span class="round-pill">Round ${v.round}/${v.rounds} · ${done} of ${tot} voted</span>${soundToggleButton()}<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
+      `<span class="round-pill">Round ${v.round}/${v.rounds} · ${done} of ${tot} voted</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
     )}<h2>Compare XIs &amp; vote blind</h2><p class="mute" style="margin-top:8px">Player names stay hidden during voting. Select any opponent squad to compare head-to-head with your pitch · ${waitText}</p>
     ${comparePanel}
     <h3 class="sec-h">All Anonymous Squads</h3>
@@ -1198,7 +1096,7 @@ function draw(force = false) {
   applyTheme();
   if (!force && draggingPitchIdx >= 0) return;
   const renderSig = V
-    ? JSON.stringify([V, pick, compareIdx, selectedPitchIdx, soundOn, getThemeMode(), copyFeedback, pendingBtn])
+    ? JSON.stringify([V, pick, compareIdx, selectedPitchIdx, getThemeMode(), copyFeedback, pendingBtn])
     : pendingRejoin
       ? `rejoin/${getThemeMode()}`
       : `home/${getThemeMode()}`;
@@ -1251,7 +1149,6 @@ function draw(force = false) {
     if (V.phase === 'auction' && V.bid && previousBid !== bidKey) document.getElementById('pr')?.classList.add('pop');
     previousBid = bidKey;
   }
-  syncHammerTicker();
   if (act) document.getElementById(act)?.focus();
 }
 
@@ -1311,10 +1208,6 @@ document.addEventListener('click', e => {
   } else if (a === 'qmax' && V) {
     amt = V.cap;
     if (!updateControlsInPlace()) draw();
-  } else if (a === 'toggle-sound') {
-    soundOn = !soundOn;
-    localStorage.setItem('ad-snd', soundOn ? '1' : '0');
-    draw(true);
   } else if (a === 'formation' && V && raw) {
     const me = V.players[V.you];
     if (me) me.formation = raw;
