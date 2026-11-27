@@ -27,6 +27,7 @@ export interface View {
   themes: string[];
   round: number;
   rounds: number;
+  slots: number;
   lot: { n: number; of: number; name: string } | null;
   bid: number;
   lead: number;
