@@ -149,6 +149,30 @@
     "time belt": "images/doraemon-gadgets/20-time-belt.jpg",
     "off road jeep": "images/dream-garage/08-off-road-jeep.webp",
     "walk in wardrobe": "images/dream-house/14-walk-in-wardrobe.webp",
+    "lionel messi": "images/football-players/01-lionel-messi.jpg",
+    "cristiano ronaldo": "images/football-players/02-cristiano-ronaldo.jpg",
+    "neymar jr": "images/football-players/03-neymar-jr.jpg",
+    "kylian mbappe": "images/football-players/04-kylian-mbappe.webp",
+    "erling haaland": "images/football-players/05-erling-haaland.jpg",
+    "jude bellingham": "images/football-players/06-jude-bellingham.webp",
+    "vinicius junior": "images/football-players/07-vinicius-junior.webp",
+    "mohamed salah": "images/football-players/08-mohamed-salah.jpg",
+    "kevin de bruyne": "images/football-players/09-kevin-de-bruyne.webp",
+    "robert lewandowski": "images/football-players/10-robert-lewandowski.jpg",
+    "harry kane": "images/football-players/11-harry-kane.jpg",
+    "son heung-min": "images/football-players/12-son-heung-min.webp",
+    "son heung min": "images/football-players/12-son-heung-min.webp",
+    "bukayo saka": "images/football-players/13-bukayo-saka.webp",
+    "lamine yamal": "images/football-players/14-lamine-yamal.webp",
+    "cole palmer": "images/football-players/15-cole-palmer.webp",
+    "jamal musiala": "images/football-players/16-jamal-musiala.jpg",
+    "pedri": "images/football-players/17-pedri.png",
+    "bruno fernandes": "images/football-players/18-bruno-fernandes.jpg",
+    "rodri": "images/football-players/19-rodri.jpg",
+    "virgil van dijk": "images/football-players/20-virgil-van-dijk.webp",
+    "phil foden": "images/football-players/21-phil-foden.webp",
+    "trent alexander-arnold": "images/football-players/22-trent-alexander-arnold.jpg",
+    "trent alexander arnold": "images/football-players/22-trent-alexander-arnold.jpg",
     "batman": "images/heroes/03-batman.png",
     "superman": "images/heroes/04-superman.webp",
     "wonder woman": "images/heroes/08-wonder-woman.jpg",
@@ -834,6 +858,96 @@
       {
         "name": "Time Belt",
         "url": "images/doraemon-gadgets/20-time-belt.jpg"
+      }
+    ],
+    "football-players": [
+      {
+        "name": "Lionel Messi",
+        "url": "images/football-players/01-lionel-messi.jpg"
+      },
+      {
+        "name": "Cristiano Ronaldo",
+        "url": "images/football-players/02-cristiano-ronaldo.jpg"
+      },
+      {
+        "name": "Neymar Jr",
+        "url": "images/football-players/03-neymar-jr.jpg"
+      },
+      {
+        "name": "Kylian Mbappe",
+        "url": "images/football-players/04-kylian-mbappe.webp"
+      },
+      {
+        "name": "Erling Haaland",
+        "url": "images/football-players/05-erling-haaland.jpg"
+      },
+      {
+        "name": "Jude Bellingham",
+        "url": "images/football-players/06-jude-bellingham.webp"
+      },
+      {
+        "name": "Vinicius Junior",
+        "url": "images/football-players/07-vinicius-junior.webp"
+      },
+      {
+        "name": "Mohamed Salah",
+        "url": "images/football-players/08-mohamed-salah.jpg"
+      },
+      {
+        "name": "Kevin De Bruyne",
+        "url": "images/football-players/09-kevin-de-bruyne.webp"
+      },
+      {
+        "name": "Robert Lewandowski",
+        "url": "images/football-players/10-robert-lewandowski.jpg"
+      },
+      {
+        "name": "Harry Kane",
+        "url": "images/football-players/11-harry-kane.jpg"
+      },
+      {
+        "name": "Son Heung-min",
+        "url": "images/football-players/12-son-heung-min.webp"
+      },
+      {
+        "name": "Bukayo Saka",
+        "url": "images/football-players/13-bukayo-saka.webp"
+      },
+      {
+        "name": "Lamine Yamal",
+        "url": "images/football-players/14-lamine-yamal.webp"
+      },
+      {
+        "name": "Cole Palmer",
+        "url": "images/football-players/15-cole-palmer.webp"
+      },
+      {
+        "name": "Jamal Musiala",
+        "url": "images/football-players/16-jamal-musiala.jpg"
+      },
+      {
+        "name": "Pedri",
+        "url": "images/football-players/17-pedri.png"
+      },
+      {
+        "name": "Bruno Fernandes",
+        "url": "images/football-players/18-bruno-fernandes.jpg"
+      },
+      {
+        "name": "Rodri",
+        "url": "images/football-players/19-rodri.jpg"
+      },
+      {
+        "name": "Virgil van Dijk",
+        "url": "images/football-players/20-virgil-van-dijk.webp"
+      },
+      {
+        "name": "Phil Foden",
+        "url": "images/football-players/21-phil-foden.webp"
+      },
+      {
+        "name": "Trent Alexander-Arnold",
+        "url": "images/football-players/22-trent-alexander-arnold.jpg"
       }
     ],
     "heroes": [
