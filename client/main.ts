@@ -339,6 +339,7 @@ const previews: Record<string, string[]> = {
   'Mixed collection': ['Hot air balloon ride', 'Burger', 'Games room', 'Classic vintage car'],
   'Dream house': ['Mansion', 'Recording studio', 'Cinema room', 'Pool'],
   'Food menu': ['Tacos', 'Pancakes', 'Pizza', 'Sushi'],
+  'Avengers': ['Iron Man', 'Thor', 'Hulk', 'Captain America'],
 };
 
 function bar(right: string) {
