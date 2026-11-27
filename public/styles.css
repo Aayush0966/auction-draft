@@ -77,6 +77,7 @@ input { width: 100%; min-width: 0; background: white; border: 1px solid #918b7d;
 .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,145px), 1fr)); gap: 14px; margin-top: 20px; }
 .gallery img { aspect-ratio: 4/3; height: auto; border-radius: 2px; }
 .gallery figcaption { font-weight: 600; margin-top: 4px; font-size: .9rem; }
+.gallery figcaption small { display: block; margin-top: 2px; font-weight: 400; color: var(--mute); font-size: .8rem; line-height: 1.35; }
 
 .bar { margin-bottom: 24px; border-bottom: 1px solid var(--line); font: 800 1.4rem var(--display); }
 .bar .r { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: var(--mute); font: 600 .875rem var(--body); }
@@ -130,6 +131,19 @@ input { width: 100%; min-width: 0; background: white; border: 1px solid #918b7d;
 .pk .art { width: 34px; height: 31px; border-radius: 3px; overflow: hidden; flex: none; }
 .pk > span { flex: 1; }
 .pk.e { color: var(--mute); }
+/* Ghost preview: the current lot, shown faded in the leading bidder's next
+   empty slot. It is a hint, not a pick — dashed and washed out on purpose,
+   with a solid "Leading" pill so the status itself stays easy to read. */
+.pc.leading { border-top-color: var(--accent); }
+.pk.pending { border: 1.5px dashed var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--paper)); animation: pending-in .25s ease-out; }
+.pk.pending .art { opacity: .45; filter: saturate(.55); }
+.pk.pending .art img { opacity: .8; }
+.pk.pending .pending-name { opacity: .72; font-style: italic; }
+.pk.pending .pending-name small { display: block; font-style: normal; font-size: .72rem; color: var(--mute); }
+.pk.pending > b { opacity: .72; }
+.pk.pending .pending-tag { flex: none; padding: 2px 7px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-style: normal; }
+@keyframes pending-in { from { opacity: 0; transform: translateY(3px); } }
+.lot-desc { margin: -8px 0 0; color: var(--mute); font-size: .98rem; line-height: 1.45; max-width: 42ch; }
 .ctl { display: grid; gap: 7px; margin-top: 12px; }
 .step, .btns { display: grid; gap: 6px; grid-template-columns: 42px 1fr 42px; }
 .step output, .step button { padding: 4px; background: var(--soft); text-align: center; border: 0; border-radius: 2px; font-weight: 700; font-size: 1.3rem; }
