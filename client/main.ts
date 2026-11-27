@@ -622,6 +622,23 @@ ${buildBidConsole(v)}
 <div class="pg">${P.map((p, i) => panel(v, p, i)).join('')}</div></div>`;
 }
 
+function seededOrder(seedStr: string, items: number[]): number[] {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const out = items.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    h ^= h << 13;
+    h ^= h >>> 17;
+    h ^= h << 5;
+    const j = (h >>> 0) % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 function vote(v: View) {
   const waiting = v.players.filter(p => (p.on || p.reconnecting) && !p.voted);
   const done = v.players.filter(p => (p.on || p.reconnecting) && p.voted).length;
@@ -631,24 +648,32 @@ function vote(v: View) {
     : 'Tallying votes…';
   preloadImages(v.players.flatMap(p => p.slots.map(s => s.t)), v.theme);
 
-  const cards = v.players
-    .map((p, i) => {
+  const others = seededOrder(
+    `${v.code}:${v.round}:${v.you}`,
+    v.players.map((_, i) => i).filter(i => i !== v.you),
+  );
+
+  const voteCards = others
+    .map((i, idx) => {
+      const p = v.players[i];
       const mosaic = `<div class="vote-mosaic">${p.slots.map(s => art(s.t, v.theme)).join('')}</div>`;
-      const items = p.slots
-        .map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${s.p ? '$' + s.p : 'Free'}</small></div>`)
-        .join('');
-      if (i === v.you) {
-        return `<article class="lc yours"><div class="lc-head"><h3>${esc(p.name)}</h3><span class="badge-you">Your lineup · $${p.money} left</span></div>${mosaic}${items}</article>`;
-      }
+      const items = p.slots.map(s => `<div class="it"><span>${esc(s.t)}</span></div>`).join('');
       const chosen = pick === i;
-      return `<button class="lc" id="vote-${i}" aria-pressed="${chosen}" data-a="vote" data-v="${i}"><div class="lc-head"><h3>${esc(p.name)}</h3>${chosen ? '<span class="st-pill turn">Selected</span>' : `<span class="mute">$${p.money} left</span>`}</div>${mosaic}${items}</button>`;
+      return `<button class="lc" id="vote-${i}" aria-pressed="${chosen}" data-a="vote" data-v="${i}"><div class="lc-head"><h3>Lineup ${idx + 1}</h3>${chosen ? '<span class="st-pill turn">Selected</span>' : ''}</div>${mosaic}${items}</button>`;
     })
     .join('');
 
+  const me = v.players[v.you];
+  const myCard = me
+    ? `<article class="lc yours"><div class="lc-head"><h3>Your lineup</h3><span class="badge-you">$${me.money} left</span></div><div class="vote-mosaic">${me.slots.map(s => art(s.t, v.theme)).join('')}</div>${me.slots
+        .map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${s.p ? '$' + s.p : 'Free'}</small></div>`)
+        .join('')}</article>`
+    : '';
+
   return `<div class="wrap">${bar(
     `<span class="round-pill">Round ${v.round}/${v.rounds} · ${done} of ${tot} voted</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
-  )}<h2>Final lineups — vote for the best</h2><p class="mute" style="margin-top:8px">Pick another player's lineup. You can change your vote until everyone has voted · ${waitText}</p>
-<div class="cards">${cards}</div></div>`;
+  )}<h2>Vote for the best lineup</h2><p class="mute" style="margin-top:8px">Player names are hidden so voting stays unbiased. You can change your vote until everyone has voted · ${waitText}</p>
+<div class="cards">${voteCards}${myCard}</div></div>`;
 }
 
 function results(v: View) {
@@ -660,6 +685,17 @@ function results(v: View) {
   const headline = ws_.length
     ? `${joinNames(ws_.map(i => esc(v.players[i].name)))} take${ws_.length > 1 ? '' : 's'} the round`
     : 'No votes cast this round';
+  const revealedCards = o
+    .map(i => {
+      const p = v.players[i];
+      const votes = v.votes![i];
+      const isWin = v.gain![i] === 3 && top > 0;
+      return `<article class="lc${isWin ? ' win-card' : ''}"><div class="lc-head"><h3>${esc(p.name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</h3><span class="st-pill${isWin ? ' turn' : ''}">${votes} vote${votes === 1 ? '' : 's'}</span></div><div class="vote-mosaic">${p.slots.map(s => art(s.t, v.theme)).join('')}</div>${p.slots
+        .map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${s.p ? '$' + s.p : 'Free'}</small></div>`)
+        .join('')}</article>`;
+    })
+    .join('');
+
   return `<div class="wrap">${bar(
     `<span>Round ${v.round} of ${v.rounds}</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
   )}<h2>${headline}</h2>
@@ -687,7 +723,9 @@ ${
           advancing ? 'Loading…' : v.round < v.rounds ? 'Start round ' + (v.round + 1) : 'Final standings'
         }</button>`
       : '<span class="mute">Waiting for the host.</span>'
-  }</div></div>`;
+  }</div>
+<h3 class="sec-h" style="margin-top:34px">All lineups revealed</h3>
+<div class="cards">${revealedCards}</div></div>`;
 }
 
 function final(v: View) {
