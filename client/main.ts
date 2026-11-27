@@ -418,10 +418,14 @@ function lobby(v: View) {
   return `<div class="wrap">${bar(
     `<button class="btn ghost sm" id="help-btn" data-a="help">How to play</button><button class="btn ghost sm" id="leave-btn" data-a="leave">Leave</button>`,
   )}<div class="two"><div class="panel lobby-settings">
-<p class="mute" style="margin:0 0 6px">Share this room code</p>
-<div class="code-row"><div class="code">${v.code}</div><button class="btn ghost sm" id="copy-code" data-a="copy-code">${copyFeedback === 'code' ? 'Copied!' : 'Copy code'}</button></div>
-<div class="invite-box"><label class="mute" for="inv-url">Invite link</label><div class="invite-row"><input id="inv-url" readonly value="${esc(link)}" aria-label="Invite link"><button class="btn sm" id="copy-link" data-a="copy-link">${copyFeedback === 'link' ? 'Copied!' : 'Copy invite link'}</button></div></div>
-<h2 style="margin:26px 0 14px">Theme</h2><div class="chips">${v.themes
+<div class="invite-card">
+  <div class="invite-code-col">
+    <p class="eyebrow">Room code</p>
+    <div class="code-row"><div class="code">${v.code}</div><button class="btn ghost sm" id="copy-code" data-a="copy-code">${copyFeedback === 'code' ? 'Copied!' : 'Copy'}</button></div>
+  </div>
+  <div class="invite-box"><label class="eyebrow" for="inv-url">Invite link</label><div class="invite-row"><input id="inv-url" readonly value="${esc(link)}" aria-label="Invite link"><button class="btn sm" id="copy-link" data-a="copy-link">${copyFeedback === 'link' ? 'Copied!' : 'Copy link'}</button></div></div>
+</div>
+<h2 class="sec-h">Theme</h2><div class="chips">${v.themes
     .map(
       (t, k) =>
         `<button class="chip" id="theme-${k}" aria-pressed="${t === v.theme}" ${h ? `data-a="theme" data-v="${esc(t)}"` : 'disabled'}>${esc(t)}</button>`,
@@ -433,7 +437,7 @@ function lobby(v: View) {
       return `<figure class="${a ? '' : 'text-only'}">${a}<figcaption>${esc(n)}</figcaption></figure>`;
     })
     .join('')}</div>
-<h3 style="margin:26px 0 12px">Rounds</h3><div class="chips">${[1, 3, 5]
+<h3 class="sec-h-sm">Rounds</h3><div class="chips">${[1, 3, 5]
     .map(
       n =>
         `<button class="chip" id="rounds-${n}" aria-pressed="${n === v.rounds}" ${h ? `data-a="rounds" data-v="${n}"` : 'disabled'}>${n}</button>`,
@@ -441,36 +445,58 @@ function lobby(v: View) {
     .join('')}</div>
 <p class="mute">${statusText}</p>
 <div class="cta"><button class="btn big${starting ? ' busy' : ''}" id="start-btn" ${h && v.players.length >= 3 && allOnline && !starting ? '' : 'disabled'} data-a="start">${starting ? 'Starting…' : 'Start round 1'}</button></div></div>
-<div class="panel players-panel"><h3 style="margin-bottom:14px">Players ${v.players.length}/8</h3><ul class="plist">${v.players
-    .map(
-      (p, i) => `<li class="${!p.on ? 'dim' : ''}"><span>${esc(p.name)}${i === v.you ? ' (you)' : ''}</span><span class="p-meta"><span class="mute">${
-        i === v.host ? 'Host' : p.reconnecting ? 'Reconnecting…' : !p.on ? 'Offline' : 'Ready'
-      }</span>${h && i !== v.you ? `<button class="link-btn" id="kick-${i}" data-a="kick" data-v="${i}">Remove</button>` : ''}</span></li>`,
-    )
+<div class="panel players-panel"><div class="panel-head"><h3>Players</h3><span class="count-pill">${v.players.length}/8</span></div><ul class="plist">${v.players
+    .map((p, i) => {
+      const initial = esc((p.name.trim()[0] || '?').toUpperCase());
+      const badgeClass = i === v.host ? 'st-pill host' : p.reconnecting ? 'st-pill warn' : !p.on ? 'st-pill off' : 'st-pill';
+      const badgeText = i === v.host ? 'Host' : p.reconnecting ? 'Reconnecting…' : !p.on ? 'Offline' : 'Ready';
+      return `<li class="${!p.on ? 'dim' : ''}"><span class="p-id"><span class="avatar" aria-hidden="true">${initial}</span><span>${esc(p.name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</span></span><span class="p-meta"><span class="${badgeClass}">${badgeText}</span>${h && i !== v.you ? `<button class="link-btn" id="kick-${i}" data-a="kick" data-v="${i}">Remove</button>` : ''}</span></li>`;
+    })
     .join('')}</ul></div></div></div>`;
 }
 
-function buildBidControls(v: View, turn: boolean, passed: boolean) {
-  if (passed) return `<div class="ctl-note mute">You passed on this lot.</div>`;
+function buildBidConsole(v: View) {
+  const me = v.players[v.you];
+  if (!me || me.slots.length === 4 || v.sold) return '';
+  const turn = v.turn === v.you;
   const passing = pendingBtn === 'bid-pass';
   const bidding = pendingBtn === 'bid-go';
-  if (v.cap <= v.bid) {
-    return `<div class="ctl"><div class="ctl-note">Max bid reached (<b>$${v.cap}</b>) — $1 kept per empty slot.</div><div class="btns" style="grid-template-columns:1fr"><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" ${turn && !passing ? '' : 'disabled'}>${passing ? 'Passing…' : 'Pass'}</button></div></div>`;
+
+  if (me.passed) {
+    return `<section class="bid-console passed"><div class="ctl-status"><span class="st-pill">Passed</span><span class="mute">You passed on this lot — watching the table finish.</span></div></section>`;
   }
+
+  const turnHeader = turn
+    ? `<div class="turn-banner">Your turn to bid or pass</div>`
+    : v.turn >= 0
+      ? `<div class="ctl-status"><span class="st-pill">On deck</span><span class="mute">Waiting for ${esc(v.players[v.turn].name)}${v.players[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</span></div>`
+      : '';
+
+  if (v.cap <= v.bid) {
+    return `<section class="bid-console${turn ? ' active' : ''}"><div class="bid-console-top">${turnHeader}<span class="mute">Max bid <b>$${v.cap}</b> ($1 kept per empty slot)</span></div><div class="ctl"><div class="btns single"><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" ${turn && !passing ? '' : 'disabled'}>${passing ? 'Passing…' : 'Pass on lot'}</button></div></div></section>`;
+  }
+
   const minBid = v.bid + 1;
   const quick =
     v.cap > minBid
       ? `<div class="qstep"><button class="qbtn" id="bid-q2" data-a="q2" ${amt >= v.cap ? 'disabled' : ''}>+$2</button><button class="qbtn" id="bid-q5" data-a="q5" ${amt >= v.cap ? 'disabled' : ''}>+$5</button><button class="qbtn" id="bid-max" data-a="qmax" ${amt >= v.cap ? 'disabled' : ''}>Max $${v.cap}</button></div>`
       : '';
-  return `<div class="ctl"><div class="ctl-head"><label>Bid amount</label><span class="mute">Max $${v.cap}</span></div>
-      <div class="step"><button id="bid-dec" data-a="dec" aria-label="Lower bid" ${amt <= minBid ? 'disabled' : ''}>-</button><output id="bid-amt">$${amt}</output><button id="bid-inc" data-a="inc" aria-label="Raise bid" ${amt >= v.cap ? 'disabled' : ''}>+</button></div>
-      ${quick}
-      <div class="btns"><button class="btn${bidding ? ' busy' : ''}" id="bid-go" data-a="bid" ${turn && !bidding && !passing ? '' : 'disabled'}>${bidding ? 'Bidding…' : `Bid $${amt}`}</button><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" ${turn && !bidding && !passing ? '' : 'disabled'}>${passing ? 'Passing…' : 'Pass'}</button></div></div>`;
+
+  return `<section class="bid-console${turn ? ' active' : ''}">
+    <div class="bid-console-top">${turnHeader}<span class="ctl-cap">Budget <b>$${me.money}</b> · Max bid <b>$${v.cap}</b></span></div>
+    <div class="ctl ctl-bar">
+      <div class="ctl-adjust">
+        <div class="step"><button id="bid-dec" data-a="dec" aria-label="Lower bid" ${amt <= minBid ? 'disabled' : ''}>-</button><output id="bid-amt">$${amt}</output><button id="bid-inc" data-a="inc" aria-label="Raise bid" ${amt >= v.cap ? 'disabled' : ''}>+</button></div>
+        ${quick}
+      </div>
+      <div class="btns"><button class="btn${bidding ? ' busy' : ''}" id="bid-go" data-a="bid" ${turn && !bidding && !passing ? '' : 'disabled'}>${bidding ? 'Bidding…' : `Bid $${amt}`}</button><button class="btn ghost${passing ? ' busy' : ''}" id="bid-pass" data-a="pass" ${turn && !bidding && !passing ? '' : 'disabled'}>${passing ? 'Passing…' : 'Pass'}</button></div>
+    </div>
+  </section>`;
 }
 
 function updateControlsInPlace() {
   if (!V || V.phase !== 'auction' || V.sold) return false;
-  const ctl = document.querySelector('.pc.mine .ctl');
+  const ctl = document.querySelector('.ctl');
   if (!ctl) return false;
   const minBid = V.bid + 1;
   amt = Math.max(minBid, Math.min(amt, Math.max(V.cap, minBid)));
@@ -490,8 +516,6 @@ function updateControlsInPlace() {
 function panel(v: View, p: View['players'][0], i: number) {
   const full = p.slots.length === 4;
   const turn = v.turn === i && !v.sold;
-  // The player holding the current bid gets a ghost preview of the lot in
-  // their next empty slot — it is only theirs if the bidding ends that way.
   const leading = !v.sold && !full && v.lead === i && Boolean(v.lot);
   let previewShown = false;
   const mine = i === v.you;
@@ -506,26 +530,35 @@ function panel(v: View, p: View['players'][0], i: number) {
           ? 'Your turn'
           : 'Bidding now'
         : v.lead === i
-          ? 'Holding the bid'
+          ? 'Holding bid'
           : p.passed
             ? 'Passed'
             : 'Ready';
 
+  const stClass = !p.on
+    ? 'st-pill off'
+    : full
+      ? 'st-pill full'
+      : turn
+        ? 'st-pill turn'
+        : v.lead === i
+          ? 'st-pill lead'
+          : 'st-pill';
+
   const rows = [0, 1, 2, 3]
     .map(k => {
       const s = p.slots[k];
-      if (s) return `<div class="pk">${art(s.t, v.theme)}<span>${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`;
+      if (s) return `<div class="pk">${art(s.t, v.theme)}<span class="pk-name">${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`;
       if (leading && !previewShown) {
         previewShown = true;
         const lotName = v.lot!.name;
-        return `<div class="pk pending" role="note" aria-label="Currently winning ${esc(lotName)} for $${v.bid} — not won yet" title="Not won yet — ${esc(p.name)} is only holding the current bid">${art(lotName, v.theme)}<span class="pending-name">${esc(lotName)}<small>Winning so far · not yours yet</small></span><b>$${v.bid}</b><span class="pending-tag">Leading</span></div>`;
+        return `<div class="pk pending" role="note" aria-label="Currently leading ${esc(lotName)} at $${v.bid} — not won yet" title="Pending: ${esc(p.name)} holds the highest bid so far"><div class="pk-top"><span class="pending-tag">Leading</span><span class="pending-hint">if bidding ends</span><b>$${v.bid}</b></div><div class="pk-main">${art(lotName, v.theme)}<span class="pending-name">${esc(lotName)}</span></div></div>`;
       }
-      return `<div class="pk e">0${k + 1} Empty pick</div>`;
+      return `<div class="pk e"><span class="pk-num">0${k + 1}</span><span>Empty pick</span></div>`;
     })
     .join('');
 
-  const my = mine && !full && !v.sold ? buildBidControls(v, turn, p.passed) : '';
-  return `<section class="pc${turn ? ' turn' : ''}${mine ? ' mine' : ''}${leading ? ' leading' : ''}${!p.on ? ' dim' : ''}"><div class="hd"><h3>${esc(p.name)}${mine ? ' (you)' : ''}</h3><b>$${p.money}</b></div><div class="st"><span>${st}</span><span>${v.rounds > 1 ? `${p.pts} pts · ` : ''}${p.slots.length}/4 picks</span></div>${rows}${my}</section>`;
+  return `<section class="pc${turn ? ' turn' : ''}${mine ? ' mine' : ''}${leading ? ' leading' : ''}${!p.on ? ' dim' : ''}"><div class="hd"><h3>${esc(p.name)}${mine ? ' <span class="badge-you">You</span>' : ''}</h3><b>$${p.money}</b></div><div class="st"><span class="${stClass}">${st}</span><span class="pk-meta">${v.rounds > 1 ? `${p.pts} pts · ` : ''}${p.slots.length}/4 picks</span></div><div class="pk-list">${rows}</div></section>`;
 }
 
 function auction(v: View) {
@@ -543,10 +576,10 @@ function auction(v: View) {
   const kick = v.sold
     ? w >= 0
       ? 'Sold'
-      : 'No bids. Back to the pile.'
+      : 'No bids · Back to pile'
     : v.lead >= 0
-      ? 'Bidding is open'
-      : 'Opening bid is $1';
+      ? 'Bidding open'
+      : 'Opening bid $1';
 
   const priceText = v.sold && w < 0 ? '$0' : `$${v.sold ? v.sold.price : v.bid || 1}`;
   const bidLabel = v.sold ? (w >= 0 ? 'Winning bid' : 'Unsold') : v.lead >= 0 ? 'Current bid' : 'Opening bid';
@@ -560,13 +593,11 @@ function auction(v: View) {
 
   const line = v.sold
     ? w >= 0
-      ? `<div class="kick ok">${esc(P[w].name)} wins | $${v.sold.price}</div>`
+      ? `<div class="kick ok">${esc(P[w].name)} wins for $${v.sold.price}</div>`
       : ''
-    : v.turn === v.you
-      ? `<div class="turn-banner">Your turn to bid or pass</div>`
-      : v.turn >= 0
-        ? `<div class="mute">Waiting for ${esc(P[v.turn].name)}${P[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</div>`
-        : '';
+    : v.turn >= 0 && v.turn !== v.you
+      ? `<div class="mute">Waiting for ${esc(P[v.turn].name)}${P[v.turn].reconnecting ? ' (reconnecting…)' : ''}.</div>`
+      : '';
 
   const advancing = pendingBtn === 'next-btn';
   const skipping = pendingBtn === 'skip-btn';
@@ -579,14 +610,15 @@ function auction(v: View) {
     : '';
 
   return `<div class="wrap">${bar(
-    `<span>Round ${v.round}/${v.rounds} · Lot ${String(l.n).padStart(2, '0')} of ${l.of}</span>${
+    `<span class="round-pill">Round ${v.round}/${v.rounds} · Lot ${String(l.n).padStart(2, '0')}/${l.of}</span>${
       h && !v.sold
         ? `<button class="btn ghost sm${skipping ? ' busy' : ''}" id="skip-btn" data-a="skip" ${skipping ? 'disabled' : ''}>${skipping ? 'Skipping…' : 'Skip turn'}</button>`
         : ''
     }<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
   )}
-<div class="hero">${art(l.name, v.theme)}<div class="info"><span class="tag">${esc(v.theme)} · Round ${v.round}</span><div class="kick${w >= 0 ? ' ok' : ''}">${kick}</div><h2>${esc(l.name)}</h2>${itemDescription(l.name, v.theme) ? `<p class="lot-desc">${esc(itemDescription(l.name, v.theme))}</p>` : ''}
+<div class="hero">${art(l.name, v.theme)}<div class="info"><div class="info-meta"><span class="tag">${esc(v.theme)} · Round ${v.round}</span><span class="kick-pill${w >= 0 ? ' ok' : ''}">${kick}</span></div><h2>${esc(l.name)}</h2>${itemDescription(l.name, v.theme) ? `<p class="lot-desc">${esc(itemDescription(l.name, v.theme))}</p>` : ''}
 <div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${soldControls}</div></div>
+${buildBidConsole(v)}
 <div class="pg">${P.map((p, i) => panel(v, p, i)).join('')}</div></div>`;
 }
 
@@ -606,15 +638,16 @@ function vote(v: View) {
         .map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${s.p ? '$' + s.p : 'Free'}</small></div>`)
         .join('');
       if (i === v.you) {
-        return `<article class="lc yours"><div class="lc-head"><h3>${esc(p.name)} (you)</h3><span class="mute">$${p.money} left</span></div>${mosaic}${items}</article>`;
+        return `<article class="lc yours"><div class="lc-head"><h3>${esc(p.name)}</h3><span class="badge-you">Your lineup · $${p.money} left</span></div>${mosaic}${items}</article>`;
       }
-      return `<button class="lc" id="vote-${i}" aria-pressed="${pick === i}" data-a="vote" data-v="${i}"><div class="lc-head"><h3>${esc(p.name)}</h3><span class="mute">$${p.money} left</span></div>${mosaic}${items}</button>`;
+      const chosen = pick === i;
+      return `<button class="lc" id="vote-${i}" aria-pressed="${chosen}" data-a="vote" data-v="${i}"><div class="lc-head"><h3>${esc(p.name)}</h3>${chosen ? '<span class="st-pill turn">Selected</span>' : `<span class="mute">$${p.money} left</span>`}</div>${mosaic}${items}</button>`;
     })
     .join('');
 
   return `<div class="wrap">${bar(
-    `<span>Round ${v.round}/${v.rounds} · ${done} of ${tot} voted</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
-  )}<h2>Final lineups — vote for the best</h2><p class="mute">Pick another player's lineup. You can change your vote until everyone has voted · ${waitText}</p>
+    `<span class="round-pill">Round ${v.round}/${v.rounds} · ${done} of ${tot} voted</span><button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`,
+  )}<h2>Final lineups — vote for the best</h2><p class="mute" style="margin-top:8px">Pick another player's lineup. You can change your vote until everyone has voted · ${waitText}</p>
 <div class="cards">${cards}</div></div>`;
 }
 
@@ -686,6 +719,21 @@ function rejoiningScreen(code: string) {
   return `<div class="wrap">${bar('')}<div class="panel" style="max-width:460px;margin:48px auto"><h2>Rejoining room ${esc(code)}…</h2><p class="mute" style="margin:10px 0 22px">Restoring your seat at the table.</p><button class="btn ghost" data-a="leave">Cancel and return home</button></div></div>`;
 }
 
+function fitHeroArt() {
+  const box = document.querySelector<HTMLElement>('.hero > .art');
+  const img = box?.querySelector<HTMLImageElement>('img');
+  if (!box || !img) return;
+  const apply = () => {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const boxRatio = (box.clientWidth || 480) / (box.clientHeight || 320);
+    // Use full uncropped framing for portraits, logos, and emblems so faces/text aren't chopped
+    box.classList.toggle('fit-contain', imgRatio < 0.95 || boxRatio / imgRatio > 1.38);
+  };
+  if (img.complete) apply();
+  else img.addEventListener('load', apply, { once: true });
+}
+
 let previousBid = '';
 let previousScreen = '';
 function draw(force = false) {
@@ -736,6 +784,7 @@ function draw(force = false) {
         nextHeroArt.replaceWith(existingHeroArt);
       }
     }
+    fitHeroArt();
 
     if (entered) $.firstElementChild?.classList.add('enter');
     const bidKey = screen + '/' + V.bid;
