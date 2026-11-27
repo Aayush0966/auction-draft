@@ -221,6 +221,15 @@
       "Krishna","Ben 10","Pokemon Ash and Pikachu together","Mr Bean animated","Pink Panther",
       "Popeye","Garfield","Phineas and Ferb","Jerry","Tom","Daffy Duck","Gumball","Darwin",
       "Finn","Jake","Mordecai","Rigby","Dexter","Johnny Bravo","Courage","Bart Simpson","Perry the Platypus"
+    ],
+    "Football players": [
+      "Lionel Messi","Cristiano Ronaldo","Neymar Jr","Kylian Mbappe","Erling Haaland",
+      "Jude Bellingham","Vinicius Junior","Mohamed Salah","Kevin De Bruyne","Robert Lewandowski",
+      "Harry Kane","Son Heung-min","Bukayo Saka","Lamine Yamal","Cole Palmer",
+      "Jamal Musiala","Pedri","Bruno Fernandes","Rodri","Virgil van Dijk",
+      "Phil Foden","Trent Alexander-Arnold","Luka Modric","Toni Kroos","Antoine Griezmann",
+      "Lautaro Martinez","Declan Rice","Martin Odegaard","Federico Valverde","Rafael Leao",
+      "Victor Osimhen","Alisson Becker","Thibaut Courtois","Achraf Hakimi"
     ]
   },
   "themeFolders": {
@@ -234,7 +243,8 @@
     "Movies": "movies",
     "Villains": "villains",
     "Heroes": "heroes",
-    "Cartoon characters": "cartoon-characters"
+    "Cartoon characters": "cartoon-characters",
+    "Football players": "football-players"
   },
   "itemDescriptions": {
     "Dream house": {
@@ -632,6 +642,42 @@
       "Courage": "A nervous pink dog who protects his owners from monsters.",
       "Bart Simpson": "The mischievous eldest child of the Simpson family.",
       "Perry the Platypus": "Phineas and Ferb's pet, secretly Agent P."
+    },
+    "Football players": {
+      "Lionel Messi": "Argentine playmaker and World Cup winner famed for dribbling and vision.",
+      "Cristiano Ronaldo": "Portuguese goal machine known for power, headers and longevity.",
+      "Neymar Jr": "Brazilian forward famous for flair, skills and creative passing.",
+      "Kylian Mbappe": "Explosive French forward with blistering pace and clinical finishing.",
+      "Erling Haaland": "Towering Norwegian striker who scores relentlessly in the box.",
+      "Jude Bellingham": "Dynamic English midfielder who drives forward and scores big goals.",
+      "Vinicius Junior": "Electric Brazilian winger who beats defenders one-on-one.",
+      "Mohamed Salah": "Egyptian forward cutting inside off the right wing for Liverpool.",
+      "Kevin De Bruyne": "Belgian midfield maestro famous for pinpoint crosses and passes.",
+      "Robert Lewandowski": "Clinical Polish striker with elite movement and finishing.",
+      "Harry Kane": "Complete English centre-forward who both scores and creates.",
+      "Son Heung-min": "Two-footed South Korean forward known for pace and curling finishes.",
+      "Bukayo Saka": "Intelligent English right winger driving Arsenal's attack.",
+      "Lamine Yamal": "Prodigious Spanish winger with fearless dribbling and flair.",
+      "Cole Palmer": "Calm English attacking midfielder with silky touch and penalties.",
+      "Jamal Musiala": "Nimble German midfielder who glides past defenders in tight spaces.",
+      "Pedri": "Creative Spanish central midfielder who dictates tempo effortlessly.",
+      "Bruno Fernandes": "Portuguese playmaker creating chances from anywhere in midfield.",
+      "Rodri": "Composed Spanish holding midfielder and Ballon d'Or winner.",
+      "Virgil van Dijk": "Commanding Dutch centre-back dominant in the air and tackles.",
+      "Phil Foden": "Technical English forward equally dangerous in pockets or wide.",
+      "Trent Alexander-Arnold": "Right-back renowned for quarterback-like passing range and crosses.",
+      "Luka Modric": "Croatian midfield legend famous for outside-of-the-boot passes.",
+      "Toni Kroos": "German midfield metronome with laser-accurate passing.",
+      "Antoine Griezmann": "Versatile French forward blending link-up play and tireless work rate.",
+      "Lautaro Martinez": "Tenacious Argentine striker sharp in the penalty area.",
+      "Declan Rice": "Powerful box-to-box English midfielder breaking up play.",
+      "Martin Odegaard": "Norwegian playmaker threading through-balls between the lines.",
+      "Federico Valverde": "Relentless Uruguayan midfielder with a thunderous long shot.",
+      "Rafael Leao": "Fast Portuguese left winger who glides past full-backs.",
+      "Victor Osimhen": "Athletic Nigerian striker leaping high for clinical finishes.",
+      "Alisson Becker": "Brazilian goalkeeper known for composure and one-on-one saves.",
+      "Thibaut Courtois": "Towering Belgian goalkeeper with huge reach in big finals.",
+      "Achraf Hakimi": "Rapid Moroccan wing-back bombing down the right flank."
     }
   }
 }
