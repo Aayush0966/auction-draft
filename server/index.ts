@@ -160,7 +160,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
   const lobbyGraceMs = opts.lobbyGraceMs ?? 25_000;
   const gameGraceMs = opts.gameGraceMs ?? 10_000;
   const roomIdleMs = opts.roomIdleMs ?? 5 * 60_000;
-  const lotSoldDelayMs = opts.lotSoldDelayMs ?? 4_500;
+  const lotSoldDelayMs = opts.lotSoldDelayMs ?? 4_000;
   const storeFile =
     opts.storeFile !== undefined
       ? opts.storeFile
@@ -684,11 +684,12 @@ export function createAuctionServer(opts: ServerOptions = {}) {
         return step(r);
       }
       case 'pass':
-        if (auction && r.turn === i) {
-          if (!r.pass.includes(i)) r.pass.push(i);
-          return step(r);
+        if (auction && left(r, p) > 0 && !r.pass.includes(i) && i !== r.lead) {
+          r.pass.push(i);
+          if (r.turn === i) return step(r);
+          break;
         }
-        break;
+        return;
       case 'skip':
         if (host && auction && r.turn >= 0) {
           if (!r.pass.includes(r.turn)) r.pass.push(r.turn);

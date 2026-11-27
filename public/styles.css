@@ -286,23 +286,6 @@ button.lc:hover { transform: translateY(-2px); border-color: #9e9687; }
 .fc-showcase-card figcaption { color: var(--ink); }
 .fc-showcase-card figcaption span { color: var(--mute); }
 
-/* 1-2-3 Real Auction Gavel Call Bar */
-.gavel-bar { margin-top: 6px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); display: grid; gap: 8px; }
-.gavel-bar.ready { grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--soft); }
-.gavel-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.gavel-step { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); font: 700 .76rem/1.2 var(--body); color: var(--mute); transition: transform .18s, background .18s, color .18s, border-color .18s; }
-.gavel-step > b { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); font: 800 .72rem/1 ui-monospace, monospace; }
-.gavel-step.active { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.03); }
-.gavel-step.active > b { background: rgba(255, 255, 255, .24); color: #fff; }
-.gavel-step.done { color: var(--ink); border-color: var(--accent); opacity: .75; }
-.gavel-bar.live.sold .gavel-step.active { background: #149658; border-color: #149658; }
-.gavel-meta { display: flex; align-items: center; gap: 12px; }
-.gavel-call-text { font: 800 .86rem/1 ui-monospace, monospace; letter-spacing: .06em; color: var(--accent); min-width: 118px; }
-.gavel-bar.live.sold .gavel-call-text { color: #149658; }
-.gavel-progress { flex: 1; height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; }
-.gavel-progress-fill { display: block; height: 100%; background: var(--accent); transition: width .12s linear; }
-.gavel-bar.live.sold .gavel-progress-fill { background: linear-gradient(90deg, #149658, #c9973b); }
-
 /* Global Dark / Light Mode Support Across Entire Website */
 .nav-actions { display: inline-flex; align-items: center; gap: 16px; }
 .nav-theme-btn, .theme-btn { display: inline-flex; align-items: center; gap: 5px; }
@@ -331,7 +314,6 @@ body.dark .lc.comparing { box-shadow: 0 0 0 2px var(--accent); }
 body.dark .st-pill.host { background: var(--ink); color: var(--paper); }
 body.dark .st-pill.full { background: rgba(70, 180, 100, .18); color: #82e39a; }
 body.dark .st-pill.warn { background: rgba(235, 180, 70, .18); color: #f5c96c; }
-body.dark .gavel-bar.live.sold .gavel-call-text { color: #54f0a3; }
 body.dark .fc-showcase-pill { border-color: rgba(212, 85, 75, .45); }
 
 /* Football Two-Column Auction Stage & Interactive FC Pitch */
