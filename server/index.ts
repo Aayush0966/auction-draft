@@ -12,6 +12,8 @@ export interface P {
   name: string;
   money: number;
   slots: Pick[];
+  pitch?: number[];
+  formation?: string;
   pts: number;
   on: boolean;
   dropped?: boolean;
@@ -38,9 +40,14 @@ export interface Room {
   turn: number;
   pass: number[];
   sold: View['sold'];
+  soldAt?: number;
   rv: number;
   votes: number[] | null;
   gain: number[] | null;
+  aiVote?: number;
+  aiReason?: string;
+  aiModel?: string;
+  _judging?: boolean;
   updatedAt: number;
   timer?: NodeJS.Timeout;
   idleTimer?: NodeJS.Timeout;
@@ -63,11 +70,26 @@ interface PersistedRoom {
   turn: number;
   pass: number[];
   sold: View['sold'];
+  soldAt?: number;
   rv: number;
   votes: number[] | null;
   gain: number[] | null;
+  aiVote?: number;
+  aiReason?: string;
+  aiModel?: string;
+  _judging?: boolean;
   updatedAt: number;
-  ps: Array<{ id: string; name: string; money: number; slots: Pick[]; pts: number; vote: number; dropped?: boolean }>;
+  ps: Array<{
+    id: string;
+    name: string;
+    money: number;
+    slots: Pick[];
+    pitch?: number[];
+    formation?: string;
+    pts: number;
+    vote: number;
+    dropped?: boolean;
+  }>;
 }
 
 export interface ServerOptions {
@@ -80,10 +102,36 @@ export interface ServerOptions {
 }
 
 const DEFAULT_SLOTS = 7;
+const {
+  isFootball,
+  orderedFootballList,
+  defaultPitch,
+  formationOf,
+  normalizePitch,
+  placePickOnPitch,
+  swapPitchSlots,
+} = require('../lib/football') as {
+  isFootball: (theme: string) => boolean;
+  orderedFootballList: (list: string[], shuffleFn: <T>(a: T[]) => T[]) => string[];
+  defaultPitch: (len?: number) => number[];
+  formationOf: (name?: string) => string;
+  normalizePitch: (pitch: number[] | undefined, slotsCount: number, size?: number) => number[];
+  placePickOnPitch: (pitch: number[] | undefined, slots: Pick[], newSlotIdx: number, formationName?: string) => number[];
+  swapPitchSlots: (pitch: number[] | undefined, slotsCount: number, a: number, b: number, size?: number) => number[] | null;
+};
+const { hasExternalLlm, judgeLineups, smartLocalJudge } = require('../lib/ai-judge') as {
+  hasExternalLlm: () => boolean;
+  judgeLineups: (r: Room) => Promise<{ pick: number; reason: string; model: string }>;
+  smartLocalJudge: (r: Room) => { pick: number; reason: string; model: string };
+};
 const uid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 const shuffle = <T,>(a: T[]) => a.map(x => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-const slotsOf = (r: { slots?: number }) => (r.slots === 4 ? 4 : DEFAULT_SLOTS);
-const budgetOf = (r: { slots?: number }) => (slotsOf(r) === 7 ? 40 : 20);
+const defaultSlotsFor = (theme: string) => (isFootball(theme) ? 11 : DEFAULT_SLOTS);
+const slotsOf = (r: { theme: string; slots?: number }) => (isFootball(r.theme) ? 11 : r.slots === 4 ? 4 : DEFAULT_SLOTS);
+const budgetOf = (r: { theme: string; slots?: number }) => {
+  const s = slotsOf(r);
+  return s === 11 ? 100 : s === 7 ? 40 : 20;
+};
 const left = (r: Room, p: P) => slotsOf(r) - p.slots.length;
 const cap = (r: Room, p: P) => p.money - (left(r, p) - 1); // keep $1 for every other empty slot
 
@@ -115,7 +163,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
   const lobbyGraceMs = opts.lobbyGraceMs ?? 25_000;
   const gameGraceMs = opts.gameGraceMs ?? 10_000;
   const roomIdleMs = opts.roomIdleMs ?? 5 * 60_000;
-  const lotSoldDelayMs = opts.lotSoldDelayMs ?? 4_000;
+  const lotSoldDelayMs = opts.lotSoldDelayMs ?? 4_500;
   const storeFile =
     opts.storeFile !== undefined
       ? opts.storeFile
@@ -147,12 +195,16 @@ export function createAuctionServer(opts: ServerOptions = {}) {
           turn: r.turn,
           pass: r.pass,
           sold: r.sold,
+          soldAt: r.soldAt,
           rv: r.rv,
           votes: r.votes,
           gain: r.gain,
+          aiVote: r.aiVote,
+          aiReason: r.aiReason,
+          aiModel: r.aiModel,
           updatedAt: r.updatedAt,
-          ps: r.ps.map(({ id, name, money, slots, pts, vote, dropped }) => ({
-            id, name, money, slots, pts, vote, dropped,
+          ps: r.ps.map(({ id, name, money, slots, pitch, formation, pts, vote, dropped }) => ({
+            id, name, money, slots, pitch, formation, pts, vote, dropped,
           })),
         })),
       };
@@ -213,7 +265,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
           theme: sr.theme,
           round: sr.round,
           rounds: sr.rounds,
-          slots: sr.slots === 4 ? 4 : DEFAULT_SLOTS,
+          slots: sr.slots === 11 ? 11 : sr.slots === 4 ? 4 : defaultSlotsFor(sr.theme),
           aliases: Array.isArray(sr.aliases) ? sr.aliases : [],
           phase: sr.phase,
           items: sr.items,
@@ -224,15 +276,21 @@ export function createAuctionServer(opts: ServerOptions = {}) {
           turn: sr.turn,
           pass: sr.pass,
           sold: sr.sold,
+          soldAt: sr.soldAt,
           rv: sr.rv,
           votes: sr.votes,
           gain: sr.gain,
+          aiVote: sr.aiVote,
+          aiReason: sr.aiReason,
+          aiModel: sr.aiModel,
           updatedAt: sr.updatedAt,
           ps: sr.ps.map(sp => ({
             id: sp.id,
             name: sp.name,
             money: sp.money,
             slots: sp.slots,
+            pitch: sp.pitch,
+            formation: sp.formation,
             pts: sp.pts,
             vote: sp.vote,
             dropped: sp.dropped,
@@ -251,6 +309,9 @@ export function createAuctionServer(opts: ServerOptions = {}) {
     const i = r.ps.indexOf(p);
     const showVotes = r.phase === 'results' || r.phase === 'final';
     const hideNames = r.phase === 'auction';
+    const football = isFootball(r.theme);
+    const maskFootballSlots = hideNames && football;
+    const nSlots = slotsOf(r);
     return {
       pid: p.id,
       code: r.code,
@@ -261,18 +322,23 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       themes: Object.keys(LIVE_THEMES),
       round: r.round,
       rounds: r.rounds,
-      slots: slotsOf(r),
+      slots: nSlots,
+      budget: budgetOf(r),
       lot: r.phase === 'auction' ? { n: r.idx + 1, of: r.items.length, name: r.items[r.idx] } : null,
       bid: r.bid,
       lead: r.lead,
       turn: r.turn,
       cap: cap(r, p),
       sold: r.sold,
+      soldElapsedMs: r.sold && r.soldAt ? Math.max(0, Date.now() - r.soldAt) : 0,
+      soldDurationMs: lotSoldDelayMs,
       rv: r.rv,
       players: r.ps.map((x, k) => ({
         name: hideNames && k !== i ? ((r.aliases && r.aliases[k]) || `Bidder ${k + 1}`) : x.name,
         money: x.money,
-        slots: x.slots,
+        slots: maskFootballSlots && k !== i ? x.slots.map(() => ({ t: '', p: 0 })) : x.slots,
+        pitch: football && !(hideNames && k !== i) ? normalizePitch(x.pitch, x.slots.length, nSlots) : undefined,
+        formation: football && !(hideNames && k !== i) ? formationOf(x.formation) : undefined,
         pts: x.pts,
         on: x.on,
         reconnecting: !x.on && Boolean(x.dropTimer),
@@ -282,6 +348,9 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       myVote: p.vote,
       votes: showVotes ? r.votes : null,
       gain: showVotes ? r.gain : null,
+      aiVote: showVotes && typeof r.aiVote === 'number' ? r.aiVote : -1,
+      aiReason: showVotes ? r.aiReason || '' : '',
+      aiModel: showVotes ? r.aiModel || '' : '',
     };
   }
 
@@ -323,11 +392,13 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       const p = r.ps[r.lead];
       p.money -= r.bid;
       p.slots.push({ t: r.items[r.idx], p: r.bid });
+      if (isFootball(r.theme)) p.pitch = placePickOnPitch(p.pitch, p.slots, p.slots.length - 1, p.formation);
       r.sold = { w: r.lead, price: r.bid };
     } else {
       r.pool.push(r.items[r.idx]);
       r.sold = { w: -1, price: 0 };
     }
+    r.soldAt = Date.now();
     if (r.timer) {
       clearTimeout(r.timer);
       r.timer = undefined;
@@ -350,6 +421,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       lead: -1,
       pass: [],
       sold: null,
+      soldAt: 0,
       turn: (r.idx + r.ps.length - 1) % r.ps.length,
     });
     step(r);
@@ -357,46 +429,83 @@ export function createAuctionServer(opts: ServerOptions = {}) {
 
   function finish(r: Room) {
     const pool = shuffle([...r.pool, ...r.items.slice(r.idx)]);
+    const football = isFootball(r.theme);
     for (const p of r.ps) {
-      while (left(r, p) > 0 && pool.length) p.slots.push({ t: pool.pop()!, p: 0 });
+      while (left(r, p) > 0 && pool.length) {
+        p.slots.push({ t: pool.pop()!, p: 0 });
+        if (football) p.pitch = placePickOnPitch(p.pitch, p.slots, p.slots.length - 1, p.formation);
+      }
     }
-    Object.assign(r, { phase: 'vote', rv: 0, sold: null, turn: -1 });
+    Object.assign(r, { phase: 'vote', rv: 0, sold: null, soldAt: 0, turn: -1 });
     send(r);
   }
 
   function begin(r: Room) {
     const startMoney = budgetOf(r);
+    const nSlots = slotsOf(r);
+    const football = isFootball(r.theme);
     const aliases = shuffle(r.ps.map((_, idx) => `Bidder ${idx + 1}`));
     r.ps.forEach(p => {
       p.money = startMoney;
       p.slots = [];
+      p.pitch = football ? defaultPitch(nSlots) : [];
+      p.formation = formationOf(p.formation);
       p.vote = -1;
     });
     const list = LIVE_THEMES[r.theme] || THEMES[r.theme] || Object.values(LIVE_THEMES)[0];
     Object.assign(r, {
       aliases,
-      items: shuffle(list),
+      items: football ? orderedFootballList(list, shuffle) : shuffle(list),
       pool: [],
       idx: -1,
       phase: 'auction',
+      soldAt: 0,
       votes: null,
       gain: null,
+      aiVote: -1,
+      aiReason: '',
+      aiModel: '',
     });
     nextLot(r);
   }
 
-  function tally(r: Room) {
+  function tally(r: Room, aiVerdict?: { pick: number; reason: string; model: string }) {
     const v = r.ps.map(() => 0);
     r.ps.forEach(p => {
       if (p.vote >= 0) v[p.vote]++;
     });
+    const ai = aiVerdict || smartLocalJudge(r);
+    const aiPick = ai && Number.isInteger(ai.pick) && ai.pick >= 0 && ai.pick < v.length ? ai.pick : -1;
+    if (aiPick >= 0) v[aiPick]++;
     const top = Math.max(...v);
     const second = Math.max(0, ...v.filter(x => x < top));
     r.gain = v.map(x => (top === 0 ? 0 : x === top ? 3 : x === second && second > 0 ? 1 : 0));
     r.ps.forEach((p, i) => (p.pts += r.gain![i]));
     r.votes = v;
+    r.aiVote = aiPick;
+    r.aiReason = ai?.reason || '';
+    r.aiModel = ai?.model || '';
     r.phase = 'results';
     send(r);
+  }
+
+  function finishVotingWithAi(r: Room) {
+    if (!hasExternalLlm()) {
+      tally(r);
+      return;
+    }
+    if (r._judging) return;
+    r._judging = true;
+    send(r);
+    void judgeLineups(r)
+      .then(ai => {
+        r._judging = false;
+        if (r.phase === 'vote' && allVoted(r)) tally(r, ai);
+      })
+      .catch(() => {
+        r._judging = false;
+        if (r.phase === 'vote' && allVoted(r)) tally(r);
+      });
   }
 
   const allVoted = (r: Room) => r.ps.every(p => (!p.on && !p.dropTimer) || p.vote >= 0);
@@ -442,7 +551,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       return step(r);
     }
     if (r.phase === 'vote' && allVoted(r)) {
-      return tally(r);
+      return finishVotingWithAi(r);
     }
     send(r);
   }
@@ -496,7 +605,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       return step(r);
     }
     if (r.phase === 'vote' && allVoted(r)) {
-      return tally(r);
+      return finishVotingWithAi(r);
     }
     send(r);
   }
@@ -508,13 +617,22 @@ export function createAuctionServer(opts: ServerOptions = {}) {
     const auction = r.phase === 'auction' && !r.sold;
     switch (m.t) {
       case 'theme':
-        if (host && r.phase === 'lobby' && (LIVE_THEMES[m.v] || THEMES[m.v])) r.theme = m.v;
+        if (host && r.phase === 'lobby' && (LIVE_THEMES[m.v] || THEMES[m.v])) {
+          r.theme = m.v;
+          r.slots = defaultSlotsFor(m.v);
+          const startMoney = budgetOf(r);
+          r.ps.forEach(x => {
+            x.money = startMoney;
+            x.pitch = [];
+            x.formation = '4-3-3';
+          });
+        }
         break;
       case 'rounds':
         if (host && r.phase === 'lobby' && [1, 3, 5].includes(m.v)) r.rounds = m.v;
         break;
       case 'slots':
-        if (host && r.phase === 'lobby' && (m.v === 4 || m.v === 7)) {
+        if (host && r.phase === 'lobby' && !isFootball(r.theme) && (m.v === 4 || m.v === 7)) {
           r.slots = m.v;
           const startMoney = budgetOf(r);
           r.ps.forEach(x => {
@@ -522,6 +640,20 @@ export function createAuctionServer(opts: ServerOptions = {}) {
           });
         }
         break;
+      case 'formation':
+        if (isFootball(r.theme) && (r.phase === 'lobby' || r.phase === 'auction')) {
+          const f = String(m.v || '');
+          if (['4-3-3', '4-2-3-1', '4-4-2', '3-5-2'].includes(f)) p.formation = f;
+        }
+        break;
+      case 'swap': {
+        if (r.phase !== 'auction' || !isFootball(r.theme)) return;
+        const a = Number(m.v?.a);
+        const b = Number(m.v?.b);
+        const next = swapPitchSlots(p.pitch, p.slots.length, a, b, slotsOf(r));
+        if (next) p.pitch = next;
+        break;
+      }
       case 'kick': {
         if (!host || r.phase !== 'lobby') return;
         const targetIdx = Number(m.v);
@@ -545,7 +677,11 @@ export function createAuctionServer(opts: ServerOptions = {}) {
         const list = LIVE_THEMES[r.theme] || THEMES[r.theme] || Object.values(LIVE_THEMES)[0];
         const slots = slotsOf(r);
         if (list.length < r.ps.length * slots) {
-          return err(`${r.theme} has ${list.length} items — choose Football players or Mixed collection, or switch to 4 picks for ${r.ps.length} players.`);
+          return err(
+            isFootball(r.theme)
+              ? `${r.theme} has ${list.length} popular stars (supports up to ${Math.floor(list.length / slots)} managers in 11-a-side).`
+              : `${r.theme} has ${list.length} items — pick Football players or Mixed collection, or switch to 4 picks for ${r.ps.length} players.`,
+          );
         }
         r.round = 1;
         r.ps.forEach(x => (x.pts = 0));
@@ -593,17 +729,21 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       case 'vote':
         if (r.phase !== 'vote' || !Number.isInteger(m.v) || m.v === i || !r.ps[m.v]) return;
         p.vote = m.v;
-        if (allVoted(r)) return tally(r);
+        if (allVoted(r)) return finishVotingWithAi(r);
         break;
       case 'again':
         if (host && r.phase === 'final') {
           r.ps = r.ps.filter(x => x.on || Boolean(x.dropTimer));
           r.phase = 'lobby';
           r.round = 1;
+          r.aiVote = -1;
+          r.aiReason = '';
+          r.aiModel = '';
           r.ps.forEach(x => {
             x.pts = 0;
             x.money = budgetOf(r);
             x.slots = [];
+            x.pitch = [];
             x.vote = -1;
           });
         }
@@ -705,15 +845,18 @@ export function createAuctionServer(opts: ServerOptions = {}) {
             code = Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
           } while (rooms.has(code));
           const name = String(m.name || '').trim().slice(0, 14) || 'Player';
-          me = { id: uid(), name, money: 40, slots: [], pts: 0, on: true, vote: -1, ws };
+          const initTheme = Object.keys(LIVE_THEMES)[0] || Object.keys(THEMES)[0];
+          const initSlots = defaultSlotsFor(initTheme);
+          const initMoney = initSlots === 11 ? 100 : initSlots === 7 ? 40 : 20;
+          me = { id: uid(), name, money: initMoney, slots: [], pitch: [], formation: '4-3-3', pts: 0, on: true, vote: -1, ws };
           room = {
             code,
             ps: [me],
             host: me.id,
-            theme: Object.keys(THEMES)[0],
+            theme: initTheme,
             round: 1,
             rounds: 3,
-            slots: DEFAULT_SLOTS,
+            slots: initSlots,
             aliases: [],
             phase: 'lobby',
             items: [],
