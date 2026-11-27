@@ -10,15 +10,14 @@ interface SavedSession {
 }
 
 let V: View | null = null;
-let ws: WebSocket | undefined;
 let name = localStorage.getItem('ad-name') || '';
 let amt = 1;
 let key = '';
 let pick = -1;
 let lastPhase = '';
 let tt = 0;
-let reconnectTimer = 0;
-let connectWatchdog = 0;
+let pollTimer = 0;
+let pollInFlight = false;
 let isDisconnected = false;
 let copyFeedback: 'link' | 'code' | '' = '';
 let copyFeedbackTimer = 0;
@@ -75,7 +74,14 @@ const initialSession = getSavedSession();
 let pendingRejoin = Boolean(initialSession && (!initialUrlCode || initialUrlCode === initialSession.code));
 let handledInitialInvite = false;
 
-const send = (o: object) => ws?.readyState === WebSocket.OPEN && ws.send(JSON.stringify(o));
+type OutMsg = { t: string; v?: unknown; name?: string; code?: string };
+
+const send = (o: object) => {
+  const msg = o as OutMsg;
+  if (msg.t === 'create' || msg.t === 'join') void submitRoom(msg.t, msg.name || name, msg.code || '');
+  else if (msg.t === 'leave') postLeave();
+  else void postAct(msg.t, msg.v);
+};
 
 function say(t: string) {
   toast.textContent = t;
@@ -164,118 +170,163 @@ function clearPendingSubmit() {
   }
 }
 
-function scheduleReconnect(delayMs = 800) {
-  clearTimeout(reconnectTimer);
-  reconnectTimer = window.setTimeout(() => {
-    if (location.protocol === 'http:' || location.protocol === 'https:') connect();
-  }, delayMs);
+async function postJson(body: object): Promise<any> {
+  const res = await fetch('./api/game', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  });
+  return res.json();
 }
 
-function ensureConnected() {
-  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
-  connect();
+function handleError(m: any) {
+  pendingRejoin = false;
+  clearPendingSubmit();
+  const inForm = isRoomDialogOpen();
+  const error = document.querySelector<HTMLElement>('dialog[open] .form-error');
+  if (error) {
+    error.hidden = false;
+    error.textContent = m.err;
+  } else {
+    say(m.err);
+  }
+  if (m.fatal) {
+    const failedCode = getSavedSession()?.code || urlRoomCode();
+    sessionStorage.removeItem('ad-s');
+    V = null;
+    document.title = 'Auction Draft';
+    stopPolling();
+    if (inForm && m.reason === 'no-room') return;
+    if (m.reason === 'no-seat' && failedCode) {
+      draw();
+      openInvite(failedCode);
+      return;
+    }
+    syncRoomUrl('');
+    draw();
+  }
 }
 
-function connect() {
-  clearTimeout(reconnectTimer);
-  clearTimeout(connectWatchdog);
-  const prev = ws;
-  if (prev && (prev.readyState === WebSocket.OPEN || prev.readyState === WebSocket.CONNECTING)) return;
+function handleView(m: any) {
+  pendingRejoin = false;
+  clearPendingSubmit();
+  if (isRoomDialogOpen()) closeDialog();
+  V = m;
+  pick = typeof m.myVote === 'number' ? m.myVote : -1;
+  sessionStorage.setItem('ad-s', JSON.stringify({ code: m.code, pid: m.pid }));
+  syncRoomUrl(m.code);
+  document.title =
+    m.phase === 'auction' && !m.sold && m.turn === m.you
+      ? 'Your bid! · Auction Draft'
+      : `Room ${m.code} · Auction Draft`;
+  draw();
+  startPolling();
+}
 
-  let socket: WebSocket;
-  try {
-    socket = new WebSocket(new URL('./', location.href).href.replace(/^http/, 'ws'));
-  } catch {
-    isDisconnected = true;
-    scheduleReconnect(1200);
+function handleResponse(m: any) {
+  if (!m || typeof m !== 'object') return;
+  if (m.err) return handleError(m);
+  if (typeof m.pid === 'string') handleView(m);
+}
+
+function notePollFailure() {
+  if (!isDisconnected && (V || pendingRejoin)) {
+    say('Connection lost. Reconnecting…');
+  }
+  isDisconnected = true;
+}
+
+async function poll() {
+  if (pollInFlight) return;
+  const s = getSavedSession();
+  if (!s) {
+    stopPolling();
     return;
   }
-  ws = socket;
-  connectWatchdog = window.setTimeout(() => {
-    if (ws === socket && socket.readyState === WebSocket.CONNECTING) {
-      try {
-        socket.close();
-      } catch {
-        // ignore
-      }
-    }
-  }, 4500);
-
-  socket.onopen = () => {
-    if (ws !== socket) return;
-    clearTimeout(connectWatchdog);
+  pollInFlight = true;
+  try {
+    const res = await fetch(`./api/game?code=${encodeURIComponent(s.code)}&pid=${encodeURIComponent(s.pid)}`, {
+      cache: 'no-store',
+    });
+    const m = await res.json();
     const wasDisconnected = isDisconnected;
     isDisconnected = false;
-    if (pendingSubmit) {
-      const req = pendingSubmit;
-      clearPendingSubmit();
-      send(req);
-      return;
-    }
-    const s = getSavedSession();
-    const uCode = urlRoomCode();
-    if (s && (V || !uCode || uCode === s.code)) {
-      send({ t: 'rejoin', code: s.code, pid: s.pid });
-    } else if (uCode && !handledInitialInvite) {
-      handledInitialInvite = true;
-      openInvite(uCode);
-    }
+    handleResponse(m);
     if (wasDisconnected && V) say('Reconnected.');
-    draw();
-  };
-  socket.onmessage = e => {
-    if (ws !== socket) return;
-    const m = JSON.parse(e.data);
-    if (m.err) {
-      pendingRejoin = false;
-      clearPendingSubmit();
-      const inForm = isRoomDialogOpen();
-      const error = document.querySelector<HTMLElement>('dialog[open] .form-error');
-      if (error) {
-        error.hidden = false;
-        error.textContent = m.err;
-      } else {
-        say(m.err);
-      }
-      if (m.fatal) {
-        const failedCode = getSavedSession()?.code || urlRoomCode();
-        sessionStorage.removeItem('ad-s');
-        V = null;
-        document.title = 'Auction Draft';
-        if (inForm && m.reason === 'no-room') return;
-        if (m.reason === 'no-seat' && failedCode) {
-          draw();
-          openInvite(failedCode);
-          return;
-        }
-        syncRoomUrl('');
-        draw();
-      }
+  } catch {
+    notePollFailure();
+  } finally {
+    pollInFlight = false;
+  }
+}
+
+function startPolling() {
+  if (pollTimer) return;
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+  pollTimer = window.setInterval(() => void poll(), 1000);
+}
+
+function stopPolling() {
+  clearInterval(pollTimer);
+  pollTimer = 0;
+}
+
+function pollNow() {
+  if (getSavedSession()) {
+    startPolling();
+    void poll();
+  }
+}
+
+async function postAct(t: string, v: unknown) {
+  const s = getSavedSession();
+  if (!s) return;
+  try {
+    const m = await postJson({ a: 'act', code: s.code, pid: s.pid, t, v });
+    isDisconnected = false;
+    handleResponse(m);
+  } catch {
+    notePollFailure();
+  }
+}
+
+async function submitRoom(kind: string, nm: string, code: string) {
+  try {
+    const m = await postJson({ a: kind, name: nm, code });
+    isDisconnected = false;
+    handleResponse(m);
+  } catch {
+    if (!pendingSubmit) return;
+    clearPendingSubmit();
+    const error = document.querySelector<HTMLElement>('dialog[open] .form-error');
+    if (error) {
+      error.hidden = false;
+      error.textContent = 'Unable to connect to the server. Make sure it is running and try again.';
+    } else {
+      say('Unable to connect to the server. Make sure it is running and try again.');
+    }
+  }
+}
+
+function postLeave() {
+  const s = getSavedSession();
+  if (!s) return;
+  const body = JSON.stringify({ a: 'leave', code: s.code, pid: s.pid });
+  try {
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon('./api/game', new Blob([body], { type: 'application/json' }));
       return;
     }
-    pendingRejoin = false;
-    clearPendingSubmit();
-    if (isRoomDialogOpen()) closeDialog();
-    V = m;
-    pick = typeof m.myVote === 'number' ? m.myVote : -1;
-    sessionStorage.setItem('ad-s', JSON.stringify({ code: m.code, pid: m.pid }));
-    syncRoomUrl(m.code);
-    document.title =
-      m.phase === 'auction' && !m.sold && m.turn === m.you
-        ? 'Your bid! · Auction Draft'
-        : `Room ${m.code} · Auction Draft`;
-    draw();
-  };
-  socket.onclose = () => {
-    if (ws !== socket) return;
-    clearTimeout(connectWatchdog);
-    if (!isDisconnected && (V || pendingRejoin)) {
-      say('Connection lost. Reconnecting…');
-    }
-    isDisconnected = true;
-    scheduleReconnect(pendingSubmit ? 400 : 1000);
-  };
+  } catch {
+    // fall through to fetch
+  }
+  void fetch('./api/game', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body,
+    keepalive: true,
+  }).catch(() => {});
 }
 
 function joinNames(names: string[]) {
@@ -567,6 +618,7 @@ function draw() {
 
 function leaveRoom() {
   send({ t: 'leave' });
+  stopPolling();
   pendingRejoin = false;
   sessionStorage.removeItem('ad-s');
   syncRoomUrl('');
@@ -590,7 +642,6 @@ document.addEventListener('click', e => {
   const raw = b.dataset.v;
   const n = Number(raw);
   if (['open-create', 'open-join', 'collection', 'help'].includes(a)) {
-    if (a === 'open-create' || a === 'open-join') ensureConnected();
     showDialog(a, name, n);
   }
   else if (a === 'dismiss') {
@@ -662,18 +713,12 @@ document.addEventListener('submit', e => {
     return;
   }
   error.hidden = true;
-  const payload = { t: form.dataset.room, name, code };
-  if (ws?.readyState === WebSocket.OPEN) {
-    send(payload);
-    return;
-  }
-  pendingSubmit = payload;
+  pendingSubmit = { t: form.dataset.room, name, code };
   const btn = form.querySelector<HTMLButtonElement>('button.primary');
   if (btn) {
     btn.disabled = true;
     btn.textContent = 'Connecting…';
   }
-  ensureConnected();
   clearTimeout(pendingSubmitTimer);
   pendingSubmitTimer = window.setTimeout(() => {
     if (!pendingSubmit) return;
@@ -681,14 +726,24 @@ document.addEventListener('submit', e => {
     error.hidden = false;
     error.textContent = 'Unable to connect to the server. Make sure it is running and try again.';
   }, 5000);
+  void submitRoom(form.dataset.room, name, code);
 });
 
 document.getElementById('dialog')?.addEventListener('close', () => clearPendingSubmit());
-window.addEventListener('focus', ensureConnected);
-window.addEventListener('online', ensureConnected);
+window.addEventListener('focus', pollNow);
+window.addEventListener('online', pollNow);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') ensureConnected();
+  if (document.visibilityState === 'visible') pollNow();
 });
 
 draw();
-if (location.protocol === 'http:' || location.protocol === 'https:') connect();
+if (location.protocol === 'http:' || location.protocol === 'https:') {
+  if (initialSession && (!initialUrlCode || initialUrlCode === initialSession.code)) {
+    // Attempt to rejoin the saved seat; the poll is the rejoin.
+    startPolling();
+    void poll();
+  } else if (initialUrlCode && !handledInitialInvite) {
+    handledInitialInvite = true;
+    openInvite(initialUrlCode);
+  }
+}
