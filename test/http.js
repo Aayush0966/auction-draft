@@ -73,6 +73,12 @@ async function main() {
 
   // --- auction --------------------------------------------------------------
   const players = [host, bob, carol];
+  // Verify early pass before turn comes works on non-leading player
+  const earlyView = await get(host.code, host.pid);
+  const earlyPassIdx = (earlyView.turn + 1) % players.length;
+  const earlyPassRes = await act(players[earlyPassIdx], 'pass');
+  check('player can pass early before their turn comes', earlyPassRes.phase === 'auction' && earlyPassRes.turn === earlyView.turn && earlyPassRes.players[earlyPassIdx].passed === true, { turnBefore: earlyView.turn, turnAfter: earlyPassRes.turn, passed: earlyPassRes.players[earlyPassIdx]?.passed });
+
   const bidLots = new Set();
   let capChecked = false;
   let guard = 0;
