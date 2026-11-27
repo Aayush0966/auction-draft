@@ -10,11 +10,13 @@ import {
   slotChemistry,
 } from '../shared/football';
 import {
+  applyTheme,
   art,
   brand,
   closeDialog,
   esc,
   getThemeItems,
+  getThemeMode,
   hasPhoto,
   home,
   isRoomDialogOpen,
@@ -23,6 +25,8 @@ import {
   photoFor,
   preloadImages,
   showDialog,
+  themeToggleButton,
+  toggleThemeMode,
 } from './presentation';
 
 const $ = document.getElementById('app')!;
@@ -432,7 +436,7 @@ function previewItemsFor(theme: string): string[] {
 }
 
 function bar(right: string) {
-  return `<div class="bar"><div class="bar-l">${brand()}${V ? `<span class="room-pill">Room ${V.code}</span>` : ''}</div><div class="r">${right}</div></div>`;
+  return `<div class="bar"><div class="bar-l">${brand()}${V ? `<span class="room-pill">Room ${V.code}</span>` : ''}</div><div class="r">${right}${themeToggleButton()}</div></div>`;
 }
 
 function playGavelSound(beat: 1 | 2 | 3, won: boolean) {
@@ -627,7 +631,7 @@ function lobby(v: View) {
   const allOnline = v.players.every(p => p.on);
   const hostName = v.players[v.host]?.name || 'the host';
   const football = isFootballTheme(v.theme);
-  const slots = v.slots || (football ? 11 : 7);
+  const slots = v.slots || (football ? 11 : 4);
   const themeCount = getThemeItems(v.theme).length;
   const needSlots = v.players.length * slots;
   const tooFewItems = themeCount < needSlots;
@@ -639,24 +643,14 @@ function lobby(v: View) {
     : v.players.length < 3
       ? `Need ${3 - v.players.length} more player${3 - v.players.length === 1 ? '' : 's'} to start.`
       : tooFewItems
-        ? football
-          ? `${esc(v.theme)} supports up to ${Math.floor(themeCount / slots)} managers in 11-a-side.`
-          : `${esc(v.theme)} has ${themeCount} items (${needSlots} needed for ${v.players.length} players at ${slots} picks). Switch to 4 picks or another category.`
+        ? `${esc(v.theme)} has ${themeCount} items (${needSlots} needed for ${v.players.length} players).`
         : h
           ? 'You are the host. Start when everyone is in.'
           : `Waiting for ${esc(hostName)} to start.`;
 
-  const sizeSection = football
-    ? `<h3 class="sec-h-sm">Squad Format</h3><div class="chips"><span class="chip fc-mode-pill" aria-pressed="true">Full XI · 11 players · $100 · Drag &amp; Drop Pitch</span></div>`
-    : `<h3 class="sec-h-sm">Lineup size</h3><div class="chips">${[
-        { v: 7, label: '7-a-side ($40)' },
-        { v: 4, label: '4 picks ($20)' },
-      ]
-        .map(
-          opt =>
-            `<button class="chip" id="slots-${opt.v}" aria-pressed="${opt.v === slots}" ${h ? `data-a="slots" data-v="${opt.v}"` : 'disabled'}>${opt.label}</button>`,
-        )
-        .join('')}</div>`;
+  const sizeSection = `<h3 class="sec-h-sm">Format</h3><div class="chips"><span class="chip fc-mode-pill" aria-pressed="true">${
+    football ? 'Full XI · 11 players · $100 · Drag &amp; Drop Pitch' : 'Classic · 4 picks · $20'
+  }</span></div>`;
 
   return `<div class="wrap">${bar(
     `<button class="btn ghost sm" id="help-btn" data-a="help">How to play</button><button class="btn ghost sm" id="leave-btn" data-a="leave">Leave</button>`,
@@ -714,7 +708,7 @@ function auctionOrderAndLabels(v: View) {
 
 function buildBidConsole(v: View, labels: string[]) {
   const me = v.players[v.you];
-  const maxSlots = v.slots || 7;
+  const maxSlots = v.slots || (isFootballTheme(v.theme) ? 11 : 4);
   if (!me || me.slots.length >= maxSlots || v.sold) return '';
   const turn = v.turn === v.you;
   const passing = pendingBtn === 'bid-pass';
@@ -775,7 +769,7 @@ function updateControlsInPlace() {
 }
 
 function panel(v: View, p: View['players'][0], i: number, label: string) {
-  const maxSlots = v.slots || 7;
+  const maxSlots = v.slots || (isFootballTheme(v.theme) ? 11 : 4);
   const full = p.slots.length >= maxSlots;
   const turn = v.turn === i && !v.sold;
   const leading = !v.sold && !full && v.lead === i && Boolean(v.lot);
@@ -1201,13 +1195,13 @@ function performPitchSwap(a: number, b: number) {
 let previousBid = '';
 let previousScreen = '';
 function draw(force = false) {
-  document.body.classList.toggle('fc-theme', Boolean(V && isFootballTheme(V.theme)));
+  applyTheme();
   if (!force && draggingPitchIdx >= 0) return;
   const renderSig = V
-    ? JSON.stringify([V, pick, compareIdx, selectedPitchIdx, soundOn, copyFeedback, pendingBtn])
+    ? JSON.stringify([V, pick, compareIdx, selectedPitchIdx, soundOn, getThemeMode(), copyFeedback, pendingBtn])
     : pendingRejoin
-      ? 'rejoin'
-      : 'home';
+      ? `rejoin/${getThemeMode()}`
+      : `home/${getThemeMode()}`;
   if (!force && renderSig === lastRenderSig) return;
   lastRenderSig = renderSig;
 
@@ -1357,19 +1351,18 @@ document.addEventListener('click', e => {
     send({ t: 'start' }, 'start-btn');
   } else if (a === 'again') {
     send({ t: 'again' }, 'again-btn');
+  } else if (a === 'toggle-theme') {
+    toggleThemeMode();
+    draw(true);
   } else if (a === 'theme' && V && raw) {
-    const slots = isFootballTheme(raw) ? 11 : 7;
-    V = { ...V, theme: raw, slots, budget: slots === 11 ? 100 : 40 };
+    const slots = isFootballTheme(raw) ? 11 : 4;
+    V = { ...V, theme: raw, slots, budget: slots === 11 ? 100 : 20 };
     draw();
     send({ t: 'theme', v: raw });
   } else if (a === 'rounds' && V && !isNaN(n)) {
     V = { ...V, rounds: n };
     draw();
     send({ t: 'rounds', v: n });
-  } else if (a === 'slots' && V && (n === 4 || n === 7)) {
-    V = { ...V, slots: n, budget: n === 7 ? 40 : 20 };
-    draw();
-    send({ t: 'slots', v: n });
   } else if (a === 'vote') {
     pick = n;
     compareIdx = n;
