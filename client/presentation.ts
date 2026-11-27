@@ -197,8 +197,8 @@ export function home() {
     <button class="help-link" data-a="help">How to play</button></div></header>
     <main class="container"><section class="landing">
       <div class="intro">
-        <h1>Four slots.<br>Twenty dollars.</h1>
-        <p class="lead">Bid against your friends for four picks. When the auction closes, everyone votes for the best lineup.</p>
+        <h1>Seven picks.<br>Forty dollars.</h1>
+        <p class="lead">Bid anonymously against your friends for seven picks, or switch to four picks in the lobby. When the auction closes, everyone votes blind for the best lineup.</p>
         <div class="actions"><button class="btn primary" data-a="open-create">Create room</button><button class="btn secondary" data-a="open-join">Join room</button></div>
         <p class="game-facts">3–8 players · One device per player</p>
       </div>
@@ -243,7 +243,7 @@ export function showDialog(action: string, name: string, index: number, extras: 
       )
       .join('')}</div>`;
   } else if (action === 'help') {
-    content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or four-letter code with 2–7 friends.</li><li><b>Bid or pass.</b> Start each round with $20. Keep at least $1 for each other empty slot.</li><li><b>Build your lineup.</b> Collect four picks. Leftover lots fill any empty slots for free.</li><li><b>Vote for a favorite.</b> Choose another player’s lineup. Most votes earns 3 points, second earns 1.</li></ol>`;
+    content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or four-letter code with 2–7 friends.</li><li><b>Bid or pass.</b> Start each round with $40 for 7-a-side (or $20 for 4 picks). Keep at least $1 for each other empty slot — player names stay hidden while bidding.</li><li><b>Build your lineup.</b> Collect seven picks (or four). Leftover lots fill any empty slots for free.</li><li><b>Vote blind for a favorite.</b> Choose another lineup without knowing who drafted it. Most votes earns 3 points, second earns 1.</li></ol>`;
   } else if (action === 'confirm-leave') {
     content = `<h2 id="dialog-title">Leave this table?</h2><p class="mute">The round is still underway. Your seat will be marked offline unless you rejoin with the link.</p><div class="actions" style="margin-top:22px"><button class="btn primary" data-a="confirm-leave">Leave table</button><button class="btn secondary" data-a="dismiss">Stay</button></div>`;
   } else {

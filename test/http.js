@@ -57,13 +57,16 @@ async function main() {
   await act(host, 'theme', 'Food menu');
   await act(host, 'rounds', 1);
   let v = await get(host.code, host.pid);
-  check('host set theme/rounds', v.theme === 'Food menu' && v.rounds === 1, { theme: v.theme, rounds: v.rounds });
+  check('host set theme/rounds and default 7-a-side $40', v.theme === 'Food menu' && v.rounds === 1 && v.slots === 7 && v.players.every(p => p.money === 40), { theme: v.theme, rounds: v.rounds, slots: v.slots });
 
   const earlyStart = await act(bob, 'start');
   check('non-host start is ignored', earlyStart.phase === 'lobby', earlyStart.phase);
 
+  const imgs = await (await fetch(`${B}/api/images`)).json();
+  check('/api/images lists all new themes', imgs?.themes?.Pokemon?.length >= 34 && imgs?.themes?.['Idaten Jump Bikes']?.length >= 34 && imgs?.themes?.['Doraemon Gadgets']?.length >= 34 && imgs?.themes?.['Cartoon characters']?.length >= 34 && imgs?.themes?.['Football players']?.length >= 66, Object.keys(imgs?.themes || {}));
+
   v = await act(host, 'start');
-  check('host start -> auction', v.phase === 'auction' && !!v.lot, v.phase);
+  check('host start -> auction with full lot pool & hidden bidder names', v.phase === 'auction' && !!v.lot && v.lot.of === imgs.themes['Food menu'].length && v.players.filter((_, idx) => idx !== v.you).every(p => p.name.startsWith('Bidder ')), { lot: v.lot, foodCount: imgs.themes['Food menu']?.length, names: v.players.map(p => p.name) });
 
   const lateJoin = await post({ a: 'join', code: host.code, name: 'Dave' });
   check('join after start error', lateJoin.err === 'That game has already started.', lateJoin);
@@ -93,13 +96,11 @@ async function main() {
       await act(turnP, 'pass');
     }
   }
-  const imgs = await (await fetch(`${B}/api/images`)).json();
-  check('/api/images lists all new themes', imgs?.themes?.Pokemon?.length >= 34 && imgs?.themes?.['Idaten Jump Bikes']?.length >= 34 && imgs?.themes?.['Doraemon Gadgets']?.length >= 34 && imgs?.themes?.['Cartoon characters']?.length >= 34, Object.keys(imgs?.themes || {}));
   check('auction finished directly to vote', v.phase === 'vote', v.phase);
   check('cap enforcement was exercised', capChecked);
-  check('everyone has 4 slots after leftovers fill', v.players.every(p => p.slots.length === 4), v.players.map(p => p.slots.length));
+  check('everyone has 7 slots after leftovers fill', v.players.every(p => p.slots.length === 7), v.players.map(p => p.slots.length));
   const spent = v.players.reduce((s, p) => s + p.slots.reduce((a, x) => a + x.p, 0), 0);
-  check('winning bids were paid', spent === bidLots.size && v.players.every(p => p.money === 20 - p.slots.reduce((a, x) => a + x.p, 0)), { spent, lots: bidLots.size });
+  check('winning bids were paid from $40 budget', spent === bidLots.size && v.players.every(p => p.money === 40 - p.slots.reduce((a, x) => a + x.p, 0)), { spent, lots: bidLots.size });
 
   // --- vote -----------------------------------------------------------------
 
@@ -121,7 +122,14 @@ async function main() {
   check('results -> final (1 round)', v.phase === 'final', v.phase);
 
   v = await act(host, 'again');
-  check('play again -> lobby', v.phase === 'lobby' && v.players.length === 3, v.phase);
+  check('play again -> lobby', v.phase === 'lobby' && v.players.length === 3 && v.slots === 7, v.phase);
+
+  await act(host, 'slots', 4);
+  v = await get(host.code, host.pid);
+  check('host can switch to 4 picks ($20)', v.slots === 4 && v.players.every(p => p.money === 20), v.slots);
+  await act(host, 'slots', 7);
+  v = await get(host.code, host.pid);
+  check('host can switch back to 7-a-side ($40)', v.slots === 7 && v.players.every(p => p.money === 40), v.slots);
 
   // --- kick + leave -----------------------------------------------------------
   const carolIdx = v.players.findIndex(p => p.name === 'Carol');
