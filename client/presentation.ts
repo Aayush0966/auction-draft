@@ -1,5 +1,6 @@
 import catalog from '../shared/catalog.json';
 import initialManifest from '../lib/image-manifest.json';
+import { footballMeta, getFormationNodes, shortCardName } from '../shared/football';
 
 export interface LotEntry {
   name: string;
@@ -62,6 +63,7 @@ function slugify(s: string) {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/\.[a-z0-9]+$/i, '')
     .replace(/^\d+[-_\s]+/, '')
+    .replace(/['\u2018\u2019]/g, '')
     .replace(/[^a-z0-9]+/gi, ' ')
     .trim()
     .toLowerCase();
@@ -190,6 +192,59 @@ function getDisplayCollections(): DisplayCollection[] {
   return out;
 }
 
+const HOME_SHOWCASE_XI = [
+  'Vinicius Junior',
+  'Pelé',
+  'Lionel Messi',
+  'Jude Bellingham',
+  'Rodri',
+  'Kevin De Bruyne',
+  'Diego Maradona',
+  'Virgil van Dijk',
+  'Cristiano Ronaldo',
+  'Trent Alexander-Arnold',
+  'Mohamed Salah',
+];
+
+function homeShowcaseCard() {
+  const nodes = getFormationNodes('4-3-3');
+  const pitchCards = nodes
+    .map((node, idx) => {
+      const player = HOME_SHOWCASE_XI[idx];
+      const url = photoFor(player, 'Football players');
+      const meta = footballMeta(player);
+      const surname = shortCardName(player);
+      return `<div class="hero-fc-node" style="left:${node.x}%;top:${node.y}%">
+        <div class="hero-fc-chip">
+          <span class="hero-fc-ovr">${meta.ovr}</span>
+          ${url ? `<img src="./${esc(url)}" alt="${esc(player)}" width="44" height="44" decoding="async">` : ''}
+          <span class="hero-fc-name">${esc(surname)}</span>
+        </div>
+      </div>`;
+    })
+    .join('');
+
+  return `<aside class="feature fc-showcase-card" aria-label="Football 11-a-side 4-3-3 pitch preview">
+    <div class="fc-showcase-head">
+      <span class="fc-showcase-pill">FC SQUAD EDITION · 4-3-3</span>
+      <span class="fc-showcase-budget">$100 Budget · 11 Picks</span>
+    </div>
+    <div class="fc-mini-pitch">
+      <svg class="pitch-svg" viewBox="0 0 360 440" preserveAspectRatio="none" aria-hidden="true">
+        <defs><pattern id="home-turf" width="360" height="80" patternUnits="userSpaceOnUse"><rect width="360" height="40" fill="#123d28"/><rect y="40" width="360" height="40" fill="#0f3523"/></pattern></defs>
+        <rect width="360" height="440" fill="url(#home-turf)"/>
+        <rect x="14" y="14" width="332" height="412" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+        <line x1="14" y1="220" x2="346" y2="220" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+        <circle cx="180" cy="220" r="44" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+        <rect x="86" y="14" width="188" height="68" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="2"/>
+        <rect x="86" y="358" width="188" height="68" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="2"/>
+      </svg>
+      ${pitchCards}
+    </div>
+    <figcaption><strong>Drag-and-drop Starting XI</strong><span>Blind comparison vote</span></figcaption>
+  </aside>`;
+}
+
 export function home() {
   const cols = getDisplayCollections();
   const totalLots = cols.reduce((sum, c) => sum + c.lots.length, 0);
@@ -197,21 +252,23 @@ export function home() {
     <button class="help-link" data-a="help">How to play</button></div></header>
     <main class="container"><section class="landing">
       <div class="intro">
-        <h1>Seven picks.<br>Forty dollars.</h1>
-        <p class="lead">Bid anonymously against your friends for seven picks, or switch to four picks in the lobby. When the auction closes, everyone votes blind for the best lineup.</p>
+        <p class="hero-kicker">LIVE MULTIPLAYER PARTY DRAFT</p>
+        <h1>Draft the XI.<br>Own the table.</h1>
+        <p class="lead">Outbid friends in live <b>1 · 2 · 3</b> gavel auctions. Build a <b>Full 11-a-side Football Squad (\$100 · Drag &amp; Drop 4-3-3)</b> with hidden bidders, or play 7-a-side across 14 categories and vote blind.</p>
         <div class="actions"><button class="btn primary" data-a="open-create">Create room</button><button class="btn secondary" data-a="open-join">Join room</button></div>
-        <p class="game-facts">3–8 players · One device per player</p>
+        <div class="landing-badges">
+          <span>Football Full XI · $100</span>
+          <span>7-a-side Draft · $40</span>
+          <span>1–2–3 Gavel · 3–8 Players</span>
+        </div>
       </div>
-      <figure class="feature">
-        <img src="./images/dream-garage/02-classic-vintage-car.webp" alt="A vintage sedan parked in the late afternoon sun" width="960" height="600" fetchpriority="high" decoding="async">
-        <figcaption><strong>Classic vintage car</strong><span>Dream garage</span></figcaption>
-      </figure>
+      ${homeShowcaseCard()}
     </section>
     <section class="catalog"><div class="section-title"><h2>The lot catalogue</h2><span>${totalLots} lots</span></div>
       <div class="collection-grid">${cols
         .map(
           (c, i) => `<button class="collection" data-a="collection" data-v="${i}">
-        <div class="cover"><img src="./${esc(c.coverUrl)}" alt="" loading="lazy" decoding="async"></div>
+        <div class="cover"><img src="./${esc(c.coverUrl)}" alt="" loading="eager" decoding="async"></div>
         <div class="collection-label"><strong>${esc(c.title)}</strong><small>${c.lots.length} lots</small></div></button>`,
         )
         .join('')}</div>
@@ -243,7 +300,7 @@ export function showDialog(action: string, name: string, index: number, extras: 
       )
       .join('')}</div>`;
   } else if (action === 'help') {
-    content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or four-letter code with 2–7 friends.</li><li><b>Bid or pass.</b> Start each round with $40 for 7-a-side (or $20 for 4 picks). Keep at least $1 for each other empty slot — player names stay hidden while bidding.</li><li><b>Build your lineup.</b> Collect seven picks (or four). Leftover lots fill any empty slots for free.</li><li><b>Vote blind for a favorite.</b> Choose another lineup without knowing who drafted it. Most votes earns 3 points, second earns 1.</li></ol>`;
+    content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or code with 2–7 friends.</li><li><b>Real 1 · 2 · 3 bidding.</b> Football squads draft 11 players with <b>$100</b>; 7-a-side categories use <b>$40</b>. Keep $1 per empty slot while identities stay hidden.</li><li><b>Build your FC XI.</b> Drag and drop drafted footballers across <b>4-3-3</b> (or switch formations) while the room bids. Leftovers fill empty spots for free.</li><li><b>Compare &amp; vote blind.</b> Compare full lineups side by side without names. Most votes earns 3 points, second earns 1.</li></ol>`;
   } else if (action === 'confirm-leave') {
     content = `<h2 id="dialog-title">Leave this table?</h2><p class="mute">The round is still underway. Your seat will be marked offline unless you rejoin with the link.</p><div class="actions" style="margin-top:22px"><button class="btn primary" data-a="confirm-leave">Leave table</button><button class="btn secondary" data-a="dismiss">Stay</button></div>`;
   } else {
