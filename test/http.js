@@ -57,7 +57,7 @@ async function main() {
   await act(host, 'theme', 'Food menu');
   await act(host, 'rounds', 1);
   let v = await get(host.code, host.pid);
-  check('host set theme/rounds and default 7-a-side $40', v.theme === 'Food menu' && v.rounds === 1 && v.slots === 7 && v.players.every(p => p.money === 40), { theme: v.theme, rounds: v.rounds, slots: v.slots });
+  check('host set theme/rounds and classic 4 picks $20', v.theme === 'Food menu' && v.rounds === 1 && v.slots === 4 && v.players.every(p => p.money === 20), { theme: v.theme, rounds: v.rounds, slots: v.slots });
 
   const earlyStart = await act(bob, 'start');
   check('non-host start is ignored', earlyStart.phase === 'lobby', earlyStart.phase);
@@ -98,9 +98,9 @@ async function main() {
   }
   check('auction finished directly to vote', v.phase === 'vote', v.phase);
   check('cap enforcement was exercised', capChecked);
-  check('everyone has 7 slots after leftovers fill', v.players.every(p => p.slots.length === 7), v.players.map(p => p.slots.length));
+  check('everyone has 4 slots after leftovers fill', v.players.every(p => p.slots.length === 4), v.players.map(p => p.slots.length));
   const spent = v.players.reduce((s, p) => s + p.slots.reduce((a, x) => a + x.p, 0), 0);
-  check('winning bids were paid from $40 budget', spent === bidLots.size && v.players.every(p => p.money === 40 - p.slots.reduce((a, x) => a + x.p, 0)), { spent, lots: bidLots.size });
+  check('winning bids were paid from $20 budget', spent === bidLots.size && v.players.every(p => p.money === 20 - p.slots.reduce((a, x) => a + x.p, 0)), { spent, lots: bidLots.size });
 
   // --- vote -----------------------------------------------------------------
 
@@ -122,14 +122,11 @@ async function main() {
   check('results -> final (1 round)', v.phase === 'final', v.phase);
 
   v = await act(host, 'again');
-  check('play again -> lobby', v.phase === 'lobby' && v.players.length === 3 && v.slots === 7, v.phase);
+  check('play again -> lobby', v.phase === 'lobby' && v.players.length === 3 && v.slots === 4, v.phase);
 
-  await act(host, 'slots', 4);
-  v = await get(host.code, host.pid);
-  check('host can switch to 4 picks ($20)', v.slots === 4 && v.players.every(p => p.money === 20), v.slots);
   await act(host, 'slots', 7);
   v = await get(host.code, host.pid);
-  check('host can switch back to 7-a-side ($40)', v.slots === 7 && v.players.every(p => p.money === 40), v.slots);
+  check('7-a-side option removed on non-football categories', v.slots === 4 && v.players.every(p => p.money === 20), v.slots);
 
   // --- football 11-a-side ($100, popular first, pitch swap & hidden opponent rosters) ---
   await act(host, 'theme', 'Football players');
