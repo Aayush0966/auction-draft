@@ -16,6 +16,10 @@ export interface FootballMeta {
 
 export const FOOTBALL_THEME = 'Football players';
 export const DEFAULT_FORMATION = '4-3-3';
+export const XI_COUNT = 11;
+export const BENCH_COUNT = 3;
+export const FOOTBALL_SQUAD_SIZE = XI_COUNT + BENCH_COUNT;
+export const FOOTBALL_BUDGET = 120;
 export const FORMATION_NAMES = ['4-3-3', '4-2-3-1', '4-4-2', '3-5-2'] as const;
 
 const RAW_FORMATIONS = (catalog as { footballFormations?: Record<string, PitchNode[]> }).footballFormations || {};
@@ -66,8 +70,8 @@ export function shortCardName(fullName: string): string {
   return parts[parts.length - 1];
 }
 
-/** Normalize a 11-slot pitch assignment map against `slots.length`. */
-export function resolvePitch(pitch: number[] | undefined, slotsLength: number, size = 11): number[] {
+/** Normalize a 14-slot squad assignment map (11 XI + 3 bench) against `slots.length`. */
+export function resolvePitch(pitch: number[] | undefined, slotsLength: number, size = FOOTBALL_SQUAD_SIZE): number[] {
   const out = Array.isArray(pitch) ? pitch.slice(0, size) : [];
   while (out.length < size) out.push(-1);
   const seen = new Set<number>();
