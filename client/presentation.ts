@@ -271,10 +271,10 @@ function homeShowcaseCard() {
     })
     .join('');
 
-  return `<aside class="feature fc-showcase-card" aria-label="Football 11-a-side 4-3-3 pitch preview">
+  return `<aside class="feature fc-showcase-card" aria-label="Football XI + Bench 4-3-3 pitch preview">
     <div class="fc-showcase-head">
       <span class="fc-showcase-pill">FC SQUAD EDITION · 4-3-3</span>
-      <span class="fc-showcase-budget">$100 Budget · 11 Picks</span>
+      <span class="fc-showcase-budget">$120 Budget · 11 XI + 3 Bench</span>
     </div>
     <div class="fc-mini-pitch">
       <svg class="pitch-svg" viewBox="0 0 360 440" preserveAspectRatio="none" aria-hidden="true">
@@ -301,12 +301,12 @@ export function home() {
       <div class="intro">
         <p class="hero-kicker">LIVE MULTIPLAYER PARTY DRAFT</p>
         <h1>Draft the XI.<br>Own the table.</h1>
-        <p class="lead">Outbid friends in live auction rooms. Collect <b>4 picks ($20)</b> across classic categories, or draft a <b>Full 11-a-side Football Squad ($100 · Drag &amp; Drop 4-3-3)</b> — then compare and vote blind.</p>
+        <p class="lead">Outbid friends in live auction rooms. Collect <b>4 picks ($20)</b> across classic categories, or draft a <b>Full XI + 3 Bench Football Squad ($120 · Drag &amp; Drop 4-3-3)</b> — sell back picks anytime for half price, then compare and vote blind.</p>
         <div class="actions"><button class="btn primary" data-a="open-create">Create room</button><button class="btn secondary" data-a="open-join">Join room</button></div>
         <div class="landing-badges">
-          <span>Football Full XI · $100</span>
+          <span>Football XI + 3 Bench · $120</span>
           <span>Party Draft · 4 Picks · $20</span>
-          <span>3–8 Players · AI Vote (+1)</span>
+          <span>Half-Price Sell Back · AI Vote (+1)</span>
         </div>
       </div>
       ${homeShowcaseCard()}
@@ -347,7 +347,7 @@ export function showDialog(action: string, name: string, index: number, extras: 
       )
       .join('')}</div>`;
   } else if (action === 'help') {
-    content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or code with 2–7 friends.</li><li><b>Bid or pass early.</b> Football squads draft 11 players with <b>$100</b>; all other categories draft 4 picks with <b>$20</b>. Pass anytime before your turn if you don't want the lot.</li><li><b>Build your FC XI.</b> Drag and drop drafted footballers across <b>4-3-3</b> (or switch formations) while the room bids. Leftovers fill empty spots for free.</li><li><b>Compare &amp; vote blind.</b> Choose another lineup without knowing who drafted it, plus an impartial <b>AI Judge (+1 extra vote)</b>. Most votes earns 3 points, second earns 1.</li></ol>`;
+    content = `<h2 id="dialog-title">How to play</h2><ol class="rules"><li><b>Gather your table.</b> Create a room and share the invite link or code with 2–7 friends (up to 6 managers in Football XI + Bench).</li><li><b>Bid, pass early, or sell back.</b> Football drafts 14 players (11 starters + 3 bench) with <b>$120</b>; other categories draft 4 picks with <b>$20</b>. Pass anytime before your turn, or sell won picks back for half price to free budget and slots.</li><li><b>Manage your XI &amp; Bench.</b> Drag and drop drafted footballers across <b>4-3-3</b> and your 3-slot <b>Bench</b> (or switch formations) while the room bids. Leftovers fill empty spots for free.</li><li><b>Compare &amp; vote blind.</b> Choose another lineup without knowing who drafted it, plus an impartial <b>AI Judge (+1 extra vote)</b>. Most votes earns 3 points, second earns 1.</li></ol>`;
   } else if (action === 'confirm-leave') {
     content = `<h2 id="dialog-title">Leave this table?</h2><p class="mute">The round is still underway. Your seat will be marked offline unless you rejoin with the link.</p><div class="actions" style="margin-top:22px"><button class="btn primary" data-a="confirm-leave">Leave table</button><button class="btn secondary" data-a="dismiss">Stay</button></div>`;
   } else {

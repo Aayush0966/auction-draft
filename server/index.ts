@@ -103,20 +103,24 @@ export interface ServerOptions {
 
 const DEFAULT_SLOTS = 4;
 const {
+  FOOTBALL_SQUAD_SIZE,
   isFootball,
   orderedFootballList,
   defaultPitch,
   formationOf,
   normalizePitch,
   placePickOnPitch,
+  removePickFromPitch,
   swapPitchSlots,
 } = require('../lib/football') as {
+  FOOTBALL_SQUAD_SIZE: number;
   isFootball: (theme: string) => boolean;
   orderedFootballList: (list: string[], shuffleFn: <T>(a: T[]) => T[]) => string[];
   defaultPitch: (len?: number) => number[];
   formationOf: (name?: string) => string;
   normalizePitch: (pitch: number[] | undefined, slotsCount: number, size?: number) => number[];
   placePickOnPitch: (pitch: number[] | undefined, slots: Pick[], newSlotIdx: number, formationName?: string) => number[];
+  removePickFromPitch: (pitch: number[] | undefined, removedSlotIdx: number, size?: number) => number[];
   swapPitchSlots: (pitch: number[] | undefined, slotsCount: number, a: number, b: number, size?: number) => number[] | null;
 };
 const { hasExternalLlm, judgeLineups, smartLocalJudge } = require('../lib/ai-judge') as {
@@ -126,9 +130,9 @@ const { hasExternalLlm, judgeLineups, smartLocalJudge } = require('../lib/ai-jud
 };
 const uid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 const shuffle = <T,>(a: T[]) => a.map(x => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-const defaultSlotsFor = (theme: string) => (isFootball(theme) ? 11 : DEFAULT_SLOTS);
-const slotsOf = (r: { theme: string; slots?: number }) => (isFootball(r.theme) ? 11 : DEFAULT_SLOTS);
-const budgetOf = (r: { theme: string; slots?: number }) => (slotsOf(r) === 11 ? 100 : 20);
+const defaultSlotsFor = (theme: string) => (isFootball(theme) ? FOOTBALL_SQUAD_SIZE : DEFAULT_SLOTS);
+const slotsOf = (r: { theme: string; slots?: number }) => (isFootball(r.theme) ? FOOTBALL_SQUAD_SIZE : DEFAULT_SLOTS);
+const budgetOf = (r: { theme: string; slots?: number }) => (slotsOf(r) === FOOTBALL_SQUAD_SIZE ? 120 : 20);
 const left = (r: Room, p: P) => slotsOf(r) - p.slots.length;
 const cap = (r: Room, p: P) => p.money - (left(r, p) - 1); // keep $1 for every other empty slot
 
@@ -159,7 +163,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
   const port = opts.port ?? (Number(process.env.PORT) || 3000);
   const lobbyGraceMs = opts.lobbyGraceMs ?? 25_000;
   const gameGraceMs = opts.gameGraceMs ?? 10_000;
-  const roomIdleMs = opts.roomIdleMs ?? 5 * 60_000;
+  const roomIdleMs = opts.roomIdleMs ?? 30 * 60_000;
   const lotSoldDelayMs = opts.lotSoldDelayMs ?? 4_000;
   const storeFile =
     opts.storeFile !== undefined
@@ -536,13 +540,11 @@ export function createAuctionServer(opts: ServerOptions = {}) {
       return;
     }
     p.dropped = true;
+    if (r.host === p.id) r.host = online[0].id;
     if (r.phase === 'lobby') {
-      r.ps.splice(idx, 1);
-      if (r.host === p.id) r.host = online[0].id;
       send(r);
       return;
     }
-    if (r.host === p.id) r.host = online[0].id;
     if (r.phase === 'auction' && !r.sold && r.turn === idx) {
       if (!r.pass.includes(idx)) r.pass.push(idx);
       return step(r);
@@ -642,6 +644,18 @@ export function createAuctionServer(opts: ServerOptions = {}) {
         if (next) p.pitch = next;
         break;
       }
+      case 'sell': {
+        if (r.phase !== 'auction') return;
+        if (!r.sold && r.lead === i) return err('Cannot sell while holding the highest bid on the current lot.');
+        const slotIdx = Number(m.v);
+        if (!Number.isInteger(slotIdx) || slotIdx < 0 || slotIdx >= p.slots.length) return;
+        const [removed] = p.slots.splice(slotIdx, 1);
+        p.money += Math.floor((removed.p || 0) / 2);
+        if (removed.t) r.pool.push(removed.t);
+        if (isFootball(r.theme)) p.pitch = removePickFromPitch(p.pitch, slotIdx, slotsOf(r));
+        if (!r.sold && r.turn === i && !can(r, i)) return step(r);
+        break;
+      }
       case 'kick': {
         if (!host || r.phase !== 'lobby') return;
         const targetIdx = Number(m.v);
@@ -667,7 +681,7 @@ export function createAuctionServer(opts: ServerOptions = {}) {
         if (list.length < r.ps.length * slots) {
           return err(
             isFootball(r.theme)
-              ? `${r.theme} has ${list.length} popular stars (supports up to ${Math.floor(list.length / slots)} managers in 11-a-side).`
+              ? `${r.theme} has ${list.length} popular stars (supports up to ${Math.floor(list.length / slots)} managers with XI + Bench).`
               : `${r.theme} has ${list.length} items — pick Football players or Mixed collection, or switch to 4 picks for ${r.ps.length} players.`,
           );
         }

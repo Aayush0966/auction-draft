@@ -134,15 +134,16 @@ async function main() {
   v = await get(host.code, host.pid);
   check('7-a-side option removed on non-football categories', v.slots === 4 && v.players.every(p => p.money === 20), v.slots);
 
-  // --- football 11-a-side ($100, popular first, pitch swap & hidden opponent rosters) ---
+  // --- football XI + 3 bench ($120, popular first, pitch/bench swap & hidden opponent rosters) ---
   await act(host, 'theme', 'Football players');
   await act(host, 'rounds', 1);
   v = await get(host.code, host.pid);
-  check('football auto-switches to 11-a-side $100', v.theme === 'Football players' && v.slots === 11 && v.budget === 100 && v.players.every(p => p.money === 100), { slots: v.slots, budget: v.budget });
+  check('football auto-switches to 14-pick XI + Bench $120', v.theme === 'Football players' && v.slots === 14 && v.budget === 120 && v.players.every(p => p.money === 120), { slots: v.slots, budget: v.budget });
   v = await act(host, 'start');
   const ratings = require('../shared/catalog.json').footballRatings;
   check('football starts with Tier-1 popular player & all 96 players in lot', v.phase === 'auction' && v.lot?.of === 96 && ratings[v.lot?.name]?.tier === 1 && v.players.every(p => p.pitch === undefined || v.players.indexOf(p) === v.you), { lot: v.lot });
-  for (let g = 0; g < 900; g++) {
+  let testedFootballBenchAndSell = false;
+  for (let g = 0; g < 1100; g++) {
     v = await get(host.code, host.pid);
     if (v.phase !== 'auction') break;
     if (v.sold) {
@@ -152,20 +153,42 @@ async function main() {
     const tp = players[v.turn];
     const tv = await get(tp.code, tp.pid);
     if (tv.phase !== 'auction' || tv.sold || tv.turn !== tv.you) continue;
-    if (tv.bid === 0) await act(tp, 'bid', 2);
+    if (tv.bid === 0) await act(tp, 'bid', g < 4 ? 4 : 2);
     else await act(tp, 'pass');
-    // Check opponent slots hidden during football bidding once first win lands, plus test pitch swap/formation
+    // Check bench swap + half-price sell back once Bob owns at least 1 player and is not holding the leading bid
     const checkOther = await get(bob.code, bob.pid);
-    if (checkOther.phase === 'auction' && checkOther.players[checkOther.you].slots.length >= 1) {
-      const myIdx = checkOther.players[checkOther.you].pitch.findIndex(x => x >= 0);
-      const otherIdx = (myIdx + 1) % 11;
+    if (
+      !testedFootballBenchAndSell &&
+      checkOther.phase === 'auction' &&
+      !checkOther.sold &&
+      checkOther.lead !== checkOther.you &&
+      checkOther.players[checkOther.you].slots.length >= 1
+    ) {
+      const me = checkOther.players[checkOther.you];
+      const starterIdx = me.pitch.slice(0, 11).findIndex(x => x >= 0);
       await act(bob, 'formation', '4-2-3-1');
-      await act(bob, 'swap', { a: myIdx, b: otherIdx });
+      if (starterIdx >= 0) await act(bob, 'swap', { a: starterIdx, b: 11 });
+      const afterSwap = await get(bob.code, bob.pid);
+      check('football can swap starter onto bench slot (11)', afterSwap.players[afterSwap.you].pitch[11] >= 0, afterSwap.players[afterSwap.you].pitch);
+      const preMoney = afterSwap.players[afterSwap.you].money;
+      const soldPrice = afterSwap.players[afterSwap.you].slots[0].p;
+      const afterSell = await act(bob, 'sell', 0);
+      check(
+        'selling won pick refunds half price & opens slot cleanly',
+        afterSell.players[afterSell.you].slots.length === me.slots.length - 1 &&
+          afterSell.players[afterSell.you].money === preMoney + Math.floor(soldPrice / 2),
+        { preMoney, soldPrice, newMoney: afterSell.players[afterSell.you].money },
+      );
+      testedFootballBenchAndSell = true;
+    } else if (checkOther.phase === 'auction' && checkOther.players[checkOther.you].slots.length >= 1) {
+      await act(bob, 'formation', '4-2-3-1');
+      const myIdx = checkOther.players[checkOther.you].pitch.findIndex(x => x >= 0);
+      if (myIdx >= 0) await act(bob, 'swap', { a: myIdx, b: myIdx === 11 ? 0 : 11 });
     }
   }
   v = await get(bob.code, bob.pid);
-  check('football finished to vote with 11-slot squads & formation persisted', v.phase === 'vote' && v.players.every(p => p.slots.length === 11) && v.players[v.you].formation === '4-2-3-1', { phase: v.phase, formation: v.players[v.you].formation, counts: v.players.map(p => p.slots.length) });
-  check('football vote exposes opponent full XI for comparison', v.players.every(p => p.slots.every(s => !!s.t) && Array.isArray(p.pitch) && p.pitch.length === 11));
+  check('football finished to vote with 14-slot XI+Bench squads & formation persisted', v.phase === 'vote' && v.players.every(p => p.slots.length === 14) && v.players[v.you].formation === '4-2-3-1', { phase: v.phase, formation: v.players[v.you].formation, counts: v.players.map(p => p.slots.length) });
+  check('football vote exposes opponent full 14-slot XI + Bench for comparison', v.players.every(p => p.slots.every(s => !!s.t) && Array.isArray(p.pitch) && p.pitch.length === 14));
   for (let k = 0; k < players.length; k++) {
     const pv = await get(players[k].code, players[k].pid);
     await act(players[k], 'vote', (pv.you + 1) % players.length);
@@ -173,6 +196,44 @@ async function main() {
   await act(host, 'next'); // results -> final
   v = await act(host, 'again');
   check('football play again -> lobby', v.phase === 'lobby' && v.players.length === 3, v.phase);
+
+  // --- closed-tab disconnect grace & reconnect in Lobby and Auction ------------
+  const G = require('../lib/game');
+  const { handle } = require('../lib/handler');
+  const recHost = (await handle('POST', {}, { a: 'create', name: 'RecHost' }))[1];
+  const recGuest = (await handle('POST', {}, { a: 'join', code: recHost.code, name: 'RecGuest' }))[1];
+  const recThird = (await handle('POST', {}, { a: 'join', code: recHost.code, name: 'RecThird' }))[1];
+  const { store } = require('../lib/store');
+  const recRoom = await store.getRoom(recHost.code);
+  recRoom.ps[1].lastSeen = Date.now() - G.LOBBY_GRACE_MS - 10_000;
+  G.step(recRoom, Date.now());
+  await store.saveRoom(recRoom);
+  check('lobby preserves closed-tab seat even after lobby grace expires', recRoom.ps.length === 3 && recRoom.ps.some(x => x.id === recGuest.pid), recRoom.ps.map(x => x.name));
+  const recBackLobby = (await handle('POST', {}, { a: 'rejoin', code: recHost.code, pid: recGuest.pid }))[1];
+  check('closed-tab guest reconnects straight into lobby', recBackLobby.phase === 'lobby' && recBackLobby.players[recBackLobby.you].on === true, recBackLobby.err || recBackLobby.phase);
+  // Start game, sell while leading check + disconnect/reconnect mid-auction
+  await handle('POST', {}, { a: 'act', code: recHost.code, pid: recHost.pid, t: 'start' });
+  const preDisc = (await handle('GET', { code: recHost.code, pid: recGuest.pid }))[1];
+  const turnP = [recHost, recGuest, recThird][preDisc.turn];
+  await handle('POST', {}, { a: 'act', code: recHost.code, pid: turnP.pid, t: 'bid', v: 4 });
+  for (let q = 0; q < 2; q++) {
+    const sv = (await handle('GET', { code: recHost.code, pid: recHost.pid }))[1];
+    if (sv.sold) break;
+    await handle('POST', {}, { a: 'act', code: recHost.code, pid: [recHost, recGuest, recThird][sv.turn].pid, t: 'pass' });
+  }
+  await handle('POST', {}, { a: 'act', code: recHost.code, pid: recHost.pid, t: 'next' });
+  const rMid = await store.getRoom(recHost.code);
+  rMid.ps[2].lastSeen = Date.now() - G.GAME_GRACE_MS - 10_000;
+  G.step(rMid, Date.now());
+  await store.saveRoom(rMid);
+  const recBackGame = (await handle('POST', {}, { a: 'rejoin', code: recHost.code, pid: recThird.pid }))[1];
+  check('closed-tab player reconnects straight into live game after grace expires', recBackGame.phase === 'auction' && recBackGame.players[recBackGame.you].on === true, recBackGame.err || recBackGame.phase);
+  // Verify reject selling when holding the leading bid on current lot
+  const curTurnV = (await handle('GET', { code: recHost.code, pid: recHost.pid }))[1];
+  const curLeadP = [recHost, recGuest, recThird][curTurnV.turn];
+  await handle('POST', {}, { a: 'act', code: recHost.code, pid: curLeadP.pid, t: 'bid', v: 2 });
+  const blockedSell = (await handle('POST', {}, { a: 'act', code: recHost.code, pid: curLeadP.pid, t: 'sell', v: 0 }))[1];
+  check('sell rejected while holding active highest bid', typeof blockedSell.err === 'string' && blockedSell.err.includes('highest bid'), blockedSell);
 
   // --- kick + leave -----------------------------------------------------------
   const carolIdx = v.players.findIndex(p => p.name === 'Carol');

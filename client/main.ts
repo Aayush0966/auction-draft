@@ -1,7 +1,11 @@
 import type { View } from '../shared/types';
 import {
+  BENCH_COUNT,
   DEFAULT_FORMATION,
+  FOOTBALL_BUDGET,
+  FOOTBALL_SQUAD_SIZE,
   FORMATION_NAMES,
+  XI_COUNT,
   footballMeta,
   getFormationNodes,
   isFootballTheme,
@@ -92,7 +96,46 @@ function syncRoomUrl(code: string) {
   }
 }
 
-function getSavedSession(): SavedSession | null {
+const LAST_SESSION_KEY = 'ad-last';
+const ROOM_SESSIONS_KEY = 'ad-rooms';
+const OPEN_PID_PREFIX = 'ad-open:';
+const TAB_ALIVE_TTL_MS = 5000;
+
+function readSavedRoomsMap(): Record<string, SavedSession> {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ROOM_SESSIONS_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function isPidOpenInAnotherTab(pid: string): boolean {
+  try {
+    const ts = Number(localStorage.getItem(OPEN_PID_PREFIX + pid) || 0);
+    return ts > 0 && Date.now() - ts < TAB_ALIVE_TTL_MS;
+  } catch {
+    return false;
+  }
+}
+
+function markTabAlive(pid: string) {
+  try {
+    localStorage.setItem(OPEN_PID_PREFIX + pid, String(Date.now()));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearTabAlive(pid: string) {
+  try {
+    localStorage.removeItem(OPEN_PID_PREFIX + pid);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getTabSession(): SavedSession | null {
   try {
     const raw = sessionStorage.getItem('ad-s');
     if (!raw) return null;
@@ -104,8 +147,71 @@ function getSavedSession(): SavedSession | null {
   return null;
 }
 
+function getSavedSession(urlCode = ''): SavedSession | null {
+  const tab = getTabSession();
+  if (tab) return tab;
+  // Recover closed-tab seat from localStorage if no live tab currently owns that pid
+  try {
+    if (urlCode) {
+      const hit = readSavedRoomsMap()[urlCode];
+      if (hit && typeof hit.code === 'string' && typeof hit.pid === 'string' && !isPidOpenInAnotherTab(hit.pid)) {
+        return hit;
+      }
+      return null;
+    }
+    const last = JSON.parse(localStorage.getItem(LAST_SESSION_KEY) || 'null');
+    if (last && typeof last.code === 'string' && typeof last.pid === 'string' && !isPidOpenInAnotherTab(last.pid)) {
+      return last;
+    }
+  } catch {
+    // ignore corrupt storage
+  }
+  return null;
+}
+
+function saveSession(s: SavedSession) {
+  try {
+    sessionStorage.setItem('ad-s', JSON.stringify(s));
+  } catch {
+    // ignore storage errors
+  }
+  try {
+    localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(s));
+    const map = readSavedRoomsMap();
+    map[s.code] = s;
+    localStorage.setItem(ROOM_SESSIONS_KEY, JSON.stringify(map));
+    markTabAlive(s.pid);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearSavedSession(code?: string) {
+  const cur = getTabSession();
+  const targetCode = code || cur?.code;
+  if (cur?.pid) clearTabAlive(cur.pid);
+  try {
+    sessionStorage.removeItem('ad-s');
+  } catch {
+    // ignore
+  }
+  try {
+    const last = JSON.parse(localStorage.getItem(LAST_SESSION_KEY) || 'null');
+    if (!targetCode || last?.code === targetCode) localStorage.removeItem(LAST_SESSION_KEY);
+    if (targetCode) {
+      const map = readSavedRoomsMap();
+      if (map[targetCode]) {
+        delete map[targetCode];
+        localStorage.setItem(ROOM_SESSIONS_KEY, JSON.stringify(map));
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
 const initialUrlCode = urlRoomCode();
-const initialSession = getSavedSession();
+const initialSession = getSavedSession(initialUrlCode);
 let pendingRejoin = Boolean(initialSession && (!initialUrlCode || initialUrlCode === initialSession.code));
 let handledInitialInvite = false;
 
@@ -230,8 +336,8 @@ function handleError(m: any) {
     say(m.err);
   }
   if (m.fatal) {
-    const failedCode = getSavedSession()?.code || urlRoomCode();
-    sessionStorage.removeItem('ad-s');
+    const failedCode = getSavedSession(urlRoomCode())?.code || urlRoomCode();
+    clearSavedSession(failedCode);
     V = null;
     document.title = 'Auction Draft';
     stopPolling();
@@ -264,7 +370,7 @@ function handleView(m: any, fromMutation = false) {
   if (fromMutation || m.phase !== 'vote' || pick < 0) {
     pick = typeof m.myVote === 'number' ? m.myVote : -1;
   }
-  sessionStorage.setItem('ad-s', JSON.stringify({ code: m.code, pid: m.pid }));
+  saveSession({ code: m.code, pid: m.pid });
   syncRoomUrl(m.code);
   document.title =
     m.phase === 'auction' && !m.sold && m.turn === m.you
@@ -287,13 +393,25 @@ function notePollFailure() {
   isDisconnected = true;
 }
 
+async function rejoinSavedSession(s: SavedSession) {
+  try {
+    const m = await postJson({ a: 'rejoin', code: s.code, pid: s.pid });
+    isDisconnected = false;
+    handleResponse(m, true);
+  } catch {
+    notePollFailure();
+    startPolling();
+  }
+}
+
 async function poll() {
   if (pollInFlight) return;
-  const s = getSavedSession();
+  const s = getTabSession() || initialSession;
   if (!s) {
     stopPolling();
     return;
   }
+  markTabAlive(s.pid);
   pollInFlight = true;
   const epoch = mutEpoch;
   try {
@@ -326,14 +444,16 @@ function stopPolling() {
 }
 
 function pollNow() {
-  if (getSavedSession()) {
+  const s = getTabSession() || (pendingRejoin ? initialSession : null);
+  if (s) {
+    markTabAlive(s.pid);
     startPolling();
     void poll();
   }
 }
 
 async function postAct(t: string, v: unknown, btnId = '') {
-  const s = getSavedSession();
+  const s = getTabSession() || initialSession;
   if (!s) return;
   const myEpoch = ++mutEpoch;
   if (btnId) {
@@ -376,7 +496,7 @@ async function submitRoom(kind: string, nm: string, code: string) {
 }
 
 function postLeave() {
-  const s = getSavedSession();
+  const s = getTabSession() || initialSession;
   if (!s) return;
   mutEpoch++;
   const body = JSON.stringify({ a: 'leave', code: s.code, pid: s.pid });
@@ -428,13 +548,41 @@ interface PitchRenderOpts {
   compact?: boolean;
   title?: string;
   actionHtml?: string;
+  canSell?: boolean;
+  sellDisabled?: boolean;
+}
+
+function renderPitchCardBody(
+  pickItem: View['players'][0]['slots'][0],
+  theme: string,
+  slotLabel: string,
+  chem: 'exact' | 'line' | 'out' | 'sub',
+  sellBtnHtml = '',
+) {
+  const meta = footballMeta(pickItem.t);
+  const photo = photoFor(pickItem.t, theme);
+  const initials = esc(
+    pickItem.t
+      .split(/\s+/)
+      .map(w => w[0] || '')
+      .join('')
+      .slice(0, 2)
+      .toUpperCase(),
+  );
+  const chemTitle =
+    chem === 'sub' ? 'Bench substitute' : chem === 'exact' ? 'Natural position' : chem === 'line' ? 'Close role fit' : 'Out of position';
+  return `<div class="fc-card-top"><span class="fc-ovr">${meta.ovr}</span><span class="fc-pos">${esc(meta.pos)}</span><i class="fc-chem ${chem}" title="${chemTitle}"></i></div>
+    <div class="fc-card-face">${photo ? `<img src="./${esc(photo)}" alt="${esc(pickItem.t)}" decoding="sync" loading="eager">` : `<span class="fc-crest">${initials}</span>`}</div>
+    <div class="fc-card-name">${esc(shortCardName(pickItem.t))}</div>
+    <div class="fc-card-foot"><span>${esc(slotLabel)}</span><b>${pickItem.p ? '$' + pickItem.p : 'FREE'}</b></div>${sellBtnHtml}`;
 }
 
 function renderPitch(opts: PitchRenderOpts) {
-  const { player, theme, interactive = false, compact = false, title, actionHtml = '' } = opts;
+  const { player, theme, interactive = false, compact = false, title, actionHtml = '', canSell = false, sellDisabled = false } = opts;
   const formation = player.formation || DEFAULT_FORMATION;
   const nodes = getFormationNodes(formation);
-  const assignment = resolvePitch(player.pitch, player.slots.length, 11);
+  const squadCap = Math.max(FOOTBALL_SQUAD_SIZE, player.slots.length);
+  const assignment = resolvePitch(player.pitch, player.slots.length, squadCap);
   const drafted = player.slots.length;
   const spent = player.slots.reduce((s, x) => s + (x.p || 0), 0);
   const avgOvr = drafted
@@ -449,21 +597,16 @@ function renderPitch(opts: PitchRenderOpts) {
       if (pickItem) {
         const meta = footballMeta(pickItem.t);
         const chem = slotChemistry(meta.pos, node);
-        const photo = photoFor(pickItem.t, theme);
-        const initials = esc(
-          pickItem.t
-            .split(/\s+/)
-            .map(w => w[0] || '')
-            .join('')
-            .slice(0, 2)
-            .toUpperCase(),
-        );
-        const cardInner = `<div class="fc-card-top"><span class="fc-ovr">${meta.ovr}</span><span class="fc-pos">${esc(meta.pos)}</span><i class="fc-chem ${chem}" title="${chem === 'exact' ? 'Natural position' : chem === 'line' ? 'Close role fit' : 'Out of position'}"></i></div>
-          <div class="fc-card-face">${photo ? `<img src="./${esc(photo)}" alt="${esc(pickItem.t)}" decoding="sync" loading="eager">` : `<span class="fc-crest">${initials}</span>`}</div>
-          <div class="fc-card-name">${esc(shortCardName(pickItem.t))}</div>
-          <div class="fc-card-foot"><span>${esc(node.label)}</span><b>${pickItem.p ? '$' + pickItem.p : 'FREE'}</b></div>`;
+        const refund = Math.floor((pickItem.p || 0) / 2);
+        const sellBtn =
+          interactive && canSell
+            ? `<button type="button" class="fc-card-sell" data-a="sell" data-v="${slotIdx}" ${
+                sellDisabled ? 'disabled title="Cannot sell while holding highest bid"' : `title="Sell back for +$${refund} (50% refund)"`
+              }>+$${refund}</button>`
+            : '';
+        const cardInner = renderPitchCardBody(pickItem, theme, node.label, chem, sellBtn);
         if (interactive) {
-          return `<button type="button" class="fc-node filled${selected ? ' selected' : ''}" style="left:${node.x}%;top:${node.y}%" draggable="true" data-pitch-idx="${nodeIdx}" data-a="pitch-slot" data-v="${nodeIdx}" aria-label="${esc(pickItem.t)} (${meta.pos}) in ${esc(node.label)} — drag or tap to move">${cardInner}</button>`;
+          return `<div role="button" tabindex="0" class="fc-node filled${selected ? ' selected' : ''}" style="left:${node.x}%;top:${node.y}%" draggable="true" data-pitch-idx="${nodeIdx}" data-a="pitch-slot" data-v="${nodeIdx}" aria-label="${esc(pickItem.t)} (${meta.pos}) in ${esc(node.label)} — drag or tap to move">${cardInner}</div>`;
         }
         return `<div class="fc-node filled" style="left:${node.x}%;top:${node.y}%" title="${esc(pickItem.t)} (${meta.pos} · OVR ${meta.ovr})">${cardInner}</div>`;
       }
@@ -476,24 +619,63 @@ function renderPitch(opts: PitchRenderOpts) {
     })
     .join('');
 
+  const benchCount = Math.max(BENCH_COUNT, squadCap - XI_COUNT);
+  const benchFilled = Array.from({ length: benchCount }, (_, b) => assignment[XI_COUNT + b]).filter(idx => idx >= 0).length;
+  const benchCardsHtml = Array.from({ length: benchCount }, (_, b) => {
+    const pitchIdx = XI_COUNT + b;
+    const slotIdx = assignment[pitchIdx];
+    const selected = interactive && selectedPitchIdx === pitchIdx;
+    const pickItem = slotIdx >= 0 ? player.slots[slotIdx] : null;
+    const subLabel = `SUB ${b + 1}`;
+    if (pickItem) {
+      const meta = footballMeta(pickItem.t);
+      const refund = Math.floor((pickItem.p || 0) / 2);
+      const sellBtn =
+        interactive && canSell
+          ? `<button type="button" class="fc-card-sell" data-a="sell" data-v="${slotIdx}" ${
+              sellDisabled ? 'disabled title="Cannot sell while holding highest bid"' : `title="Sell back for +$${refund} (50% refund)"`
+            }>+$${refund}</button>`
+          : '';
+      const inner = renderPitchCardBody(pickItem, theme, subLabel, 'sub', sellBtn);
+      if (interactive) {
+        return `<div role="button" tabindex="0" class="fc-node filled fc-bench-node${selected ? ' selected' : ''}" draggable="true" data-pitch-idx="${pitchIdx}" data-a="pitch-slot" data-v="${pitchIdx}" aria-label="${esc(pickItem.t)} (${meta.pos}) on bench ${subLabel}">${inner}</div>`;
+      }
+      return `<div class="fc-node filled fc-bench-node" title="${esc(pickItem.t)} (${meta.pos} · OVR ${meta.ovr})">${inner}</div>`;
+    }
+    const emptyInner = `<span class="fc-empty-pos">${subLabel}</span><span class="fc-empty-plus">+</span>`;
+    if (interactive) {
+      return `<button type="button" class="fc-node empty fc-bench-node${selected ? ' selected' : ''}" data-pitch-idx="${pitchIdx}" data-a="pitch-slot" data-v="${pitchIdx}" aria-label="Empty bench slot ${subLabel}">${emptyInner}</button>`;
+    }
+    return `<div class="fc-node empty fc-bench-node"><span>${subLabel}</span></div>`;
+  }).join('');
+
   const head = title || !compact
     ? `<div class="fc-pitch-head">
         <div>
           <h3>${title || 'Your Starting XI'}</h3>
-          <div class="fc-pitch-stats"><span>${drafted}/11 players</span><span>Formation ${esc(formation)}</span><span>Avg OVR ${avgOvr || '—'}</span><span>$${spent} spent · $${player.money} left</span></div>
+          <div class="fc-pitch-stats"><span>${drafted}/${FOOTBALL_SQUAD_SIZE} players</span><span>Formation ${esc(formation)}</span><span>Avg OVR ${avgOvr || '—'}</span><span>$${spent} spent · $${player.money} left</span></div>
         </div>
         ${actionHtml}
       </div>`
     : '';
 
+  const selSlotIdx = interactive && selectedPitchIdx >= 0 ? assignment[selectedPitchIdx] : -1;
+  const selItem = selSlotIdx >= 0 ? player.slots[selSlotIdx] : null;
+  const selRefund = selItem ? Math.floor((selItem.p || 0) / 2) : 0;
   const formationBar = interactive
     ? `<div class="fc-form-bar"><div class="fc-form-chips">${FORMATION_NAMES.map(
         f => `<button type="button" class="chip sm-chip" aria-pressed="${f === formation}" data-a="formation" data-v="${f}">${f}</button>`,
-      ).join('')}</div><span class="fc-drag-hint">${
-        selectedPitchIdx >= 0
-          ? 'Tap another slot to move/swap (or tap again to cancel).'
-          : 'Drag cards onto any position — or tap two slots to swap.'
-      }</span></div>`
+      ).join('')}</div>${
+        selItem && canSell
+          ? `<div class="fc-sel-bar"><span>${esc(shortCardName(selItem.t))} (${selItem.p ? '$' + selItem.p : 'Free'})</span><button type="button" class="btn ghost sm fc-sell-btn" id="sell-selected-btn" data-a="sell" data-v="${selSlotIdx}" ${
+              sellDisabled ? 'disabled' : ''
+            }>Sell +$${selRefund}</button></div>`
+          : `<span class="fc-drag-hint">${
+              selectedPitchIdx >= 0
+                ? 'Tap any pitch or bench slot to swap (tap again to cancel).'
+                : 'Drag cards between XI & Bench · click +$ to sell back 50%.'
+            }</span>`
+      }</div>`
     : '';
 
   return `<div class="fc-pitch-panel${compact ? ' compact' : ''}">
@@ -514,6 +696,10 @@ function renderPitch(opts: PitchRenderOpts) {
       </svg>
       ${cardsHtml}
     </div>
+    <div class="fc-bench" role="region" aria-label="Substitutes bench">
+      <div class="fc-bench-head"><span>SUBSTITUTES BENCH</span><small>${benchFilled}/${benchCount} subs</small></div>
+      <div class="fc-bench-row">${benchCardsHtml}</div>
+    </div>
   </div>`;
 }
 
@@ -523,7 +709,7 @@ function lobby(v: View) {
   const allOnline = v.players.every(p => p.on);
   const hostName = v.players[v.host]?.name || 'the host';
   const football = isFootballTheme(v.theme);
-  const slots = v.slots || (football ? 11 : 4);
+  const slots = v.slots || (football ? FOOTBALL_SQUAD_SIZE : 4);
   const themeCount = getThemeItems(v.theme).length;
   const needSlots = v.players.length * slots;
   const tooFewItems = themeCount < needSlots;
@@ -541,7 +727,7 @@ function lobby(v: View) {
           : `Waiting for ${esc(hostName)} to start.`;
 
   const sizeSection = `<h3 class="sec-h-sm">Format</h3><div class="chips"><span class="chip fc-mode-pill" aria-pressed="true">${
-    football ? 'Full XI · 11 players · $100 · Drag &amp; Drop Pitch' : 'Classic · 4 picks · $20'
+    football ? `XI + 3 Bench · ${FOOTBALL_SQUAD_SIZE} players · $${FOOTBALL_BUDGET} · Drag &amp; Drop Pitch` : 'Classic · 4 picks · $20'
   }</span></div>`;
 
   return `<div class="wrap">${bar(
@@ -600,7 +786,7 @@ function auctionOrderAndLabels(v: View) {
 
 function buildBidConsole(v: View, labels: string[]) {
   const me = v.players[v.you];
-  const maxSlots = v.slots || (isFootballTheme(v.theme) ? 11 : 4);
+  const maxSlots = v.slots || (isFootballTheme(v.theme) ? FOOTBALL_SQUAD_SIZE : 4);
   if (!me || me.slots.length >= maxSlots || v.sold) return '';
   const turn = v.turn === v.you;
   const leading = v.lead === v.you;
@@ -667,7 +853,7 @@ function updateControlsInPlace() {
 }
 
 function panel(v: View, p: View['players'][0], i: number, label: string) {
-  const maxSlots = v.slots || (isFootballTheme(v.theme) ? 11 : 4);
+  const maxSlots = v.slots || (isFootballTheme(v.theme) ? FOOTBALL_SQUAD_SIZE : 4);
   const full = p.slots.length >= maxSlots;
   const turn = v.turn === i && !v.sold;
   const leading = !v.sold && !full && v.lead === i && Boolean(v.lot);
@@ -699,9 +885,19 @@ function panel(v: View, p: View['players'][0], i: number, label: string) {
           ? 'st-pill lead'
           : 'st-pill';
 
+  const canSellRow = mine && v.phase === 'auction';
+  const sellDisabled = !v.sold && v.lead === v.you;
   const rows = Array.from({ length: maxSlots }, (_, k) => {
     const s = p.slots[k];
-    if (s) return `<div class="pk">${art(s.t, v.theme)}<span class="pk-name">${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b></div>`;
+    if (s) {
+      const refund = Math.floor((s.p || 0) / 2);
+      const sellHtml = canSellRow
+        ? `<button type="button" class="pk-sell" data-a="sell" data-v="${k}" title="${
+            sellDisabled ? 'Cannot sell while holding highest bid' : `Sell back for +$${refund} (50% refund)`
+          }" ${sellDisabled ? 'disabled' : ''}>Sell +$${refund}</button>`
+        : '';
+      return `<div class="pk">${art(s.t, v.theme)}<span class="pk-name">${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b>${sellHtml}</div>`;
+    }
     if (leading && !previewShown) {
       previewShown = true;
       const lotName = v.lot!.name;
@@ -714,8 +910,8 @@ function panel(v: View, p: View['players'][0], i: number, label: string) {
 }
 
 function footballBidderStrip(v: View, order: number[], labels: string[]) {
-  const maxSlots = v.slots || 11;
-  return `<div class="fc-bidders" aria-label="Bidders at the table">${order
+  const maxSlots = v.slots || FOOTBALL_SQUAD_SIZE;
+  return `<div class="fc-bidders-wrap"><div class="fc-bidders-head"><span>Table Bidders</span><small>${order.length} managers</small></div><div class="fc-bidders" aria-label="Bidders at the table">${order
     .map(i => {
       const p = v.players[i];
       const mine = i === v.you;
@@ -726,7 +922,7 @@ function footballBidderStrip(v: View, order: number[], labels: string[]) {
           ? 'Reconnecting'
           : 'Offline'
         : p.slots.length >= maxSlots
-          ? 'Full XI'
+          ? 'Full Squad'
           : turn
             ? mine
               ? 'Your turn'
@@ -741,7 +937,7 @@ function footballBidderStrip(v: View, order: number[], labels: string[]) {
         <div class="fc-bidder-bot"><span class="st-pill${turn ? ' turn' : lead ? ' lead' : ''}">${status}</span><small>${p.slots.length}/${maxSlots}</small></div>
       </div>`;
     })
-    .join('')}</div>`;
+    .join('')}</div></div>`;
 }
 
 function auction(v: View) {
@@ -824,21 +1020,33 @@ function auction(v: View) {
 
   if (football) {
     const me = P[v.you];
+    const sellBlocked = !v.sold && v.lead === v.you;
     return `<div class="wrap fc-wrap">${bar(topControls)}
     <div class="fc-stage">
       <div class="fc-bid-col">
         ${heroBox}
         ${buildBidConsole(v, labels)}
+        ${footballBidderStrip(v, order, labels)}
       </div>
       <div class="fc-pitch-col">
-        ${me ? renderPitch({ player: me, theme: v.theme, interactive: true, title: 'Your Starting XI' }) : ''}
+        ${
+          me
+            ? renderPitch({
+                player: me,
+                theme: v.theme,
+                interactive: true,
+                title: 'Your Starting XI + Bench',
+                canSell: true,
+                sellDisabled: sellBlocked,
+              })
+            : ''
+        }
       </div>
     </div>
-    ${footballBidderStrip(v, order, labels)}
     </div>`;
   }
 
-  return `<div class="wrap">${bar(topControls)}
+  return `<div class="wrap auction-wrap">${bar(topControls)}
 ${heroBox}
 ${buildBidConsole(v, labels)}
 <div class="pg">${order.map(i => panel(v, P[i], i, labels[i])).join('')}</div></div>`;
@@ -898,7 +1106,7 @@ function vote(v: View) {
             <button type="button" class="btn ghost sm" data-a="compare" data-v="${i}">${comparing ? 'Comparing' : 'Compare XI'}</button>
             <button type="button" class="btn sm" data-a="vote" data-v="${i}">${chosen ? 'Voted' : 'Vote'}</button>
           </div>
-          ${p.slots.slice(0, 11).map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${footballMeta(s.t).pos} · ${footballMeta(s.t).ovr}</small></div>`).join('')}
+          ${p.slots.slice(0, FOOTBALL_SQUAD_SIZE).map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${footballMeta(s.t).pos} · ${footballMeta(s.t).ovr}</small></div>`).join('')}
         </article>`;
       })
       .join('');
@@ -1077,10 +1285,21 @@ function fitHeroArt() {
 }
 
 function performPitchSwap(a: number, b: number) {
-  if (!V || V.phase !== 'auction' || !isFootballTheme(V.theme) || a === b || a < 0 || b < 0 || a >= 11 || b >= 11) return;
+  if (
+    !V ||
+    V.phase !== 'auction' ||
+    !isFootballTheme(V.theme) ||
+    a === b ||
+    a < 0 ||
+    b < 0 ||
+    a >= FOOTBALL_SQUAD_SIZE ||
+    b >= FOOTBALL_SQUAD_SIZE
+  ) {
+    return;
+  }
   const me = V.players[V.you];
   if (!me) return;
-  const nextPitch = resolvePitch(me.pitch, me.slots.length, 11);
+  const nextPitch = resolvePitch(me.pitch, me.slots.length, FOOTBALL_SQUAD_SIZE);
   if (nextPitch[a] < 0 && nextPitch[b] < 0) return;
   [nextPitch[a], nextPitch[b]] = [nextPitch[b], nextPitch[a]];
   me.pitch = nextPitch;
@@ -1157,7 +1376,7 @@ function leaveRoom() {
   stopPolling();
   pendingRejoin = false;
   pendingBtn = '';
-  sessionStorage.removeItem('ad-s');
+  clearSavedSession(V?.code || initialSession?.code);
   syncRoomUrl('');
   V = null;
   pick = -1;
@@ -1214,10 +1433,14 @@ document.addEventListener('click', e => {
     mutEpoch++;
     draw(true);
     send({ t: 'formation', v: raw });
+  } else if (a === 'sell' && V && !isNaN(n)) {
+    selectedPitchIdx = -1;
+    mutEpoch++;
+    send({ t: 'sell', v: n });
   } else if (a === 'pitch-slot' && V && !isNaN(n)) {
     const me = V.players[V.you];
     if (!me) return;
-    const resolved = resolvePitch(me.pitch, me.slots.length, 11);
+    const resolved = resolvePitch(me.pitch, me.slots.length, FOOTBALL_SQUAD_SIZE);
     if (selectedPitchIdx < 0) {
       if (resolved[n] >= 0) {
         selectedPitchIdx = n;
@@ -1248,8 +1471,8 @@ document.addEventListener('click', e => {
     toggleThemeMode();
     draw(true);
   } else if (a === 'theme' && V && raw) {
-    const slots = isFootballTheme(raw) ? 11 : 4;
-    V = { ...V, theme: raw, slots, budget: slots === 11 ? 100 : 20 };
+    const slots = isFootballTheme(raw) ? FOOTBALL_SQUAD_SIZE : 4;
+    V = { ...V, theme: raw, slots, budget: slots === FOOTBALL_SQUAD_SIZE ? FOOTBALL_BUDGET : 20 };
     draw();
     send({ t: 'theme', v: raw });
   } else if (a === 'rounds' && V && !isNaN(n)) {
@@ -1264,6 +1487,16 @@ document.addEventListener('click', e => {
   } else {
     send({ t: a, v: raw !== undefined && raw !== '' && !isNaN(n) ? n : raw });
   }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const target = e.target as HTMLElement | null;
+  if (!target || target.tagName === 'BUTTON' || target.closest('button')) return;
+  const slot = target.closest<HTMLElement>('[role="button"][data-a="pitch-slot"]');
+  if (!slot) return;
+  e.preventDefault();
+  slot.click();
 });
 
 document.addEventListener('dragstart', e => {
@@ -1370,6 +1603,12 @@ document.addEventListener('submit', e => {
 document.getElementById('dialog')?.addEventListener('close', () => clearPendingSubmit());
 window.addEventListener('focus', pollNow);
 window.addEventListener('online', pollNow);
+const releaseAliveLock = () => {
+  const s = getTabSession();
+  if (s?.pid) clearTabAlive(s.pid);
+};
+window.addEventListener('pagehide', releaseAliveLock);
+window.addEventListener('beforeunload', releaseAliveLock);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') pollNow();
 });
@@ -1386,8 +1625,7 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
     .catch(() => {});
 
   if (initialSession && (!initialUrlCode || initialUrlCode === initialSession.code)) {
-    startPolling();
-    void poll();
+    void rejoinSavedSession(initialSession);
   } else if (initialUrlCode && !handledInitialInvite) {
     handledInitialInvite = true;
     openInvite(initialUrlCode);
