@@ -148,8 +148,40 @@ export function art(name: string, theme?: string) {
     : '';
 }
 
+/**
+ * Curated tones for lots without a photo. Each lot always gets the same tone,
+ * so a name reads the same everywhere it appears.
+ */
+const FALLBACK_TONES = ['#7a2f2a', '#2f4b6e', '#355e4b', '#6b4e7d', '#8a6a2b', '#3e5a63', '#7b4a5c', '#4d4a42'];
+
+function hashOf(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+export function monogram(name: string) {
+  const words = String(name || '')
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .split(/[\s-]+/)
+    .filter(Boolean);
+  if (!words.length) return '?';
+  return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[1][0]).toUpperCase();
+}
+
+/**
+ * The lot's photo, or a designed monogram card when there is no photo, so a
+ * lineup never shows blank boxes.
+ */
+export function lotArt(name: string, theme?: string) {
+  const photo = art(name, theme);
+  if (photo) return photo;
+  const tone = FALLBACK_TONES[hashOf(String(name).toLowerCase()) % FALLBACK_TONES.length];
+  return `<div class="art art-fallback" style="--tone:${tone}" role="img" aria-label="${esc(name)}"><span class="af-mono">${esc(monogram(name))}</span><span class="af-name">${esc(name)}</span></div>`;
+}
+
 export function brand() {
-  return `<span class="brand">${icon('gavel')}Auction Draft</span>`;
+  return `<span class="brand"><span class="brand-mark">${icon('gavel')}</span>Auction Draft</span>`;
 }
 
 export type ThemeMode = 'light' | 'dark';
@@ -205,6 +237,9 @@ interface DisplayCollection {
   coverUrl: string;
   lots: LotEntry[];
 }
+
+/** Collections added in the latest catalogue update (marked "New" on the home page). */
+const NEW_FOLDERS = new Set(['animal-kingdom', 'sports-day', 'survival-kit', 'party-planner']);
 
 function getDisplayCollections(): DisplayCollection[] {
   const out: DisplayCollection[] = [];
@@ -299,27 +334,33 @@ export function home() {
     <div class="nav-actions">${themeToggleButton('help-link nav-theme-btn')}<button class="help-link" data-a="help">How to play</button></div></div></header>
     <main class="container"><section class="landing">
       <div class="intro">
-        <p class="hero-kicker">LIVE MULTIPLAYER PARTY DRAFT</p>
-        <h1>Draft the XI.<br>Own the table.</h1>
-        <p class="lead">Outbid friends in live auction rooms. Collect <b>4 picks ($20)</b> across classic categories, or draft a <b>Full XI + 3 Bench Football Squad ($120 · Drag &amp; Drop 4-3-3)</b> — sell back picks anytime for half price, then compare and vote blind.</p>
-        <div class="actions"><button class="btn primary" data-a="open-create">Create room</button><button class="btn secondary" data-a="open-join">Join room</button></div>
+        <p class="hero-kicker">Live multiplayer party draft</p>
+        <h1>Draft the XI.<br><em>Own the table.</em></h1>
+        <p class="lead">Outbid friends in live auction rooms. Collect <b>4 picks with $20</b> from any category, or draft a <b>full XI and 3 subs with $120</b> on a drag-and-drop pitch. Sell picks back at half price, then vote blind for the best lineup.</p>
+        <div class="actions"><button class="btn primary big" data-a="open-create">Create room</button><button class="btn secondary big" data-a="open-join">Join room</button></div>
+        <dl class="landing-stats">
+          <div><dt>${cols.length}</dt><dd>categories</dd></div>
+          <div><dt>${totalLots}</dt><dd>lots to win</dd></div>
+          <div><dt>3–8</dt><dd>players per room</dd></div>
+        </dl>
         <div class="landing-badges">
-          <span>Football XI + 3 Bench · $120</span>
-          <span>Party Draft · 4 Picks · $20</span>
-          <span>Half-Price Sell Back · AI Vote (+1)</span>
+          <span>Football XI + 3 subs · $120</span>
+          <span>Party draft · 4 picks · $20</span>
+          <span>Half-price sell back · AI judge +1</span>
         </div>
       </div>
       ${homeShowcaseCard()}
     </section>
-    <section class="catalog"><div class="section-title"><h2>The lot catalogue</h2><span>${totalLots} lots</span></div>
+    <section class="catalog"><div class="section-title"><div><p class="eyebrow">The catalogue</p><h2>Pick a category, then bid on every lot</h2></div><span class="count-pill">${totalLots} lots</span></div>
       <div class="collection-grid">${cols
         .map(
           (c, i) => `<button class="collection" data-a="collection" data-v="${i}">
-        <div class="cover"><img src="./${esc(c.coverUrl)}" alt="" loading="eager" decoding="async"></div>
+        <div class="cover"><img src="./${esc(c.coverUrl)}" alt="" loading="eager" decoding="async">${NEW_FOLDERS.has(c.folder) ? '<span class="new-tag">New</span>' : ''}</div>
         <div class="collection-label"><strong>${esc(c.title)}</strong><small>${c.lots.length} lots</small></div></button>`,
         )
         .join('')}</div>
-    </section></main></div>`;
+    </section>
+    <footer class="site-foot"><span>${brand()}</span><span class="mute">Bid, draft, vote. One room code, every phone.</span></footer></main></div>`;
 }
 
 export interface DialogExtras {
@@ -340,7 +381,7 @@ export function showDialog(action: string, name: string, index: number, extras: 
   if (action === 'collection') {
     const cols = getDisplayCollections();
     const c = cols[index] || cols[0];
-    content = `<h2 id="dialog-title">${esc(c.title)}</h2><p class="mute">${c.lots.length} lots in the mixed collection</p><div class="gallery">${c.lots
+    content = `<h2 id="dialog-title">${esc(c.title)}</h2><p class="mute">${c.lots.length} lots in this category</p><div class="gallery">${c.lots
       .map(
         l =>
           `<figure><img loading="lazy" decoding="async" src="./${esc(l.url)}" alt=""><figcaption>${esc(l.name)}${l.description ? `<small>${esc(l.description)}</small>` : ''}</figcaption></figure>`,
