@@ -140,12 +140,36 @@ async function main() {
   v = await get(host.code, host.pid);
   check('football auto-switches to 14-pick XI + Bench $120', v.theme === 'Football players' && v.slots === 14 && v.budget === 120 && v.players.every(p => p.money === 120), { slots: v.slots, budget: v.budget });
   v = await act(host, 'start');
-  const ratings = require('../shared/catalog.json').footballRatings;
-  check('football starts with Tier-1 popular player & all 96 players in lot', v.phase === 'auction' && v.lot?.of === 96 && ratings[v.lot?.name]?.tier === 1 && v.players.every(p => p.pitch === undefined || v.players.indexOf(p) === v.you), { lot: v.lot });
+  const catalogData = require('../shared/catalog.json');
+  const legendNames = catalogData.footballStages.find(st => st.key === 'legends').players;
+  check('football starts with a Legend & all 96 players in lot', v.phase === 'auction' && v.lot?.of === 96 && legendNames.includes(v.lot?.name) && v.players.every(p => p.pitch === undefined || v.players.indexOf(p) === v.you), { lot: v.lot });
+  check(
+    'football auction is split into Legends, Superstars, then Squad players rounds',
+    JSON.stringify((v.auctionRounds || []).map(r => [r.name, r.pool.length])) === JSON.stringify([['Legends', 37], ['Superstars', 30], ['Squad players', 29]]) && v.auctionRound === 0,
+    (v.auctionRounds || []).map(r => [r.name, r.pool.length]),
+  );
+  check('round 1 opens with its pool on show and no turn yet', v.roundIntro && v.roundIntro.round === 0 && v.turn === -1 && v.auctionRounds[0].pool.every(x => x.status !== 'sold'), v.roundIntro);
+  for (const pl of players) await act(pl, 'bid', 3);
+  v = await get(host.code, host.pid);
+  check('nobody can bid while a round intro is showing', v.bid === 0 && v.lead === -1 && v.roundIntro, { bid: v.bid, lead: v.lead });
+  v = await act(host, 'next');
+  check('host can open bidding early', !v.roundIntro && v.turn >= 0, { intro: v.roundIntro, turn: v.turn });
   let testedFootballBenchAndSell = false;
+  const introsSeen = new Set([0]);
+  let checkedMinePool = false;
   for (let g = 0; g < 1100; g++) {
     v = await get(host.code, host.pid);
     if (v.phase !== 'auction') break;
+    if (v.roundIntro) {
+      introsSeen.add(v.roundIntro.round);
+      await act(host, 'next');
+      continue;
+    }
+    if (!checkedMinePool && v.players[v.you].slots.length) {
+      const mine = v.auctionRounds.flatMap(r => r.pool).filter(x => x.mine);
+      check('the pool marks lots you bought as yours (with price)', mine.length === v.players[v.you].slots.length && mine.every(x => x.status === 'sold' && x.price > 0), mine);
+      checkedMinePool = true;
+    }
     if (v.sold) {
       await act(host, 'next');
       continue;
@@ -189,6 +213,23 @@ async function main() {
   v = await get(bob.code, bob.pid);
   check('football finished to vote with 14-slot XI+Bench squads & formation persisted', v.phase === 'vote' && v.players.every(p => p.slots.length === 14) && v.players[v.you].formation === '4-2-3-1', { phase: v.phase, formation: v.players[v.you].formation, counts: v.players.map(p => p.slots.length) });
   check('football vote exposes opponent full 14-slot XI + Bench for comparison', v.players.every(p => p.slots.every(s => !!s.t) && Array.isArray(p.pitch) && p.pitch.length === 14));
+  check('the Superstars round opened with its own pool intro', introsSeen.has(1), [...introsSeen]);
+  v = await act(bob, 'formation', '3-4-3');
+  check('formation can still change during the vote', v.players[v.you].formation === '3-4-3', v.players[v.you].formation);
+  {
+    const F = require('../lib/football');
+    const squad = ['Pelé', 'Paolo Maldini', 'Manuel Neuer', 'Xavi Hernández', 'Cafu'].map(t => ({ t, p: 1 }));
+    const pitch = [0, 1, 2, 3, 4, -1, -1, -1, -1, -1, -1, -1, -1, -1];
+    const seat = (form) => {
+      const out = F.arrangeForFormation(pitch, squad, form);
+      return Object.fromEntries(out.slice(0, 11).map((s, n) => [s, F.FORMATIONS[form][n].label]).filter(([s]) => s >= 0));
+    };
+    const a = seat('4-3-3');
+    check('changing formation re-seats players in their natural spots', a[0] === 'ST' && a[2] === 'GK' && a[4] === 'RB' && /CB$/.test(a[1]) && /CM$/.test(a[3]), a);
+    const b = seat('5-3-2');
+    check('every new formation keeps the keeper in goal', b[2] === 'GK' && /ST$/.test(b[0]), b);
+    check('all formations have 11 spots with exactly one keeper', F.FORMATION_NAMES.length === 8 && F.FORMATION_NAMES.every(f => F.FORMATIONS[f].length === 11 && F.FORMATIONS[f].filter(n => n.group === 'GK').length === 1));
+  }
   for (let k = 0; k < players.length; k++) {
     const pv = await get(players[k].code, players[k].pid);
     await act(players[k], 'vote', (pv.you + 1) % players.length);

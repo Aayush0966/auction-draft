@@ -20,9 +20,12 @@ export const XI_COUNT = 11;
 export const BENCH_COUNT = 3;
 export const FOOTBALL_SQUAD_SIZE = XI_COUNT + BENCH_COUNT;
 export const FOOTBALL_BUDGET = 120;
-export const FORMATION_NAMES = ['4-3-3', '4-2-3-1', '4-4-2', '3-5-2'] as const;
+
 
 const RAW_FORMATIONS = (catalog as { footballFormations?: Record<string, PitchNode[]> }).footballFormations || {};
+/** Every formation in the catalog, in catalog order. */
+export const FORMATION_NAMES: string[] = Object.keys(RAW_FORMATIONS);
+
 const RAW_RATINGS = (
   catalog as { footballRatings?: Record<string, { pos: string; ovr: number; tier: number }> }
 ).footballRatings || {};
@@ -87,6 +90,41 @@ export function resolvePitch(pitch: number[] | undefined, slotsLength: number, s
       out[empty] = s;
       seen.add(s);
     }
+  }
+  return out;
+}
+
+/**
+ * Re-seat the Starting XI for a new formation so everyone lands in their
+ * best spot (natural position, then same line, keepers in goal). The bench
+ * and who starts stay the same. Mirrors arrangeForFormation in lib/football.js.
+ */
+export function arrangeForFormation(
+  pitch: number[] | undefined,
+  slots: { t: string }[],
+  formation: string,
+  size = FOOTBALL_SQUAD_SIZE,
+): number[] {
+  const tpl = getFormationNodes(formation);
+  const xi = Math.min(size, tpl.length || XI_COUNT);
+  const arr = resolvePitch(pitch, slots.length, size);
+  const starters = arr.slice(0, xi).filter(v => v >= 0);
+  const out = arr.slice();
+  for (let i = 0; i < xi; i++) out[i] = -1;
+  const score = (slotIdx: number, node: PitchNode) => {
+    const meta = footballMeta(slots[slotIdx]?.t ?? "");
+    if ((meta.pos === 'GK') !== (node.group === 'GK')) return -10;
+    const chem = slotChemistry(meta.pos, node);
+    return chem === 'exact' ? 3 : chem === 'line' ? 2 : 0;
+  };
+  const pairs: [number, number, number, number][] = [];
+  for (const s of starters) for (let n = 0; n < xi; n++) pairs.push([score(s, tpl[n]), footballMeta(slots[s]?.t ?? "").ovr, s, n]);
+  pairs.sort((a, b) => b[0] - a[0] || b[1] - a[1] || a[3] - b[3]);
+  const placed = new Set<number>();
+  for (const [, , s, n] of pairs) {
+    if (placed.has(s) || out[n] !== -1) continue;
+    out[n] = s;
+    placed.add(s);
   }
   return out;
 }
