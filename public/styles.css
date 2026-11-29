@@ -109,6 +109,8 @@ b, strong { font-weight: 600; }
 
 /* ─── Landing ──────────────────────────────────────────────────────── */
 .landing { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding: clamp(36px, 5vw, 76px) 0 clamp(40px, 5vw, 72px); }
+.home-hero { margin-top: clamp(24px, 4vw, 48px); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-lg); }
+.home-hero img { display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover; object-position: center; }
 .hero-kicker { display: inline-flex; align-items: center; gap: 10px; font: 600 .72rem/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
 .hero-kicker::before { content: ''; width: 28px; height: 1px; background: currentColor; }
 .intro h1 { font-size: clamp(3.4rem, 6.4vw, 6.6rem); line-height: .94; letter-spacing: -.02em; }
