@@ -44,6 +44,21 @@ The original TypeScript/WebSocket server is kept untouched as a legacy local alt
 
 The 80 photos from `auction-draft-images.zip` are served locally as optimized WebP files in `public/images/`. The collection entries in `shared/collections.ts` connect each photo to the gallery and the Mixed collection game theme. Original themes reuse matching photos and use text-only entries for items without a matching photo. The ZIP includes the original image source manifest.
 
+### New categories and generated lot art
+
+`Animal kingdom`, `Sports day`, `Survival kit` and `Party planner` (36 lots each) use
+[Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D renders (MIT licence),
+composited onto a soft per-category backdrop. The same treatment fills generic lots that had no photo
+in Food menu, Dream house, Powers and Doraemon Gadgets. Lots that still have no photo (mostly licensed
+characters) are shown as a monogram card (`lotArt()` in `client/presentation.ts`) instead of an empty box.
+
+After adding images to a folder, run `npm run build`: it re-syncs `lib/image-manifest.json` and rebuilds `public/app.js`.
+
+### Fonts
+
+`public/fonts/` holds self-hosted Instrument Serif (display) and Inter (UI), both under the SIL Open Font Licence
+(licence files alongside).
+
 ## Rules implemented
 
 $20 and 4 slots per player, 3 to 8 players, bidding opens at $1 in turn order (bid or pass, pass = out for that lot),
