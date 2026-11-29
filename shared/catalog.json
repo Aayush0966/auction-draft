@@ -6,26 +6,106 @@
       "icon": "house",
       "cover": "mansion",
       "lots": [
-        { "name": "Mansion", "file": "01-mansion", "description": "A huge luxury house with grand rooms and grounds." },
-        { "name": "Supercar", "file": "02-supercar", "description": "A fast, flashy sports car parked in your driveway." },
-        { "name": "Games room", "file": "03-games-room", "description": "A room full of consoles, arcade machines and games." },
-        { "name": "Recording studio", "file": "04-recording-studio", "description": "A soundproof studio for recording music and vocals." },
-        { "name": "Golf simulator", "file": "05-golf-simulator", "description": "An indoor screen that simulates real golf courses." },
-        { "name": "Tennis court", "file": "06-tennis-court", "description": "Your own full-size court for matches any time." },
-        { "name": "Private gym", "file": "07-private-gym", "description": "A home gym with weights and workout machines." },
-        { "name": "Home cinema", "file": "08-home-cinema", "description": "A cinema at home, with a big screen and comfy seats." },
-        { "name": "Swimming pool", "file": "09-swimming-pool", "description": "A private pool for swimming and relaxing." },
-        { "name": "Hot tub", "file": "10-hot-tub", "description": "A warm bubbling tub for soaking and unwinding." },
-        { "name": "Wine cellar", "file": "11-wine-cellar", "description": "A cool underground room for storing wine bottles." },
-        { "name": "Treehouse", "file": "12-treehouse", "description": "A small wooden house built up in a tree." },
-        { "name": "Home office", "file": "13-home-office", "description": "A quiet room set up for working from home." },
-        { "name": "Walk-in wardrobe", "file": "14-walk-in-wardrobe", "description": "A whole room just for clothes, shoes and outfits." },
-        { "name": "Sauna", "file": "15-sauna", "description": "A hot wooden room that helps you sweat and relax." },
-        { "name": "Basketball court", "file": "16-basketball-court", "description": "Your own court with hoops for shooting and games." },
-        { "name": "Bowling alley", "file": "17-bowling-alley", "description": "A private bowling lane inside your house." },
-        { "name": "Library", "file": "18-library", "description": "A quiet room lined with shelves full of books." },
-        { "name": "Rooftop terrace", "file": "19-rooftop-terrace", "description": "An open terrace on the roof with great views." },
-        { "name": "Aquarium wall", "file": "20-aquarium-wall", "description": "A wall-sized fish tank built into the room." }
+        {
+          "name": "Mansion",
+          "file": "01-mansion",
+          "description": "A huge luxury house with grand rooms and grounds."
+        },
+        {
+          "name": "Supercar",
+          "file": "02-supercar",
+          "description": "A fast, flashy sports car parked in your driveway."
+        },
+        {
+          "name": "Games room",
+          "file": "03-games-room",
+          "description": "A room full of consoles, arcade machines and games."
+        },
+        {
+          "name": "Recording studio",
+          "file": "04-recording-studio",
+          "description": "A soundproof studio for recording music and vocals."
+        },
+        {
+          "name": "Golf simulator",
+          "file": "05-golf-simulator",
+          "description": "An indoor screen that simulates real golf courses."
+        },
+        {
+          "name": "Tennis court",
+          "file": "06-tennis-court",
+          "description": "Your own full-size court for matches any time."
+        },
+        {
+          "name": "Private gym",
+          "file": "07-private-gym",
+          "description": "A home gym with weights and workout machines."
+        },
+        {
+          "name": "Home cinema",
+          "file": "08-home-cinema",
+          "description": "A cinema at home, with a big screen and comfy seats."
+        },
+        {
+          "name": "Swimming pool",
+          "file": "09-swimming-pool",
+          "description": "A private pool for swimming and relaxing."
+        },
+        {
+          "name": "Hot tub",
+          "file": "10-hot-tub",
+          "description": "A warm bubbling tub for soaking and unwinding."
+        },
+        {
+          "name": "Wine cellar",
+          "file": "11-wine-cellar",
+          "description": "A cool underground room for storing wine bottles."
+        },
+        {
+          "name": "Treehouse",
+          "file": "12-treehouse",
+          "description": "A small wooden house built up in a tree."
+        },
+        {
+          "name": "Home office",
+          "file": "13-home-office",
+          "description": "A quiet room set up for working from home."
+        },
+        {
+          "name": "Walk-in wardrobe",
+          "file": "14-walk-in-wardrobe",
+          "description": "A whole room just for clothes, shoes and outfits."
+        },
+        {
+          "name": "Sauna",
+          "file": "15-sauna",
+          "description": "A hot wooden room that helps you sweat and relax."
+        },
+        {
+          "name": "Basketball court",
+          "file": "16-basketball-court",
+          "description": "Your own court with hoops for shooting and games."
+        },
+        {
+          "name": "Bowling alley",
+          "file": "17-bowling-alley",
+          "description": "A private bowling lane inside your house."
+        },
+        {
+          "name": "Library",
+          "file": "18-library",
+          "description": "A quiet room lined with shelves full of books."
+        },
+        {
+          "name": "Rooftop terrace",
+          "file": "19-rooftop-terrace",
+          "description": "An open terrace on the roof with great views."
+        },
+        {
+          "name": "Aquarium wall",
+          "file": "20-aquarium-wall",
+          "description": "A wall-sized fish tank built into the room."
+        }
       ]
     },
     {
@@ -34,26 +114,106 @@
       "icon": "food",
       "cover": "pizza",
       "lots": [
-        { "name": "Burrito", "file": "01-burrito", "description": "A warm tortilla wrapped around rice, beans and fillings." },
-        { "name": "Chinese takeaway", "file": "02-chinese-takeaway", "description": "Boxes of noodles, rice and stir-fried favourites." },
-        { "name": "Pizza", "file": "03-pizza", "description": "A hot cheesy pizza with your favourite toppings." },
-        { "name": "Dumplings", "file": "04-dumplings", "description": "Small dough parcels filled with meat or vegetables." },
-        { "name": "Ramen", "file": "05-ramen", "description": "A hot bowl of noodles in rich, savoury broth." },
-        { "name": "Shawarma", "file": "06-shawarma", "description": "Spiced meat sliced from a spit, wrapped in flatbread." },
-        { "name": "Barbecue", "file": "07-barbecue", "description": "Meat and veggies grilled over open flames." },
-        { "name": "Tacos", "file": "08-tacos", "description": "Crunchy or soft shells filled with meat, salsa and cheese." },
-        { "name": "Sushi", "file": "09-sushi", "description": "Fresh fish and seasoned rice, rolled or sliced." },
-        { "name": "Burger", "file": "10-burger", "description": "A juicy patty in a bun with all the fixings." },
-        { "name": "Pasta", "file": "11-pasta", "description": "Italian noodles served with a tasty sauce." },
-        { "name": "Curry", "file": "12-curry", "description": "A spicy, saucy dish served with rice or bread." },
-        { "name": "Fried chicken", "file": "13-fried-chicken", "description": "Crispy, golden chicken with a crunchy coating." },
-        { "name": "Steak", "file": "14-steak", "description": "A thick cut of beef, grilled just how you like it." },
-        { "name": "Pancakes", "file": "15-pancakes", "description": "A fluffy stack served with syrup and toppings." },
-        { "name": "Ice cream sundae", "file": "16-ice-cream-sundae", "description": "Ice cream piled with sauce, sprinkles and a cherry." },
-        { "name": "Salad bowl", "file": "17-salad-bowl", "description": "A fresh bowl of greens, veggies and dressing." },
-        { "name": "Soup", "file": "18-soup", "description": "A warm, comforting bowl of broth and ingredients." },
-        { "name": "Sandwich", "file": "19-sandwich", "description": "Layers of filling stacked between two slices of bread." },
-        { "name": "Chocolate cake", "file": "20-chocolate-cake", "description": "A rich, moist cake made for chocolate lovers." }
+        {
+          "name": "Burrito",
+          "file": "01-burrito",
+          "description": "A warm tortilla wrapped around rice, beans and fillings."
+        },
+        {
+          "name": "Chinese takeaway",
+          "file": "02-chinese-takeaway",
+          "description": "Boxes of noodles, rice and stir-fried favourites."
+        },
+        {
+          "name": "Pizza",
+          "file": "03-pizza",
+          "description": "A hot cheesy pizza with your favourite toppings."
+        },
+        {
+          "name": "Dumplings",
+          "file": "04-dumplings",
+          "description": "Small dough parcels filled with meat or vegetables."
+        },
+        {
+          "name": "Ramen",
+          "file": "05-ramen",
+          "description": "A hot bowl of noodles in rich, savoury broth."
+        },
+        {
+          "name": "Shawarma",
+          "file": "06-shawarma",
+          "description": "Spiced meat sliced from a spit, wrapped in flatbread."
+        },
+        {
+          "name": "Barbecue",
+          "file": "07-barbecue",
+          "description": "Meat and veggies grilled over open flames."
+        },
+        {
+          "name": "Tacos",
+          "file": "08-tacos",
+          "description": "Crunchy or soft shells filled with meat, salsa and cheese."
+        },
+        {
+          "name": "Sushi",
+          "file": "09-sushi",
+          "description": "Fresh fish and seasoned rice, rolled or sliced."
+        },
+        {
+          "name": "Burger",
+          "file": "10-burger",
+          "description": "A juicy patty in a bun with all the fixings."
+        },
+        {
+          "name": "Pasta",
+          "file": "11-pasta",
+          "description": "Italian noodles served with a tasty sauce."
+        },
+        {
+          "name": "Curry",
+          "file": "12-curry",
+          "description": "A spicy, saucy dish served with rice or bread."
+        },
+        {
+          "name": "Fried chicken",
+          "file": "13-fried-chicken",
+          "description": "Crispy, golden chicken with a crunchy coating."
+        },
+        {
+          "name": "Steak",
+          "file": "14-steak",
+          "description": "A thick cut of beef, grilled just how you like it."
+        },
+        {
+          "name": "Pancakes",
+          "file": "15-pancakes",
+          "description": "A fluffy stack served with syrup and toppings."
+        },
+        {
+          "name": "Ice cream sundae",
+          "file": "16-ice-cream-sundae",
+          "description": "Ice cream piled with sauce, sprinkles and a cherry."
+        },
+        {
+          "name": "Salad bowl",
+          "file": "17-salad-bowl",
+          "description": "A fresh bowl of greens, veggies and dressing."
+        },
+        {
+          "name": "Soup",
+          "file": "18-soup",
+          "description": "A warm, comforting bowl of broth and ingredients."
+        },
+        {
+          "name": "Sandwich",
+          "file": "19-sandwich",
+          "description": "Layers of filling stacked between two slices of bread."
+        },
+        {
+          "name": "Chocolate cake",
+          "file": "20-chocolate-cake",
+          "description": "A rich, moist cake made for chocolate lovers."
+        }
       ]
     },
     {
@@ -62,26 +222,106 @@
       "icon": "sun",
       "cover": "santorini-greece",
       "lots": [
-        { "name": "Beach villa Maldives", "file": "01-beach-villa-maldives", "description": "A luxury villa right on a white-sand Maldives beach." },
-        { "name": "Ski chalet Alps", "file": "02-ski-chalet-alps", "description": "A cosy wooden chalet in the snowy Alps." },
-        { "name": "Safari lodge Africa", "file": "03-safari-lodge-africa", "description": "A lodge in Africa for watching wild animals up close." },
-        { "name": "Tokyo city trip", "file": "04-tokyo-city-trip", "description": "A trip to Tokyo's neon streets, food and shops." },
-        { "name": "Paris romantic trip", "file": "05-paris-romantic-trip", "description": "A romantic getaway to Paris and the Eiffel Tower." },
-        { "name": "Northern lights Iceland", "file": "06-northern-lights-iceland", "description": "Watching the green northern lights dance over Iceland." },
-        { "name": "Desert camp Dubai", "file": "07-desert-camp-dubai", "description": "Sleeping in a luxury camp in Dubai's desert dunes." },
-        { "name": "Cruise ship", "file": "08-cruise-ship", "description": "A holiday sailing the sea on a giant cruise ship." },
-        { "name": "Mountain cabin", "file": "09-mountain-cabin", "description": "A quiet wooden cabin tucked in the mountains." },
-        { "name": "Tropical island Bali", "file": "10-tropical-island-bali", "description": "A relaxing escape to Bali's beaches and jungles." },
-        { "name": "Road trip USA", "file": "11-road-trip-usa", "description": "Driving across America, stopping wherever looks fun." },
-        { "name": "Castle stay Scotland", "file": "12-castle-stay-scotland", "description": "Spending the night inside a historic Scottish castle." },
-        { "name": "Santorini Greece", "file": "13-santorini-greece", "description": "White houses and blue domes above the Greek sea." },
-        { "name": "Camping under stars", "file": "14-camping-under-stars", "description": "A tent, a campfire and a sky full of stars." },
-        { "name": "Luxury train journey", "file": "15-luxury-train-journey", "description": "Travelling in style aboard a fancy sleeper train." },
-        { "name": "Waterfall retreat", "file": "16-waterfall-retreat", "description": "A peaceful stay beside a beautiful waterfall." },
-        { "name": "Snow igloo hotel", "file": "17-snow-igloo-hotel", "description": "Sleeping in a hotel built entirely from snow and ice." },
-        { "name": "Vineyard tour Italy", "file": "18-vineyard-tour-italy", "description": "Tasting wine among Italy's rolling vineyards." },
-        { "name": "Theme park trip", "file": "19-theme-park-trip", "description": "A day of roller coasters and rides at a theme park." },
-        { "name": "Hot air balloon ride", "file": "20-hot-air-balloon-ride", "description": "Floating high above the land in a colourful balloon." }
+        {
+          "name": "Beach villa Maldives",
+          "file": "01-beach-villa-maldives",
+          "description": "A luxury villa right on a white-sand Maldives beach."
+        },
+        {
+          "name": "Ski chalet Alps",
+          "file": "02-ski-chalet-alps",
+          "description": "A cosy wooden chalet in the snowy Alps."
+        },
+        {
+          "name": "Safari lodge Africa",
+          "file": "03-safari-lodge-africa",
+          "description": "A lodge in Africa for watching wild animals up close."
+        },
+        {
+          "name": "Tokyo city trip",
+          "file": "04-tokyo-city-trip",
+          "description": "A trip to Tokyo's neon streets, food and shops."
+        },
+        {
+          "name": "Paris romantic trip",
+          "file": "05-paris-romantic-trip",
+          "description": "A romantic getaway to Paris and the Eiffel Tower."
+        },
+        {
+          "name": "Northern lights Iceland",
+          "file": "06-northern-lights-iceland",
+          "description": "Watching the green northern lights dance over Iceland."
+        },
+        {
+          "name": "Desert camp Dubai",
+          "file": "07-desert-camp-dubai",
+          "description": "Sleeping in a luxury camp in Dubai's desert dunes."
+        },
+        {
+          "name": "Cruise ship",
+          "file": "08-cruise-ship",
+          "description": "A holiday sailing the sea on a giant cruise ship."
+        },
+        {
+          "name": "Mountain cabin",
+          "file": "09-mountain-cabin",
+          "description": "A quiet wooden cabin tucked in the mountains."
+        },
+        {
+          "name": "Tropical island Bali",
+          "file": "10-tropical-island-bali",
+          "description": "A relaxing escape to Bali's beaches and jungles."
+        },
+        {
+          "name": "Road trip USA",
+          "file": "11-road-trip-usa",
+          "description": "Driving across America, stopping wherever looks fun."
+        },
+        {
+          "name": "Castle stay Scotland",
+          "file": "12-castle-stay-scotland",
+          "description": "Spending the night inside a historic Scottish castle."
+        },
+        {
+          "name": "Santorini Greece",
+          "file": "13-santorini-greece",
+          "description": "White houses and blue domes above the Greek sea."
+        },
+        {
+          "name": "Camping under stars",
+          "file": "14-camping-under-stars",
+          "description": "A tent, a campfire and a sky full of stars."
+        },
+        {
+          "name": "Luxury train journey",
+          "file": "15-luxury-train-journey",
+          "description": "Travelling in style aboard a fancy sleeper train."
+        },
+        {
+          "name": "Waterfall retreat",
+          "file": "16-waterfall-retreat",
+          "description": "A peaceful stay beside a beautiful waterfall."
+        },
+        {
+          "name": "Snow igloo hotel",
+          "file": "17-snow-igloo-hotel",
+          "description": "Sleeping in a hotel built entirely from snow and ice."
+        },
+        {
+          "name": "Vineyard tour Italy",
+          "file": "18-vineyard-tour-italy",
+          "description": "Tasting wine among Italy's rolling vineyards."
+        },
+        {
+          "name": "Theme park trip",
+          "file": "19-theme-park-trip",
+          "description": "A day of roller coasters and rides at a theme park."
+        },
+        {
+          "name": "Hot air balloon ride",
+          "file": "20-hot-air-balloon-ride",
+          "description": "Floating high above the land in a colourful balloon."
+        }
       ]
     },
     {
@@ -90,26 +330,106 @@
       "icon": "car",
       "cover": "sports-supercar",
       "lots": [
-        { "name": "Sports supercar", "file": "01-sports-supercar", "description": "An ultra-fast, low and loud supercar." },
-        { "name": "Classic vintage car", "file": "02-classic-vintage-car", "description": "A beautifully kept car from decades ago." },
-        { "name": "Electric car", "file": "03-electric-car", "description": "A quiet, modern car powered by batteries." },
-        { "name": "Convertible", "file": "04-convertible", "description": "A car with a roof that folds down for open-air drives." },
-        { "name": "Motorbike", "file": "05-motorbike", "description": "A two-wheeled bike built for speed and freedom." },
-        { "name": "Pickup truck", "file": "06-pickup-truck", "description": "A tough truck with an open bed for hauling." },
-        { "name": "Luxury limousine", "file": "07-luxury-limousine", "description": "A long, chauffeur-driven car with a plush interior." },
-        { "name": "Off-road jeep", "file": "08-off-road-jeep", "description": "A rugged jeep made for mud, rocks and trails." },
-        { "name": "Mini city car", "file": "09-mini-city-car", "description": "A tiny car that is perfect for city parking." },
-        { "name": "Race car", "file": "10-race-car", "description": "A stripped-down car built purely for the track." },
-        { "name": "Camper van", "file": "11-camper-van", "description": "A van with beds inside, ready for road trips." },
-        { "name": "Speed boat", "file": "12-speed-boat", "description": "A fast boat for skimming across the water." },
-        { "name": "Private jet", "file": "13-private-jet", "description": "Your own jet, ready to fly anywhere, any time." },
-        { "name": "Helicopter", "file": "14-helicopter", "description": "A helicopter that can land almost anywhere." },
-        { "name": "Bicycle collection", "file": "15-bicycle-collection", "description": "A collection of bikes for every kind of ride." },
-        { "name": "Scooter", "file": "16-scooter", "description": "A nippy scooter for quick trips around town." },
-        { "name": "Monster truck", "file": "17-monster-truck", "description": "A giant truck with huge wheels that crushes cars." },
-        { "name": "Police car", "file": "18-police-car", "description": "A patrol car with lights, sirens and radios." },
-        { "name": "Fire truck toy", "file": "19-fire-truck-toy", "description": "A toy fire truck, fun-sized instead of full-sized." },
-        { "name": "Horse carriage", "file": "20-horse-carriage", "description": "An old-fashioned carriage pulled by horses." }
+        {
+          "name": "Sports supercar",
+          "file": "01-sports-supercar",
+          "description": "An ultra-fast, low and loud supercar."
+        },
+        {
+          "name": "Classic vintage car",
+          "file": "02-classic-vintage-car",
+          "description": "A beautifully kept car from decades ago."
+        },
+        {
+          "name": "Electric car",
+          "file": "03-electric-car",
+          "description": "A quiet, modern car powered by batteries."
+        },
+        {
+          "name": "Convertible",
+          "file": "04-convertible",
+          "description": "A car with a roof that folds down for open-air drives."
+        },
+        {
+          "name": "Motorbike",
+          "file": "05-motorbike",
+          "description": "A two-wheeled bike built for speed and freedom."
+        },
+        {
+          "name": "Pickup truck",
+          "file": "06-pickup-truck",
+          "description": "A tough truck with an open bed for hauling."
+        },
+        {
+          "name": "Luxury limousine",
+          "file": "07-luxury-limousine",
+          "description": "A long, chauffeur-driven car with a plush interior."
+        },
+        {
+          "name": "Off-road jeep",
+          "file": "08-off-road-jeep",
+          "description": "A rugged jeep made for mud, rocks and trails."
+        },
+        {
+          "name": "Mini city car",
+          "file": "09-mini-city-car",
+          "description": "A tiny car that is perfect for city parking."
+        },
+        {
+          "name": "Race car",
+          "file": "10-race-car",
+          "description": "A stripped-down car built purely for the track."
+        },
+        {
+          "name": "Camper van",
+          "file": "11-camper-van",
+          "description": "A van with beds inside, ready for road trips."
+        },
+        {
+          "name": "Speed boat",
+          "file": "12-speed-boat",
+          "description": "A fast boat for skimming across the water."
+        },
+        {
+          "name": "Private jet",
+          "file": "13-private-jet",
+          "description": "Your own jet, ready to fly anywhere, any time."
+        },
+        {
+          "name": "Helicopter",
+          "file": "14-helicopter",
+          "description": "A helicopter that can land almost anywhere."
+        },
+        {
+          "name": "Bicycle collection",
+          "file": "15-bicycle-collection",
+          "description": "A collection of bikes for every kind of ride."
+        },
+        {
+          "name": "Scooter",
+          "file": "16-scooter",
+          "description": "A nippy scooter for quick trips around town."
+        },
+        {
+          "name": "Monster truck",
+          "file": "17-monster-truck",
+          "description": "A giant truck with huge wheels that crushes cars."
+        },
+        {
+          "name": "Police car",
+          "file": "18-police-car",
+          "description": "A patrol car with lights, sirens and radios."
+        },
+        {
+          "name": "Fire truck toy",
+          "file": "19-fire-truck-toy",
+          "description": "A toy fire truck, fun-sized instead of full-sized."
+        },
+        {
+          "name": "Horse carriage",
+          "file": "20-horse-carriage",
+          "description": "An old-fashioned carriage pulled by horses."
+        }
       ]
     },
     {
@@ -118,109 +438,505 @@
       "icon": "bolt",
       "cover": "iron-man",
       "lots": [
-        { "name": "Iron Man", "file": "01-iron-man", "description": "Tony Stark, a genius inventor in a high-tech armoured suit." },
-        { "name": "Captain America", "file": "02-captain-america", "description": "Steve Rogers, a super-soldier who fights with a vibranium shield." },
-        { "name": "Thor", "file": "03-thor", "description": "The god of thunder, wielding the mighty hammer Mjolnir." },
-        { "name": "Hulk", "file": "04-hulk", "description": "Bruce Banner, who turns into a huge, super-strong green hero." },
-        { "name": "Black Widow", "file": "05-black-widow", "description": "Natasha Romanoff, an expert spy and hand-to-hand fighter." },
-        { "name": "Hawkeye", "file": "06-hawkeye", "description": "Clint Barton, a master archer who never misses." },
-        { "name": "Spider-Man", "file": "07-spider-man", "description": "Peter Parker, a friendly neighbourhood hero with spider powers." },
-        { "name": "Black Panther", "file": "08-black-panther", "description": "T'Challa, king of Wakanda in a vibranium suit." },
-        { "name": "Doctor Strange", "file": "09-doctor-strange", "description": "A sorcerer who bends time and reality with magic." },
-        { "name": "Ant-Man", "file": "10-ant-man", "description": "Scott Lang, who can shrink or grow using a special suit." },
-        { "name": "Scarlet Witch", "file": "11-scarlet-witch", "description": "Wanda Maximoff, whose chaos magic warps reality itself." },
-        { "name": "Vision", "file": "12-vision", "description": "An android hero with a Mind Stone in his forehead." },
-        { "name": "Captain Marvel", "file": "13-captain-marvel", "description": "Carol Danvers, a cosmic hero with incredible energy powers." },
-        { "name": "Falcon", "file": "14-falcon", "description": "Sam Wilson, a hero who flies with mechanical wings." },
-        { "name": "Winter Soldier", "file": "15-winter-soldier", "description": "Bucky Barnes, a soldier with a metal arm and a troubled past." },
-        { "name": "Loki", "file": "16-loki", "description": "The god of mischief, a trickster who loves causing chaos." },
-        { "name": "Thanos", "file": "17-thanos", "description": "A powerful titan who tried to wipe out half of all life." },
-        { "name": "Star-Lord", "file": "18-star-lord", "description": "Peter Quill, a wisecracking space adventurer with the Guardians." },
-        { "name": "Groot", "file": "19-groot", "description": "A kind tree-like alien who only says 'I am Groot'." },
-        { "name": "Rocket Raccoon", "file": "20-rocket-raccoon", "description": "A tough, gun-loving raccoon and expert pilot." }
+        {
+          "name": "Iron Man",
+          "file": "01-iron-man",
+          "description": "Tony Stark, a genius inventor in a high-tech armoured suit."
+        },
+        {
+          "name": "Captain America",
+          "file": "02-captain-america",
+          "description": "Steve Rogers, a super-soldier who fights with a vibranium shield."
+        },
+        {
+          "name": "Thor",
+          "file": "03-thor",
+          "description": "The god of thunder, wielding the mighty hammer Mjolnir."
+        },
+        {
+          "name": "Hulk",
+          "file": "04-hulk",
+          "description": "Bruce Banner, who turns into a huge, super-strong green hero."
+        },
+        {
+          "name": "Black Widow",
+          "file": "05-black-widow",
+          "description": "Natasha Romanoff, an expert spy and hand-to-hand fighter."
+        },
+        {
+          "name": "Hawkeye",
+          "file": "06-hawkeye",
+          "description": "Clint Barton, a master archer who never misses."
+        },
+        {
+          "name": "Spider-Man",
+          "file": "07-spider-man",
+          "description": "Peter Parker, a friendly neighbourhood hero with spider powers."
+        },
+        {
+          "name": "Black Panther",
+          "file": "08-black-panther",
+          "description": "T'Challa, king of Wakanda in a vibranium suit."
+        },
+        {
+          "name": "Doctor Strange",
+          "file": "09-doctor-strange",
+          "description": "A sorcerer who bends time and reality with magic."
+        },
+        {
+          "name": "Ant-Man",
+          "file": "10-ant-man",
+          "description": "Scott Lang, who can shrink or grow using a special suit."
+        },
+        {
+          "name": "Scarlet Witch",
+          "file": "11-scarlet-witch",
+          "description": "Wanda Maximoff, whose chaos magic warps reality itself."
+        },
+        {
+          "name": "Vision",
+          "file": "12-vision",
+          "description": "An android hero with a Mind Stone in his forehead."
+        },
+        {
+          "name": "Captain Marvel",
+          "file": "13-captain-marvel",
+          "description": "Carol Danvers, a cosmic hero with incredible energy powers."
+        },
+        {
+          "name": "Falcon",
+          "file": "14-falcon",
+          "description": "Sam Wilson, a hero who flies with mechanical wings."
+        },
+        {
+          "name": "Winter Soldier",
+          "file": "15-winter-soldier",
+          "description": "Bucky Barnes, a soldier with a metal arm and a troubled past."
+        },
+        {
+          "name": "Loki",
+          "file": "16-loki",
+          "description": "The god of mischief, a trickster who loves causing chaos."
+        },
+        {
+          "name": "Thanos",
+          "file": "17-thanos",
+          "description": "A powerful titan who tried to wipe out half of all life."
+        },
+        {
+          "name": "Star-Lord",
+          "file": "18-star-lord",
+          "description": "Peter Quill, a wisecracking space adventurer with the Guardians."
+        },
+        {
+          "name": "Groot",
+          "file": "19-groot",
+          "description": "A kind tree-like alien who only says 'I am Groot'."
+        },
+        {
+          "name": "Rocket Raccoon",
+          "file": "20-rocket-raccoon",
+          "description": "A tough, gun-loving raccoon and expert pilot."
+        }
       ]
     }
   ],
   "themes": {
     "Dream house": [
-      "Supercar","Games room","Recording studio","Golf simulator","Tennis court","Private gym","Mansion",
-      "Cinema room","Pool","Wine cellar","Helipad","Rooftop garden","Library","Sauna","Bowling lane",
-      "Home spa","Observatory","Boat dock","Arcade","Guest cottage","Chef's kitchen","Ski lift",
-      "Basketball court","Hot tub","Treehouse","Panic room","Private beach","Vineyard","Indoor waterfall",
-      "Podcast studio","Go-kart track","Aquarium wall","Climbing wall","Secret bar"
+      "Supercar",
+      "Games room",
+      "Recording studio",
+      "Golf simulator",
+      "Tennis court",
+      "Private gym",
+      "Mansion",
+      "Cinema room",
+      "Pool",
+      "Wine cellar",
+      "Helipad",
+      "Rooftop garden",
+      "Library",
+      "Sauna",
+      "Bowling lane",
+      "Home spa",
+      "Observatory",
+      "Boat dock",
+      "Arcade",
+      "Guest cottage",
+      "Chef's kitchen",
+      "Ski lift",
+      "Basketball court",
+      "Hot tub",
+      "Treehouse",
+      "Panic room",
+      "Private beach",
+      "Vineyard",
+      "Indoor waterfall",
+      "Podcast studio",
+      "Go-kart track",
+      "Aquarium wall",
+      "Climbing wall",
+      "Secret bar"
     ],
     "Food menu": [
-      "Burrito","Chinese","Pizza","Dumplings","Ramen","Shawarma","Barbecue","Tacos","Sushi","Burger",
-      "Pasta","Curry","Fried chicken","Pho","Paella","Falafel","Steak","Poutine","Lasagne","Kebab",
-      "Pancakes","Dim sum","Fish and chips","Nachos","Bao buns","Risotto","Bibimbap","Gyoza",
-      "Lobster roll","Mac and cheese","Pad thai","Empanadas","Pierogi","Hot pot"
+      "Burrito",
+      "Chinese",
+      "Pizza",
+      "Dumplings",
+      "Ramen",
+      "Shawarma",
+      "Barbecue",
+      "Tacos",
+      "Sushi",
+      "Burger",
+      "Pasta",
+      "Curry",
+      "Fried chicken",
+      "Pho",
+      "Paella",
+      "Falafel",
+      "Steak",
+      "Poutine",
+      "Lasagne",
+      "Kebab",
+      "Pancakes",
+      "Dim sum",
+      "Fish and chips",
+      "Nachos",
+      "Bao buns",
+      "Risotto",
+      "Bibimbap",
+      "Gyoza",
+      "Lobster roll",
+      "Mac and cheese",
+      "Pad thai",
+      "Empanadas",
+      "Pierogi",
+      "Hot pot"
     ],
     "Avengers": [
-      "Iron Man","Captain America","Thor","Hulk","Black Widow","Hawkeye","Spider-Man","Black Panther",
-      "Doctor Strange","Ant-Man","Scarlet Witch","Vision","Captain Marvel","Falcon","Winter Soldier",
-      "Loki","Thanos","Star-Lord","Groot","Rocket Raccoon","War Machine","Wasp","Nick Fury",
-      "Pepper Potts","Gamora","Drax","Nebula","Mantis","Okoye","Shuri","Wong","Valkyrie","Korg","Ultron"
+      "Iron Man",
+      "Captain America",
+      "Thor",
+      "Hulk",
+      "Black Widow",
+      "Hawkeye",
+      "Spider-Man",
+      "Black Panther",
+      "Doctor Strange",
+      "Ant-Man",
+      "Scarlet Witch",
+      "Vision",
+      "Captain Marvel",
+      "Falcon",
+      "Winter Soldier",
+      "Loki",
+      "Thanos",
+      "Star-Lord",
+      "Groot",
+      "Rocket Raccoon",
+      "War Machine",
+      "Wasp",
+      "Nick Fury",
+      "Pepper Potts",
+      "Gamora",
+      "Drax",
+      "Nebula",
+      "Mantis",
+      "Okoye",
+      "Shuri",
+      "Wong",
+      "Valkyrie",
+      "Korg",
+      "Ultron"
     ],
     "Pokemon": [
-      "Pikachu","Charizard","Bulbasaur","Squirtle","Eevee","Mewtwo","Gengar","Snorlax","Dragonite",
-      "Lucario","Greninja","Jigglypuff","Psyduck","Meowth","Charmander","Blastoise","Venusaur",
-      "Gyarados","Lapras","Ditto","Rayquaza","Arcanine","Umbreon","Gardevoir","Garchomp","Blaziken",
-      "Lugia","Machamp","Alakazam","Scizor","Tyranitar","Salamence","Metagross","Sylveon"
+      "Pikachu",
+      "Charizard",
+      "Bulbasaur",
+      "Squirtle",
+      "Eevee",
+      "Mewtwo",
+      "Gengar",
+      "Snorlax",
+      "Dragonite",
+      "Lucario",
+      "Greninja",
+      "Jigglypuff",
+      "Psyduck",
+      "Meowth",
+      "Charmander",
+      "Blastoise",
+      "Venusaur",
+      "Gyarados",
+      "Lapras",
+      "Ditto",
+      "Rayquaza",
+      "Arcanine",
+      "Umbreon",
+      "Gardevoir",
+      "Garchomp",
+      "Blaziken",
+      "Lugia",
+      "Machamp",
+      "Alakazam",
+      "Scizor",
+      "Tyranitar",
+      "Salamence",
+      "Metagross",
+      "Sylveon"
     ],
     "Powers": [
-      "Flight","Super Strength","Invisibility","Teleportation","Time Travel","Mind Reading","Super Speed",
-      "Fire Control","Water Control","Lightning Control","Healing","Shape Shifting","Telekinesis",
-      "X-Ray Vision","Super Intelligence","Force Field","Weather Control","Talking to Animals",
-      "Duplication","Immortality","Gravity Control","Shadow Clones","Portal Creation","Reality Warping",
-      "Precognition","Magnetokinesis","Sonic Scream","Energy Absorption","Size Shifting","Mind Control",
-      "Intangibility","Earth Bending","Technopathy","Ice Powers"
+      "Flight",
+      "Super Strength",
+      "Invisibility",
+      "Teleportation",
+      "Time Travel",
+      "Mind Reading",
+      "Super Speed",
+      "Fire Control",
+      "Water Control",
+      "Lightning Control",
+      "Healing",
+      "Shape Shifting",
+      "Telekinesis",
+      "X-Ray Vision",
+      "Super Intelligence",
+      "Force Field",
+      "Weather Control",
+      "Talking to Animals",
+      "Duplication",
+      "Immortality",
+      "Gravity Control",
+      "Shadow Clones",
+      "Portal Creation",
+      "Reality Warping",
+      "Precognition",
+      "Magnetokinesis",
+      "Sonic Scream",
+      "Energy Absorption",
+      "Size Shifting",
+      "Mind Control",
+      "Intangibility",
+      "Earth Bending",
+      "Technopathy",
+      "Ice Powers"
     ],
     "Idaten Jump Bikes": [
-      "Flame Kaiser","Neptune","Imperial Tiger","Imperial Dragon","Aero Scissors","Thunder King",
-      "Mountain Lion","Hammer Head","Bloody Fang","Imperial X","Sho Yamato with Flame Kaiser",
-      "Kakeru Sakamaki bike","Makoto Shido bike","Kyoichi Shido bike","Arthur bike",
-      "Ayumu Yamato bike","Gabu Samejima bike","Taiga Samejima bike","Hosuke the owl",
-      "Idaten Jump race start","Shadow Fang","Shining Tiger","Golden Eagle","Silver Wolf",
-      "Crimson Wing","Dark Falcon","Storm Rider","Iron Rhino","Blaze Cobra","Turbo Shark",
-      "Phantom Viper","Steel Panther","Sky Hawk","Obsidian Scorpion"
+      "Flame Kaiser",
+      "Neptune",
+      "Imperial Tiger",
+      "Imperial Dragon",
+      "Aero Scissors",
+      "Thunder King",
+      "Mountain Lion",
+      "Hammer Head",
+      "Bloody Fang",
+      "Imperial X",
+      "Sho Yamato with Flame Kaiser",
+      "Kakeru Sakamaki bike",
+      "Makoto Shido bike",
+      "Kyoichi Shido bike",
+      "Arthur bike",
+      "Ayumu Yamato bike",
+      "Gabu Samejima bike",
+      "Taiga Samejima bike",
+      "Hosuke the owl",
+      "Idaten Jump race start",
+      "Shadow Fang",
+      "Shining Tiger",
+      "Golden Eagle",
+      "Silver Wolf",
+      "Crimson Wing",
+      "Dark Falcon",
+      "Storm Rider",
+      "Iron Rhino",
+      "Blaze Cobra",
+      "Turbo Shark",
+      "Phantom Viper",
+      "Steel Panther",
+      "Sky Hawk",
+      "Obsidian Scorpion"
     ],
     "Doraemon Gadgets": [
-      "Anywhere Door","Bamboo Copter","Time Machine","Memory Bread","Big Light","Small Light",
-      "Invisibility Cloak","Translation Gummy","Air Cannon","Pass-Through Hoop",
-      "What-If Phone Booth","Time Cloth","Dress-Up Camera","Copy Robot","Weather Box",
-      "Future Diary","Gulliver Tunnel","Dream Tunnel","Magic Hand","Time Belt",
-      "Spare Pocket","Shrink Ray","Doctor Bag","Lucky Gun","Gourmet Tablecloth",
-      "Mood-Maker Orchestra","Dictator Switch","Reality Pillow","Speed Shoes","Ghost Lamp",
-      "Gravity Paint","Shadow Scissors","Mirror World","Shock Gun"
+      "Anywhere Door",
+      "Bamboo Copter",
+      "Time Machine",
+      "Memory Bread",
+      "Big Light",
+      "Small Light",
+      "Invisibility Cloak",
+      "Translation Gummy",
+      "Air Cannon",
+      "Pass-Through Hoop",
+      "What-If Phone Booth",
+      "Time Cloth",
+      "Dress-Up Camera",
+      "Copy Robot",
+      "Weather Box",
+      "Future Diary",
+      "Gulliver Tunnel",
+      "Dream Tunnel",
+      "Magic Hand",
+      "Time Belt",
+      "Spare Pocket",
+      "Shrink Ray",
+      "Doctor Bag",
+      "Lucky Gun",
+      "Gourmet Tablecloth",
+      "Mood-Maker Orchestra",
+      "Dictator Switch",
+      "Reality Pillow",
+      "Speed Shoes",
+      "Ghost Lamp",
+      "Gravity Paint",
+      "Shadow Scissors",
+      "Mirror World",
+      "Shock Gun"
     ],
     "Movies": [
-      "Titanic","Avatar","Avengers Endgame","Spider-Man","Batman The Dark Knight","Harry Potter",
-      "Jurassic Park","Frozen","Toy Story","The Lion King","Inception","Interstellar","Joker",
-      "John Wick","Fast and Furious","Kung Fu Panda","Minions","Shrek","Coco","Your Name",
-      "Spirited Away","The Matrix","Gladiator","Pirates of the Caribbean","Lord of the Rings",
-      "Star Wars","Iron Man","Finding Nemo","Up","Parasite","Mad Max Fury Road",
-      "Back to the Future","Dune","Ratatouille"
+      "Titanic",
+      "Avatar",
+      "Avengers Endgame",
+      "Spider-Man",
+      "Batman The Dark Knight",
+      "Harry Potter",
+      "Jurassic Park",
+      "Frozen",
+      "Toy Story",
+      "The Lion King",
+      "Inception",
+      "Interstellar",
+      "Joker",
+      "John Wick",
+      "Fast and Furious",
+      "Kung Fu Panda",
+      "Minions",
+      "Shrek",
+      "Coco",
+      "Your Name",
+      "Spirited Away",
+      "The Matrix",
+      "Gladiator",
+      "Pirates of the Caribbean",
+      "Lord of the Rings",
+      "Star Wars",
+      "Iron Man",
+      "Finding Nemo",
+      "Up",
+      "Parasite",
+      "Mad Max Fury Road",
+      "Back to the Future",
+      "Dune",
+      "Ratatouille"
     ],
     "Villains": [
-      "Joker","Thanos","Darth Vader","Voldemort","Loki","Ultron","Green Goblin","Magneto",
-      "Lex Luthor","Harley Quinn","Venom","Doctor Octopus","Bowser","Team Rocket","Frieza",
-      "Orochimaru","Madara Uchiha","Muzan Kibutsuji","Cruella de Vil","Scar",
-      "Doctor Doom","Sukuna","Light Yagami","Tai Lung","Maleficent","Hades","Sephiroth",
-      "Homelander","Omni-Man","Sauron","Palpatine","Pennywise","Megatron","Shredder"
+      "Joker",
+      "Thanos",
+      "Darth Vader",
+      "Voldemort",
+      "Loki",
+      "Ultron",
+      "Green Goblin",
+      "Magneto",
+      "Lex Luthor",
+      "Harley Quinn",
+      "Venom",
+      "Doctor Octopus",
+      "Bowser",
+      "Team Rocket",
+      "Frieza",
+      "Orochimaru",
+      "Madara Uchiha",
+      "Muzan Kibutsuji",
+      "Cruella de Vil",
+      "Scar",
+      "Doctor Doom",
+      "Sukuna",
+      "Light Yagami",
+      "Tai Lung",
+      "Maleficent",
+      "Hades",
+      "Sephiroth",
+      "Homelander",
+      "Omni-Man",
+      "Sauron",
+      "Palpatine",
+      "Pennywise",
+      "Megatron",
+      "Shredder"
     ],
     "Heroes": [
-      "Spider-Man","Iron Man","Batman","Superman","Captain America","Thor","Hulk","Wonder Woman",
-      "Naruto","Goku","Luffy","Tanjiro","Deku","Ben 10","Ash Ketchum","Nobita","Doraemon",
-      "Shinchan","Mario","Sonic","Flash","Wolverine","Deadpool","Gojo Satoru","Saitama",
-      "Levi Ackerman","Aang","Optimus Prime","Master Chief","Kratos","Link","Samurai Jack",
-      "Po","Toothless"
+      "Spider-Man",
+      "Iron Man",
+      "Batman",
+      "Superman",
+      "Captain America",
+      "Thor",
+      "Hulk",
+      "Wonder Woman",
+      "Naruto",
+      "Goku",
+      "Luffy",
+      "Tanjiro",
+      "Deku",
+      "Ben 10",
+      "Ash Ketchum",
+      "Nobita",
+      "Doraemon",
+      "Shinchan",
+      "Mario",
+      "Sonic",
+      "Flash",
+      "Wolverine",
+      "Deadpool",
+      "Gojo Satoru",
+      "Saitama",
+      "Levi Ackerman",
+      "Aang",
+      "Optimus Prime",
+      "Master Chief",
+      "Kratos",
+      "Link",
+      "Samurai Jack",
+      "Po",
+      "Toothless"
     ],
     "Cartoon characters": [
-      "Mickey Mouse","Donald Duck","Tom and Jerry","Bugs Bunny","Scooby-Doo","SpongeBob",
-      "Patrick Star","Dora the Explorer","Peppa Pig","Oggy","Motu Patlu","Chhota Bheem",
-      "Krishna","Ben 10","Pokemon Ash and Pikachu together","Mr Bean animated","Pink Panther",
-      "Popeye","Garfield","Phineas and Ferb","Jerry","Tom","Daffy Duck","Gumball","Darwin",
-      "Finn","Jake","Mordecai","Rigby","Dexter","Johnny Bravo","Courage","Bart Simpson","Perry the Platypus"
+      "Mickey Mouse",
+      "Donald Duck",
+      "Tom and Jerry",
+      "Bugs Bunny",
+      "Scooby-Doo",
+      "SpongeBob",
+      "Patrick Star",
+      "Dora the Explorer",
+      "Peppa Pig",
+      "Oggy",
+      "Motu Patlu",
+      "Chhota Bheem",
+      "Krishna",
+      "Ben 10",
+      "Pokemon Ash and Pikachu together",
+      "Mr Bean animated",
+      "Pink Panther",
+      "Popeye",
+      "Garfield",
+      "Phineas and Ferb",
+      "Jerry",
+      "Tom",
+      "Daffy Duck",
+      "Gumball",
+      "Darwin",
+      "Finn",
+      "Jake",
+      "Mordecai",
+      "Rigby",
+      "Dexter",
+      "Johnny Bravo",
+      "Courage",
+      "Bart Simpson",
+      "Perry the Platypus"
     ],
     "Animal kingdom": [
       "Lion","Tiger","Elephant","Gorilla","Wolf","Grizzly bear","Polar bear","Leopard","Giraffe",
@@ -251,26 +967,174 @@
       "Party bags","Fancy dress"
     ],
     "Football players": [
-      "Lionel Messi","Cristiano Ronaldo","Neymar Jr","Kylian Mbappe","Erling Haaland",
-      "Jude Bellingham","Vinicius Junior","Mohamed Salah","Kevin De Bruyne","Robert Lewandowski",
-      "Harry Kane","Son Heung-min","Bukayo Saka","Lamine Yamal","Cole Palmer",
-      "Jamal Musiala","Pedri","Bruno Fernandes","Rodri","Virgil van Dijk",
-      "Phil Foden","Trent Alexander-Arnold","Pelé","Diego Maradona",
-      "Zinedine Zidane","Ronaldo Nazário","Ronaldinho","Paolo Maldini","Xavi Hernández","Andrés Iniesta",
-      "Luka Modric","Toni Kroos","Antoine Griezmann","Lautaro Martinez","Declan Rice",
-      "Martin Odegaard","Federico Valverde","Rafael Leao","Victor Osimhen","Alisson Becker",
-      "Thibaut Courtois","Achraf Hakimi","David Beckham","Thierry Henry","Kaká",
-      "Zlatan Ibrahimovic","Sergio Ramos","Karim Benzema","Luis Suarez","Gareth Bale",
-      "Wayne Rooney","Roberto Carlos","Manuel Neuer","Gianluigi Buffon","Iker Casillas",
-      "Steven Gerrard","Frank Lampard","Marcelo","N'Golo Kante","Sergio Busquets",
-      "Didier Drogba","Gianluigi Donnarumma","William Saliba","Florian Wirtz","Julian Alvarez",
-      "Nico Williams","Petr Čech","Ederson","Emiliano Martínez","Ashley Cole",
-      "Jordi Alba","Alphonso Davies","Theo Hernández","Andrew Robertson","Cafu",
-      "Philipp Lahm","Dani Carvajal","Kyle Walker","João Cancelo","Carles Puyol",
-      "Thiago Silva","Rúben Dias","Antonio Rüdiger","Nemanja Vidić","Rio Ferdinand",
-      "Gerard Piqué","Fabio Cannavaro","John Terry","Andrea Pirlo","Xabi Alonso",
-      "Patrick Vieira","Casemiro","Joshua Kimmich","Arjen Robben","Eden Hazard",
+      "Lionel Messi",
+      "Cristiano Ronaldo",
+      "Neymar Jr",
+      "Kylian Mbappe",
+      "Erling Haaland",
+      "Jude Bellingham",
+      "Vinicius Junior",
+      "Mohamed Salah",
+      "Kevin De Bruyne",
+      "Robert Lewandowski",
+      "Harry Kane",
+      "Son Heung-min",
+      "Bukayo Saka",
+      "Lamine Yamal",
+      "Cole Palmer",
+      "Jamal Musiala",
+      "Pedri",
+      "Bruno Fernandes",
+      "Rodri",
+      "Virgil van Dijk",
+      "Phil Foden",
+      "Trent Alexander-Arnold",
+      "Pelé",
+      "Diego Maradona",
+      "Zinedine Zidane",
+      "Ronaldo Nazário",
+      "Ronaldinho",
+      "Paolo Maldini",
+      "Xavi Hernández",
+      "Andrés Iniesta",
+      "Luka Modric",
+      "Toni Kroos",
+      "Antoine Griezmann",
+      "Lautaro Martinez",
+      "Declan Rice",
+      "Martin Odegaard",
+      "Federico Valverde",
+      "Rafael Leao",
+      "Victor Osimhen",
+      "Alisson Becker",
+      "Thibaut Courtois",
+      "Achraf Hakimi",
+      "David Beckham",
+      "Thierry Henry",
+      "Kaká",
+      "Zlatan Ibrahimovic",
+      "Sergio Ramos",
+      "Karim Benzema",
+      "Luis Suarez",
+      "Gareth Bale",
+      "Wayne Rooney",
+      "Roberto Carlos",
+      "Manuel Neuer",
+      "Gianluigi Buffon",
+      "Iker Casillas",
+      "Steven Gerrard",
+      "Frank Lampard",
+      "Marcelo",
+      "N'Golo Kante",
+      "Sergio Busquets",
+      "Didier Drogba",
+      "Gianluigi Donnarumma",
+      "William Saliba",
+      "Florian Wirtz",
+      "Julian Alvarez",
+      "Nico Williams",
+      "Petr Čech",
+      "Ederson",
+      "Emiliano Martínez",
+      "Ashley Cole",
+      "Jordi Alba",
+      "Alphonso Davies",
+      "Theo Hernández",
+      "Andrew Robertson",
+      "Cafu",
+      "Philipp Lahm",
+      "Dani Carvajal",
+      "Kyle Walker",
+      "João Cancelo",
+      "Carles Puyol",
+      "Thiago Silva",
+      "Rúben Dias",
+      "Antonio Rüdiger",
+      "Nemanja Vidić",
+      "Rio Ferdinand",
+      "Gerard Piqué",
+      "Fabio Cannavaro",
+      "John Terry",
+      "Andrea Pirlo",
+      "Xabi Alonso",
+      "Patrick Vieira",
+      "Casemiro",
+      "Joshua Kimmich",
+      "Arjen Robben",
+      "Eden Hazard",
       "Ángel Di María"
+    ],
+    "Cricket players": [
+      "Virat Kohli",
+      "Rohit Sharma",
+      "MS Dhoni",
+      "Sachin Tendulkar",
+      "Jasprit Bumrah",
+      "Hardik Pandya",
+      "KL Rahul",
+      "Rishabh Pant",
+      "Shubman Gill",
+      "Ravindra Jadeja",
+      "Babar Azam",
+      "Shaheen Afridi",
+      "Mohammad Rizwan",
+      "Shadab Khan",
+      "Naseem Shah",
+      "Joe Root",
+      "Ben Stokes",
+      "Jos Buttler",
+      "Jofra Archer",
+      "Harry Brook",
+      "Steve Smith",
+      "David Warner",
+      "Pat Cummins",
+      "Mitchell Starc",
+      "Travis Head",
+      "Glenn Maxwell",
+      "Marnus Labuschagne",
+      "Kane Williamson",
+      "Trent Boult",
+      "Tim Southee",
+      "Devon Conway",
+      "Quinton de Kock",
+      "Kagiso Rabada",
+      "Aiden Markram",
+      "Anrich Nortje",
+      "David Miller",
+      "Shakib Al Hasan",
+      "Litton Das",
+      "Mustafizur Rahman",
+      "Tamim Iqbal",
+      "Rashid Khan",
+      "Mohammad Nabi",
+      "Rahmanullah Gurbaz",
+      "Angelo Mathews",
+      "Wanindu Hasaranga",
+      "Pathum Nissanka",
+      "Jason Holder",
+      "Nicholas Pooran",
+      "Shai Hope",
+      "Kieron Pollard",
+      "Suryakumar Yadav",
+      "Kuldeep Yadav",
+      "Mohammed Siraj",
+      "Axar Patel",
+      "Yashasvi Jaiswal",
+      "Fakhar Zaman",
+      "Haris Rauf",
+      "Jonny Bairstow",
+      "Adil Rashid",
+      "Mark Wood",
+      "Josh Hazlewood",
+      "Adam Zampa",
+      "Mitchell Marsh",
+      "Rachin Ravindra",
+      "Daryl Mitchell",
+      "Heinrich Klaasen",
+      "Keshav Maharaj",
+      "Taskin Ahmed",
+      "Najmul Hossain Shanto",
+      "Ibrahim Zadran"
     ]
   },
   "themeFolders": {
@@ -289,7 +1153,8 @@
     "Sports day": "sports-day",
     "Survival kit": "survival-kit",
     "Party planner": "party-planner",
-    "Football players": "football-players"
+    "Football players": "football-players",
+    "Cricket players": "cricket-players"
   },
   "itemDescriptions": {
     "Dream house": {
@@ -937,158 +1802,1626 @@
       "Arjen Robben": "Signature Dutch winger cutting inside off the right onto his left foot.",
       "Eden Hazard": "Mesmerizing Belgian dribbler tearing Premier League defences apart.",
       "Ángel Di María": "Argentine big-game winger delivering in Champions League and World Cup finals."
+    },
+    "Cricket players": {
+      "Virat Kohli": "Indian batting great, master chaser famed for cover drives and intensity.",
+      "Rohit Sharma": "Indian captain and opener with effortless six-hitting and three ODI double hundreds.",
+      "MS Dhoni": "Legendary Indian captain and finisher, ice-cool wicketkeeper-batter.",
+      "Sachin Tendulkar": "The Master Blaster, cricket's highest run-scorer and 100 international hundreds.",
+      "Jasprit Bumrah": "Indian pace ace with a unique action and deadly yorkers in every format.",
+      "Hardik Pandya": "Indian all-rounder who hits big and bowls lively seam.",
+      "KL Rahul": "Elegant Indian keeper-batter who can open or anchor the middle order.",
+      "Rishabh Pant": "Fearless Indian keeper-batter known for audacious match-turning knocks.",
+      "Shubman Gill": "Stylish young Indian opener with a huge ceiling in all formats.",
+      "Ravindra Jadeja": "Indian spin all-rounder, electric fielder and three-dimensional star.",
+      "Babar Azam": "Pakistan's classy cover-driving batter, a modern run machine.",
+      "Shaheen Afridi": "Tall Pakistani left-arm quick, lethal with the new ball.",
+      "Mohammad Rizwan": "Pakistan keeper-batter famed for consistency and fighting spirit.",
+      "Shadab Khan": "Pakistani leg-spin all-rounder and sharp fielder.",
+      "Naseem Shah": "Young Pakistani speedster with pace, swing and aggression.",
+      "Joe Root": "England's finest modern batter, a master against spin and swing.",
+      "Ben Stokes": "England's talismanic all-rounder who wins impossible matches.",
+      "Jos Buttler": "England's explosive white-ball keeper-batter and finisher.",
+      "Jofra Archer": "England quick with raw pace, bounce and a cool head.",
+      "Harry Brook": "Dashing young English batter scoring fast in every format.",
+      "Steve Smith": "Australian batting genius with an unorthodox, run-heavy technique.",
+      "David Warner": "Explosive Australian opener who reinvented aggressive Test batting.",
+      "Pat Cummins": "Australia's captain and premier fast bowler, relentless and accurate.",
+      "Mitchell Starc": "Australian left-arm swing king, devastating with the white ball.",
+      "Travis Head": "Australian big-match batter who attacks from ball one.",
+      "Glenn Maxwell": "The Big Show: Australian maverick with freakish 360 hitting.",
+      "Marnus Labuschagne": "Quirky Australian Test batter with intense focus and big hundreds.",
+      "Kane Williamson": "New Zealand's calm batting master and World Test Championship captain.",
+      "Trent Boult": "Kiwi left-arm swing bowler, a new-ball artist for over a decade.",
+      "Tim Southee": "New Zealand swing veteran and long-time leader of the attack.",
+      "Devon Conway": "Kiwi keeper-batter, steady opener across formats.",
+      "Quinton de Kock": "South African keeper-opener with clean, powerful strokeplay.",
+      "Kagiso Rabada": "South African pace spearhead with hostility and skill in all conditions.",
+      "Aiden Markram": "South African batter of pure timing, also captains in white ball.",
+      "Anrich Nortje": "South African express quick who regularly tops 150 kph.",
+      "David Miller": "Killer Miller: South African finisher feared at the death.",
+      "Shakib Al Hasan": "Bangladesh's greatest cricketer, elite spin all-rounder for 15+ years.",
+      "Litton Das": "Bangladesh keeper-batter with elegant, fluent strokeplay.",
+      "Mustafizur Rahman": "The Fizz: Bangladeshi left-armer famous for cutters and death bowling.",
+      "Tamim Iqbal": "Bangladesh's most prolific opener and a national icon.",
+      "Rashid Khan": "Afghan leg-spin superstar, the most feared T20 bowler in the world.",
+      "Mohammad Nabi": "Afghanistan's veteran off-spin all-rounder, there since day one.",
+      "Rahmanullah Gurbaz": "Afghan keeper-opener who attacks the powerplay fearlessly.",
+      "Angelo Mathews": "Sri Lankan veteran all-rounder, a crisis batter for a generation.",
+      "Wanindu Hasaranga": "Sri Lankan leg-spinner and handy hitter, a T20 match-winner.",
+      "Pathum Nissanka": "Sri Lankan opener with a solid technique and growing record.",
+      "Jason Holder": "Tall West Indies seam all-rounder and former captain.",
+      "Nicholas Pooran": "West Indies keeper-batter with explosive left-handed power.",
+      "Shai Hope": "West Indies' dependable ODI anchor and keeper-batter.",
+      "Kieron Pollard": "West Indies T20 legend, giant six-hitter and franchise icon.",
+      "Suryakumar Yadav": "India's 360-degree T20 star, Mr 360 with impossible shots.",
+      "Kuldeep Yadav": "Indian left-arm wrist-spinner with a big turning googly.",
+      "Mohammed Siraj": "Fiery Indian quick who swings the new ball and never backs down.",
+      "Axar Patel": "Indian left-arm spin all-rounder, accurate and handy with the bat.",
+      "Yashasvi Jaiswal": "Young Indian opener with fearless strokeplay in Tests and T20s.",
+      "Fakhar Zaman": "Pakistani opener who smashed a double hundred and a Champions Trophy final ton.",
+      "Haris Rauf": "Pakistani express pacer from tape-ball cricket to 155 kph.",
+      "Jonny Bairstow": "English keeper-batter who attacks bowling in every format.",
+      "Adil Rashid": "England's leg-spin mainstay in white-ball cricket for a decade.",
+      "Mark Wood": "England's fastest bowler, pure pace and hostility.",
+      "Josh Hazlewood": "Australian metronome seamer with McGrath-like accuracy.",
+      "Adam Zampa": "Australian leg-spinner, a white-ball wicket-taker.",
+      "Mitchell Marsh": "Powerful Australian all-rounder who opens or finishes with the bat.",
+      "Rachin Ravindra": "Kiwi batting all-rounder who broke out at the 2023 World Cup.",
+      "Daryl Mitchell": "Kiwi middle-order rock, strong against spin and pace alike.",
+      "Heinrich Klaasen": "South African destroyer of spin, one of the most feared T20 batters.",
+      "Keshav Maharaj": "South African left-arm spinner and Test captain.",
+      "Taskin Ahmed": "Bangladesh pace leader with pace, bounce and heart.",
+      "Najmul Hossain Shanto": "Bangladesh batter and captain across formats.",
+      "Ibrahim Zadran": "Afghan opener with a classical technique and big-match hundreds."
     }
   },
   "footballFormations": {
     "4-3-3": [
-      { "label": "LW", "group": "FWD", "x": 18, "y": 15 },
-      { "label": "ST", "group": "FWD", "x": 50, "y": 12 },
-      { "label": "RW", "group": "FWD", "x": 82, "y": 15 },
-      { "label": "LCM", "group": "MID", "x": 23, "y": 41 },
-      { "label": "CDM", "group": "MID", "x": 50, "y": 46 },
-      { "label": "RCM", "group": "MID", "x": 77, "y": 41 },
-      { "label": "LB", "group": "DEF", "x": 14, "y": 67 },
-      { "label": "LCB", "group": "DEF", "x": 38, "y": 70 },
-      { "label": "RCB", "group": "DEF", "x": 62, "y": 70 },
-      { "label": "RB", "group": "DEF", "x": 86, "y": 67 },
-      { "label": "GK", "group": "GK", "x": 50, "y": 89 }
+      {
+        "label": "LW",
+        "group": "FWD",
+        "x": 18,
+        "y": 15
+      },
+      {
+        "label": "ST",
+        "group": "FWD",
+        "x": 50,
+        "y": 12
+      },
+      {
+        "label": "RW",
+        "group": "FWD",
+        "x": 82,
+        "y": 15
+      },
+      {
+        "label": "LCM",
+        "group": "MID",
+        "x": 23,
+        "y": 41
+      },
+      {
+        "label": "CDM",
+        "group": "MID",
+        "x": 50,
+        "y": 46
+      },
+      {
+        "label": "RCM",
+        "group": "MID",
+        "x": 77,
+        "y": 41
+      },
+      {
+        "label": "LB",
+        "group": "DEF",
+        "x": 14,
+        "y": 67
+      },
+      {
+        "label": "LCB",
+        "group": "DEF",
+        "x": 38,
+        "y": 70
+      },
+      {
+        "label": "RCB",
+        "group": "DEF",
+        "x": 62,
+        "y": 70
+      },
+      {
+        "label": "RB",
+        "group": "DEF",
+        "x": 86,
+        "y": 67
+      },
+      {
+        "label": "GK",
+        "group": "GK",
+        "x": 50,
+        "y": 89
+      }
     ],
     "4-2-3-1": [
-      { "label": "LAM", "group": "FWD", "x": 18, "y": 29 },
-      { "label": "ST", "group": "FWD", "x": 50, "y": 12 },
-      { "label": "RAM", "group": "FWD", "x": 82, "y": 29 },
-      { "label": "CAM", "group": "MID", "x": 50, "y": 29 },
-      { "label": "LDM", "group": "MID", "x": 34, "y": 49 },
-      { "label": "RDM", "group": "MID", "x": 66, "y": 49 },
-      { "label": "LB", "group": "DEF", "x": 14, "y": 68 },
-      { "label": "LCB", "group": "DEF", "x": 38, "y": 71 },
-      { "label": "RCB", "group": "DEF", "x": 62, "y": 71 },
-      { "label": "RB", "group": "DEF", "x": 86, "y": 68 },
-      { "label": "GK", "group": "GK", "x": 50, "y": 89 }
+      {
+        "label": "LAM",
+        "group": "FWD",
+        "x": 18,
+        "y": 29
+      },
+      {
+        "label": "ST",
+        "group": "FWD",
+        "x": 50,
+        "y": 12
+      },
+      {
+        "label": "RAM",
+        "group": "FWD",
+        "x": 82,
+        "y": 29
+      },
+      {
+        "label": "CAM",
+        "group": "MID",
+        "x": 50,
+        "y": 29
+      },
+      {
+        "label": "LDM",
+        "group": "MID",
+        "x": 34,
+        "y": 49
+      },
+      {
+        "label": "RDM",
+        "group": "MID",
+        "x": 66,
+        "y": 49
+      },
+      {
+        "label": "LB",
+        "group": "DEF",
+        "x": 14,
+        "y": 68
+      },
+      {
+        "label": "LCB",
+        "group": "DEF",
+        "x": 38,
+        "y": 71
+      },
+      {
+        "label": "RCB",
+        "group": "DEF",
+        "x": 62,
+        "y": 71
+      },
+      {
+        "label": "RB",
+        "group": "DEF",
+        "x": 86,
+        "y": 68
+      },
+      {
+        "label": "GK",
+        "group": "GK",
+        "x": 50,
+        "y": 89
+      }
     ],
     "4-4-2": [
-      { "label": "LST", "group": "FWD", "x": 37, "y": 14 },
-      { "label": "LM", "group": "MID", "x": 15, "y": 41 },
-      { "label": "RST", "group": "FWD", "x": 63, "y": 14 },
-      { "label": "LCM", "group": "MID", "x": 38, "y": 43 },
-      { "label": "RCM", "group": "MID", "x": 62, "y": 43 },
-      { "label": "RM", "group": "MID", "x": 85, "y": 41 },
-      { "label": "LB", "group": "DEF", "x": 14, "y": 67 },
-      { "label": "LCB", "group": "DEF", "x": 38, "y": 70 },
-      { "label": "RCB", "group": "DEF", "x": 62, "y": 70 },
-      { "label": "RB", "group": "DEF", "x": 86, "y": 67 },
-      { "label": "GK", "group": "GK", "x": 50, "y": 89 }
+      {
+        "label": "LST",
+        "group": "FWD",
+        "x": 37,
+        "y": 14
+      },
+      {
+        "label": "LM",
+        "group": "MID",
+        "x": 15,
+        "y": 41
+      },
+      {
+        "label": "RST",
+        "group": "FWD",
+        "x": 63,
+        "y": 14
+      },
+      {
+        "label": "LCM",
+        "group": "MID",
+        "x": 38,
+        "y": 43
+      },
+      {
+        "label": "RCM",
+        "group": "MID",
+        "x": 62,
+        "y": 43
+      },
+      {
+        "label": "RM",
+        "group": "MID",
+        "x": 85,
+        "y": 41
+      },
+      {
+        "label": "LB",
+        "group": "DEF",
+        "x": 14,
+        "y": 67
+      },
+      {
+        "label": "LCB",
+        "group": "DEF",
+        "x": 38,
+        "y": 70
+      },
+      {
+        "label": "RCB",
+        "group": "DEF",
+        "x": 62,
+        "y": 70
+      },
+      {
+        "label": "RB",
+        "group": "DEF",
+        "x": 86,
+        "y": 67
+      },
+      {
+        "label": "GK",
+        "group": "GK",
+        "x": 50,
+        "y": 89
+      }
     ],
     "3-5-2": [
-      { "label": "LST", "group": "FWD", "x": 37, "y": 14 },
-      { "label": "CAM", "group": "MID", "x": 50, "y": 33 },
-      { "label": "RST", "group": "FWD", "x": 63, "y": 14 },
-      { "label": "LM", "group": "MID", "x": 14, "y": 43 },
-      { "label": "LCM", "group": "MID", "x": 34, "y": 49 },
-      { "label": "RCM", "group": "MID", "x": 66, "y": 49 },
-      { "label": "RM", "group": "MID", "x": 86, "y": 43 },
-      { "label": "LCB", "group": "DEF", "x": 24, "y": 70 },
-      { "label": "CCB", "group": "DEF", "x": 50, "y": 71 },
-      { "label": "RCB", "group": "DEF", "x": 76, "y": 70 },
-      { "label": "GK", "group": "GK", "x": 50, "y": 89 }
+      {
+        "label": "LST",
+        "group": "FWD",
+        "x": 37,
+        "y": 14
+      },
+      {
+        "label": "CAM",
+        "group": "MID",
+        "x": 50,
+        "y": 33
+      },
+      {
+        "label": "RST",
+        "group": "FWD",
+        "x": 63,
+        "y": 14
+      },
+      {
+        "label": "LM",
+        "group": "MID",
+        "x": 14,
+        "y": 43
+      },
+      {
+        "label": "LCM",
+        "group": "MID",
+        "x": 34,
+        "y": 49
+      },
+      {
+        "label": "RCM",
+        "group": "MID",
+        "x": 66,
+        "y": 49
+      },
+      {
+        "label": "RM",
+        "group": "MID",
+        "x": 86,
+        "y": 43
+      },
+      {
+        "label": "LCB",
+        "group": "DEF",
+        "x": 24,
+        "y": 70
+      },
+      {
+        "label": "CCB",
+        "group": "DEF",
+        "x": 50,
+        "y": 71
+      },
+      {
+        "label": "RCB",
+        "group": "DEF",
+        "x": 76,
+        "y": 70
+      },
+      {
+        "label": "GK",
+        "group": "GK",
+        "x": 50,
+        "y": 89
+      }
+    ],
+    "3-4-3": [
+      {
+        "label": "LW",
+        "group": "FWD",
+        "x": 18,
+        "y": 15
+      },
+      {
+        "label": "ST",
+        "group": "FWD",
+        "x": 50,
+        "y": 12
+      },
+      {
+        "label": "RW",
+        "group": "FWD",
+        "x": 82,
+        "y": 15
+      },
+      {
+        "label": "LM",
+        "group": "MID",
+        "x": 12,
+        "y": 43
+      },
+      {
+        "label": "LCM",
+        "group": "MID",
+        "x": 37,
+        "y": 47
+      },
+      {
+        "label": "RCM",
+        "group": "MID",
+        "x": 63,
+        "y": 47
+      },
+      {
+        "label": "RM",
+        "group": "MID",
+        "x": 88,
+        "y": 43
+      },
+      {
+        "label": "LCB",
+        "group": "DEF",
+        "x": 24,
+        "y": 70
+      },
+      {
+        "label": "CCB",
+        "group": "DEF",
+        "x": 50,
+        "y": 71
+      },
+      {
+        "label": "RCB",
+        "group": "DEF",
+        "x": 76,
+        "y": 70
+      },
+      {
+        "label": "GK",
+        "group": "GK",
+        "x": 50,
+        "y": 89
+      }
+    ],
+    "5-3-2": [
+      {
+        "label": "LST",
+        "group": "FWD",
+        "x": 37,
+        "y": 14
+      },
+      {
+        "label": "RST",
+        "group": "FWD",
+        "x": 63,
+        "y": 14
+      },
+      {
+        "label": "LCM",
+        "group": "MID",
+        "x": 26,
+        "y": 42
+      },
+      {
+        "label": "CM",
+        "group": "MID",
+        "x": 50,
+        "y": 46
+      },
+      {
+        "label": "RCM",
+        "group": "MID",
+        "x": 74,
+        "y": 42
+      },
+      {
+        "label": "LB",
+        "group": "DEF",
+        "x": 10,
+        "y": 62
+      },
+      {
+        "label": "LCB",
+        "group": "DEF",
+        "x": 30,
+        "y": 71
+      },
+      {
+        "label": "CCB",
+        "group": "DEF",
+        "x": 50,
+        "y": 72
+      },
+      {
+        "label": "RCB",
+        "group": "DEF",
+        "x": 70,
+        "y": 71
+      },
+      {
+        "label": "RB",
+        "group": "DEF",
+        "x": 90,
+        "y": 62
+      },
+      {
+        "label": "GK",
+        "group": "GK",
+        "x": 50,
+        "y": 89
+      }
+    ],
+    "4-1-2-1-2": [
+      {
+        "label": "LST",
+        "group": "FWD",
+        "x": 37,
+        "y": 14
+      },
+      {
+        "label": "RST",
+        "group": "FWD",
+        "x": 63,
+        "y": 14
+      },
+      {
+        "label": "CAM",
+        "group": "MID",
+        "x": 50,
+        "y": 30
+      },
+      {
+        "label": "LCM",
+        "group": "MID",
+        "x": 28,
+        "y": 45
+      },
+      {
+        "label": "RCM",
+        "group": "MID",
+        "x": 72,
+        "y": 45
+      },
+      {
+        "label": "CDM",
+        "group": "MID",
+        "x": 50,
+        "y": 55
+      },
+      {
+        "label": "LB",
+        "group": "DEF",
+        "x": 14,
+        "y": 69
+      },
+      {
+        "label": "LCB",
+        "group": "DEF",
+        "x": 38,
+        "y": 72
+      },
+      {
+        "label": "RCB",
+        "group": "DEF",
+        "x": 62,
+        "y": 72
+      },
+      {
+        "label": "RB",
+        "group": "DEF",
+        "x": 86,
+        "y": 69
+      },
+      {
+        "label": "GK",
+        "group": "GK",
+        "x": 50,
+        "y": 89
+      }
+    ],
+    "4-5-1": [
+      {
+        "label": "ST",
+        "group": "FWD",
+        "x": 50,
+        "y": 12
+      },
+      {
+        "label": "LM",
+        "group": "MID",
+        "x": 12,
+        "y": 37
+      },
+      {
+        "label": "LCM",
+        "group": "MID",
+        "x": 32,
+        "y": 47
+      },
+      {
+        "label": "CAM",
+        "group": "MID",
+        "x": 50,
+        "y": 32
+      },
+      {
+        "label": "RCM",
+        "group": "MID",
+        "x": 68,
+        "y": 47
+      },
+      {
+        "label": "RM",
+        "group": "MID",
+        "x": 88,
+        "y": 37
+      },
+      {
+        "label": "LB",
+        "group": "DEF",
+        "x": 14,
+        "y": 68
+      },
+      {
+        "label": "LCB",
+        "group": "DEF",
+        "x": 38,
+        "y": 71
+      },
+      {
+        "label": "RCB",
+        "group": "DEF",
+        "x": 62,
+        "y": 71
+      },
+      {
+        "label": "RB",
+        "group": "DEF",
+        "x": 86,
+        "y": 68
+      },
+      {
+        "label": "GK",
+        "group": "GK",
+        "x": 50,
+        "y": 89
+      }
     ]
   },
   "footballRatings": {
-    "Lionel Messi": { "pos": "RW", "ovr": 95, "tier": 1 },
-    "Cristiano Ronaldo": { "pos": "ST", "ovr": 94, "tier": 1 },
-    "Pelé": { "pos": "ST", "ovr": 96, "tier": 1 },
-    "Diego Maradona": { "pos": "CAM", "ovr": 95, "tier": 1 },
-    "Kylian Mbappe": { "pos": "ST", "ovr": 93, "tier": 1 },
-    "Neymar Jr": { "pos": "LW", "ovr": 92, "tier": 1 },
-    "Erling Haaland": { "pos": "ST", "ovr": 92, "tier": 1 },
-    "Jude Bellingham": { "pos": "CAM", "ovr": 91, "tier": 1 },
-    "Vinicius Junior": { "pos": "LW", "ovr": 92, "tier": 1 },
-    "Lamine Yamal": { "pos": "RW", "ovr": 89, "tier": 1 },
-    "Mohamed Salah": { "pos": "RW", "ovr": 91, "tier": 1 },
-    "Kevin De Bruyne": { "pos": "CM", "ovr": 91, "tier": 1 },
-    "Robert Lewandowski": { "pos": "ST", "ovr": 91, "tier": 1 },
-    "Harry Kane": { "pos": "ST", "ovr": 91, "tier": 1 },
-    "Rodri": { "pos": "CDM", "ovr": 92, "tier": 1 },
-    "Virgil van Dijk": { "pos": "CB", "ovr": 91, "tier": 1 },
-    "Zinedine Zidane": { "pos": "CAM", "ovr": 94, "tier": 1 },
-    "Ronaldinho": { "pos": "LW", "ovr": 93, "tier": 1 },
-    "Ronaldo Nazário": { "pos": "ST", "ovr": 94, "tier": 1 },
-    "Thierry Henry": { "pos": "ST", "ovr": 93, "tier": 1 },
-    "David Beckham": { "pos": "RM", "ovr": 90, "tier": 1 },
-    "Kaká": { "pos": "CAM", "ovr": 92, "tier": 1 },
-    "Paolo Maldini": { "pos": "CB", "ovr": 94, "tier": 1 },
-    "Xavi Hernández": { "pos": "CM", "ovr": 93, "tier": 1 },
-    "Andrés Iniesta": { "pos": "CM", "ovr": 93, "tier": 1 },
-    "Luka Modric": { "pos": "CM", "ovr": 91, "tier": 1 },
-    "Sergio Ramos": { "pos": "CB", "ovr": 92, "tier": 1 },
-    "Manuel Neuer": { "pos": "GK", "ovr": 92, "tier": 1 },
-    "Son Heung-min": { "pos": "LW", "ovr": 89, "tier": 2 },
-    "Bukayo Saka": { "pos": "RW", "ovr": 89, "tier": 2 },
-    "Cole Palmer": { "pos": "CAM", "ovr": 88, "tier": 2 },
-    "Jamal Musiala": { "pos": "CAM", "ovr": 89, "tier": 2 },
-    "Pedri": { "pos": "CM", "ovr": 89, "tier": 2 },
-    "Bruno Fernandes": { "pos": "CAM", "ovr": 88, "tier": 2 },
-    "Phil Foden": { "pos": "RW", "ovr": 89, "tier": 2 },
-    "Trent Alexander-Arnold": { "pos": "RB", "ovr": 88, "tier": 2 },
-    "Toni Kroos": { "pos": "CM", "ovr": 91, "tier": 2 },
-    "Karim Benzema": { "pos": "ST", "ovr": 91, "tier": 2 },
-    "Luis Suarez": { "pos": "ST", "ovr": 91, "tier": 2 },
-    "Zlatan Ibrahimovic": { "pos": "ST", "ovr": 91, "tier": 2 },
-    "Gareth Bale": { "pos": "RW", "ovr": 90, "tier": 2 },
-    "Wayne Rooney": { "pos": "ST", "ovr": 90, "tier": 2 },
-    "Roberto Carlos": { "pos": "LB", "ovr": 91, "tier": 2 },
-    "Gianluigi Buffon": { "pos": "GK", "ovr": 92, "tier": 2 },
-    "Iker Casillas": { "pos": "GK", "ovr": 91, "tier": 2 },
-    "Steven Gerrard": { "pos": "CM", "ovr": 90, "tier": 2 },
-    "Frank Lampard": { "pos": "CM", "ovr": 90, "tier": 2 },
-    "Marcelo": { "pos": "LB", "ovr": 89, "tier": 2 },
-    "N'Golo Kante": { "pos": "CDM", "ovr": 89, "tier": 2 },
-    "Sergio Busquets": { "pos": "CDM", "ovr": 90, "tier": 2 },
-    "Didier Drogba": { "pos": "ST", "ovr": 89, "tier": 3 },
-    "Thibaut Courtois": { "pos": "GK", "ovr": 90, "tier": 2 },
-    "Alisson Becker": { "pos": "GK", "ovr": 90, "tier": 2 },
-    "Gianluigi Donnarumma": { "pos": "GK", "ovr": 89, "tier": 3 },
-    "Antoine Griezmann": { "pos": "CAM", "ovr": 89, "tier": 3 },
-    "Lautaro Martinez": { "pos": "ST", "ovr": 89, "tier": 3 },
-    "Declan Rice": { "pos": "CDM", "ovr": 88, "tier": 3 },
-    "Martin Odegaard": { "pos": "CAM", "ovr": 89, "tier": 3 },
-    "Federico Valverde": { "pos": "CM", "ovr": 89, "tier": 3 },
-    "Rafael Leao": { "pos": "LW", "ovr": 87, "tier": 3 },
-    "Victor Osimhen": { "pos": "ST", "ovr": 88, "tier": 3 },
-    "Achraf Hakimi": { "pos": "RB", "ovr": 88, "tier": 2 },
-    "William Saliba": { "pos": "CB", "ovr": 89, "tier": 2 },
-    "Florian Wirtz": { "pos": "CAM", "ovr": 89, "tier": 3 },
-    "Julian Alvarez": { "pos": "ST", "ovr": 87, "tier": 3 },
-    "Nico Williams": { "pos": "LW", "ovr": 87, "tier": 3 },
-    "Petr Čech": { "pos": "GK", "ovr": 90, "tier": 2 },
-    "Ederson": { "pos": "GK", "ovr": 88, "tier": 2 },
-    "Emiliano Martínez": { "pos": "GK", "ovr": 89, "tier": 2 },
-    "Ashley Cole": { "pos": "LB", "ovr": 90, "tier": 2 },
-    "Jordi Alba": { "pos": "LB", "ovr": 88, "tier": 2 },
-    "Alphonso Davies": { "pos": "LB", "ovr": 87, "tier": 2 },
-    "Theo Hernández": { "pos": "LB", "ovr": 88, "tier": 2 },
-    "Andrew Robertson": { "pos": "LB", "ovr": 87, "tier": 3 },
-    "Cafu": { "pos": "RB", "ovr": 92, "tier": 1 },
-    "Philipp Lahm": { "pos": "RB", "ovr": 91, "tier": 1 },
-    "Dani Carvajal": { "pos": "RB", "ovr": 89, "tier": 2 },
-    "Kyle Walker": { "pos": "RB", "ovr": 88, "tier": 2 },
-    "João Cancelo": { "pos": "RB", "ovr": 87, "tier": 3 },
-    "Carles Puyol": { "pos": "CB", "ovr": 91, "tier": 1 },
-    "Thiago Silva": { "pos": "CB", "ovr": 90, "tier": 2 },
-    "Rúben Dias": { "pos": "CB", "ovr": 90, "tier": 2 },
-    "Antonio Rüdiger": { "pos": "CB", "ovr": 89, "tier": 2 },
-    "Nemanja Vidić": { "pos": "CB", "ovr": 90, "tier": 2 },
-    "Rio Ferdinand": { "pos": "CB", "ovr": 90, "tier": 2 },
-    "Gerard Piqué": { "pos": "CB", "ovr": 89, "tier": 2 },
-    "Fabio Cannavaro": { "pos": "CB", "ovr": 91, "tier": 2 },
-    "John Terry": { "pos": "CB", "ovr": 90, "tier": 2 },
-    "Andrea Pirlo": { "pos": "CDM", "ovr": 92, "tier": 1 },
-    "Xabi Alonso": { "pos": "CDM", "ovr": 90, "tier": 2 },
-    "Patrick Vieira": { "pos": "CDM", "ovr": 91, "tier": 2 },
-    "Casemiro": { "pos": "CDM", "ovr": 89, "tier": 2 },
-    "Joshua Kimmich": { "pos": "CDM", "ovr": 89, "tier": 2 },
-    "Arjen Robben": { "pos": "RW", "ovr": 91, "tier": 2 },
-    "Eden Hazard": { "pos": "LW", "ovr": 91, "tier": 2 },
-    "Ángel Di María": { "pos": "RW", "ovr": 89, "tier": 2 }
-  }
+    "Lionel Messi": {
+      "pos": "RW",
+      "ovr": 95,
+      "tier": 1
+    },
+    "Cristiano Ronaldo": {
+      "pos": "ST",
+      "ovr": 94,
+      "tier": 1
+    },
+    "Pelé": {
+      "pos": "ST",
+      "ovr": 96,
+      "tier": 1
+    },
+    "Diego Maradona": {
+      "pos": "CAM",
+      "ovr": 95,
+      "tier": 1
+    },
+    "Kylian Mbappe": {
+      "pos": "ST",
+      "ovr": 93,
+      "tier": 1
+    },
+    "Neymar Jr": {
+      "pos": "LW",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Erling Haaland": {
+      "pos": "ST",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Jude Bellingham": {
+      "pos": "CAM",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Vinicius Junior": {
+      "pos": "LW",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Lamine Yamal": {
+      "pos": "RW",
+      "ovr": 89,
+      "tier": 1
+    },
+    "Mohamed Salah": {
+      "pos": "RW",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Kevin De Bruyne": {
+      "pos": "CM",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Robert Lewandowski": {
+      "pos": "ST",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Harry Kane": {
+      "pos": "ST",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Rodri": {
+      "pos": "CDM",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Virgil van Dijk": {
+      "pos": "CB",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Zinedine Zidane": {
+      "pos": "CAM",
+      "ovr": 94,
+      "tier": 1
+    },
+    "Ronaldinho": {
+      "pos": "LW",
+      "ovr": 93,
+      "tier": 1
+    },
+    "Ronaldo Nazário": {
+      "pos": "ST",
+      "ovr": 94,
+      "tier": 1
+    },
+    "Thierry Henry": {
+      "pos": "ST",
+      "ovr": 93,
+      "tier": 1
+    },
+    "David Beckham": {
+      "pos": "RM",
+      "ovr": 90,
+      "tier": 1
+    },
+    "Kaká": {
+      "pos": "CAM",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Paolo Maldini": {
+      "pos": "CB",
+      "ovr": 94,
+      "tier": 1
+    },
+    "Xavi Hernández": {
+      "pos": "CM",
+      "ovr": 93,
+      "tier": 1
+    },
+    "Andrés Iniesta": {
+      "pos": "CM",
+      "ovr": 93,
+      "tier": 1
+    },
+    "Luka Modric": {
+      "pos": "CM",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Sergio Ramos": {
+      "pos": "CB",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Manuel Neuer": {
+      "pos": "GK",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Son Heung-min": {
+      "pos": "LW",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Bukayo Saka": {
+      "pos": "RW",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Cole Palmer": {
+      "pos": "CAM",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Jamal Musiala": {
+      "pos": "CAM",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Pedri": {
+      "pos": "CM",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Bruno Fernandes": {
+      "pos": "CAM",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Phil Foden": {
+      "pos": "RW",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Trent Alexander-Arnold": {
+      "pos": "RB",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Toni Kroos": {
+      "pos": "CM",
+      "ovr": 91,
+      "tier": 2
+    },
+    "Karim Benzema": {
+      "pos": "ST",
+      "ovr": 91,
+      "tier": 2
+    },
+    "Luis Suarez": {
+      "pos": "ST",
+      "ovr": 91,
+      "tier": 2
+    },
+    "Zlatan Ibrahimovic": {
+      "pos": "ST",
+      "ovr": 91,
+      "tier": 2
+    },
+    "Gareth Bale": {
+      "pos": "RW",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Wayne Rooney": {
+      "pos": "ST",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Roberto Carlos": {
+      "pos": "LB",
+      "ovr": 91,
+      "tier": 2
+    },
+    "Gianluigi Buffon": {
+      "pos": "GK",
+      "ovr": 92,
+      "tier": 2
+    },
+    "Iker Casillas": {
+      "pos": "GK",
+      "ovr": 91,
+      "tier": 2
+    },
+    "Steven Gerrard": {
+      "pos": "CM",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Frank Lampard": {
+      "pos": "CM",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Marcelo": {
+      "pos": "LB",
+      "ovr": 89,
+      "tier": 2
+    },
+    "N'Golo Kante": {
+      "pos": "CDM",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Sergio Busquets": {
+      "pos": "CDM",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Didier Drogba": {
+      "pos": "ST",
+      "ovr": 89,
+      "tier": 3
+    },
+    "Thibaut Courtois": {
+      "pos": "GK",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Alisson Becker": {
+      "pos": "GK",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Gianluigi Donnarumma": {
+      "pos": "GK",
+      "ovr": 89,
+      "tier": 3
+    },
+    "Antoine Griezmann": {
+      "pos": "CAM",
+      "ovr": 89,
+      "tier": 3
+    },
+    "Lautaro Martinez": {
+      "pos": "ST",
+      "ovr": 89,
+      "tier": 3
+    },
+    "Declan Rice": {
+      "pos": "CDM",
+      "ovr": 88,
+      "tier": 3
+    },
+    "Martin Odegaard": {
+      "pos": "CAM",
+      "ovr": 89,
+      "tier": 3
+    },
+    "Federico Valverde": {
+      "pos": "CM",
+      "ovr": 89,
+      "tier": 3
+    },
+    "Rafael Leao": {
+      "pos": "LW",
+      "ovr": 87,
+      "tier": 3
+    },
+    "Victor Osimhen": {
+      "pos": "ST",
+      "ovr": 88,
+      "tier": 3
+    },
+    "Achraf Hakimi": {
+      "pos": "RB",
+      "ovr": 88,
+      "tier": 2
+    },
+    "William Saliba": {
+      "pos": "CB",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Florian Wirtz": {
+      "pos": "CAM",
+      "ovr": 89,
+      "tier": 3
+    },
+    "Julian Alvarez": {
+      "pos": "ST",
+      "ovr": 87,
+      "tier": 3
+    },
+    "Nico Williams": {
+      "pos": "LW",
+      "ovr": 87,
+      "tier": 3
+    },
+    "Petr Čech": {
+      "pos": "GK",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Ederson": {
+      "pos": "GK",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Emiliano Martínez": {
+      "pos": "GK",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Ashley Cole": {
+      "pos": "LB",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Jordi Alba": {
+      "pos": "LB",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Alphonso Davies": {
+      "pos": "LB",
+      "ovr": 87,
+      "tier": 2
+    },
+    "Theo Hernández": {
+      "pos": "LB",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Andrew Robertson": {
+      "pos": "LB",
+      "ovr": 87,
+      "tier": 3
+    },
+    "Cafu": {
+      "pos": "RB",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Philipp Lahm": {
+      "pos": "RB",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Dani Carvajal": {
+      "pos": "RB",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Kyle Walker": {
+      "pos": "RB",
+      "ovr": 88,
+      "tier": 2
+    },
+    "João Cancelo": {
+      "pos": "RB",
+      "ovr": 87,
+      "tier": 3
+    },
+    "Carles Puyol": {
+      "pos": "CB",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Thiago Silva": {
+      "pos": "CB",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Rúben Dias": {
+      "pos": "CB",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Antonio Rüdiger": {
+      "pos": "CB",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Nemanja Vidić": {
+      "pos": "CB",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Rio Ferdinand": {
+      "pos": "CB",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Gerard Piqué": {
+      "pos": "CB",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Fabio Cannavaro": {
+      "pos": "CB",
+      "ovr": 91,
+      "tier": 2
+    },
+    "John Terry": {
+      "pos": "CB",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Andrea Pirlo": {
+      "pos": "CDM",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Xabi Alonso": {
+      "pos": "CDM",
+      "ovr": 90,
+      "tier": 2
+    },
+    "Patrick Vieira": {
+      "pos": "CDM",
+      "ovr": 91,
+      "tier": 2
+    },
+    "Casemiro": {
+      "pos": "CDM",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Joshua Kimmich": {
+      "pos": "CDM",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Arjen Robben": {
+      "pos": "RW",
+      "ovr": 91,
+      "tier": 2
+    },
+    "Eden Hazard": {
+      "pos": "LW",
+      "ovr": 91,
+      "tier": 2
+    },
+    "Ángel Di María": {
+      "pos": "RW",
+      "ovr": 89,
+      "tier": 2
+    }
+  },
+  "footballStages": [
+    {
+      "key": "legends",
+      "name": "Legends",
+      "blurb": "All-time greats",
+      "players": [
+        "Pelé",
+        "Diego Maradona",
+        "Zinedine Zidane",
+        "Ronaldo Nazário",
+        "Paolo Maldini",
+        "Xavi Hernández",
+        "Thierry Henry",
+        "Ronaldinho",
+        "Andrés Iniesta",
+        "Kaká",
+        "Cafu",
+        "Andrea Pirlo",
+        "Philipp Lahm",
+        "Carles Puyol",
+        "David Beckham",
+        "Gianluigi Buffon",
+        "Zlatan Ibrahimovic",
+        "Toni Kroos",
+        "Roberto Carlos",
+        "Patrick Vieira",
+        "Iker Casillas",
+        "Fabio Cannavaro",
+        "Eden Hazard",
+        "Arjen Robben",
+        "Xabi Alonso",
+        "Wayne Rooney",
+        "Steven Gerrard",
+        "Rio Ferdinand",
+        "Petr Čech",
+        "Nemanja Vidić",
+        "John Terry",
+        "Gareth Bale",
+        "Frank Lampard",
+        "Ashley Cole",
+        "Gerard Piqué",
+        "Didier Drogba",
+        "Marcelo"
+      ]
+    },
+    {
+      "key": "superstars",
+      "name": "Superstars",
+      "blurb": "The biggest names in the game today",
+      "players": [
+        "Lionel Messi",
+        "Cristiano Ronaldo",
+        "Kylian Mbappe",
+        "Vinicius Junior",
+        "Sergio Ramos",
+        "Rodri",
+        "Neymar Jr",
+        "Manuel Neuer",
+        "Erling Haaland",
+        "Virgil van Dijk",
+        "Robert Lewandowski",
+        "Mohamed Salah",
+        "Luka Modric",
+        "Kevin De Bruyne",
+        "Jude Bellingham",
+        "Harry Kane",
+        "Lamine Yamal",
+        "Luis Suarez",
+        "Karim Benzema",
+        "Thibaut Courtois",
+        "Thiago Silva",
+        "Sergio Busquets",
+        "Alisson Becker",
+        "Son Heung-min",
+        "Ángel Di María",
+        "Pedri",
+        "Bukayo Saka",
+        "Jamal Musiala",
+        "Antoine Griezmann",
+        "Joshua Kimmich"
+      ]
+    },
+    {
+      "key": "squad",
+      "name": "Squad players",
+      "blurb": "Everyone else: solid players to finish your squad",
+      "players": []
+    }
+  ],
+  "cricketRatings": {
+    "Virat Kohli": {
+      "pos": "BAT",
+      "ovr": 94,
+      "tier": 1
+    },
+    "Rohit Sharma": {
+      "pos": "BAT",
+      "ovr": 92,
+      "tier": 1
+    },
+    "MS Dhoni": {
+      "pos": "WK",
+      "ovr": 93,
+      "tier": 1
+    },
+    "Sachin Tendulkar": {
+      "pos": "BAT",
+      "ovr": 96,
+      "tier": 1
+    },
+    "Jasprit Bumrah": {
+      "pos": "BOWL",
+      "ovr": 94,
+      "tier": 1
+    },
+    "Hardik Pandya": {
+      "pos": "AR",
+      "ovr": 87,
+      "tier": 2
+    },
+    "KL Rahul": {
+      "pos": "WK",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Rishabh Pant": {
+      "pos": "WK",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Shubman Gill": {
+      "pos": "BAT",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Ravindra Jadeja": {
+      "pos": "AR",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Babar Azam": {
+      "pos": "BAT",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Shaheen Afridi": {
+      "pos": "BOWL",
+      "ovr": 90,
+      "tier": 1
+    },
+    "Mohammad Rizwan": {
+      "pos": "WK",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Shadab Khan": {
+      "pos": "AR",
+      "ovr": 84,
+      "tier": 3
+    },
+    "Naseem Shah": {
+      "pos": "BOWL",
+      "ovr": 85,
+      "tier": 2
+    },
+    "Joe Root": {
+      "pos": "BAT",
+      "ovr": 93,
+      "tier": 1
+    },
+    "Ben Stokes": {
+      "pos": "AR",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Jos Buttler": {
+      "pos": "WK",
+      "ovr": 90,
+      "tier": 1
+    },
+    "Jofra Archer": {
+      "pos": "BOWL",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Harry Brook": {
+      "pos": "BAT",
+      "ovr": 87,
+      "tier": 2
+    },
+    "Steve Smith": {
+      "pos": "BAT",
+      "ovr": 92,
+      "tier": 1
+    },
+    "David Warner": {
+      "pos": "BAT",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Pat Cummins": {
+      "pos": "BOWL",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Mitchell Starc": {
+      "pos": "BOWL",
+      "ovr": 91,
+      "tier": 1
+    },
+    "Travis Head": {
+      "pos": "BAT",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Glenn Maxwell": {
+      "pos": "AR",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Marnus Labuschagne": {
+      "pos": "BAT",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Kane Williamson": {
+      "pos": "BAT",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Trent Boult": {
+      "pos": "BOWL",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Tim Southee": {
+      "pos": "BOWL",
+      "ovr": 85,
+      "tier": 2
+    },
+    "Devon Conway": {
+      "pos": "WK",
+      "ovr": 85,
+      "tier": 2
+    },
+    "Quinton de Kock": {
+      "pos": "WK",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Kagiso Rabada": {
+      "pos": "BOWL",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Aiden Markram": {
+      "pos": "BAT",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Anrich Nortje": {
+      "pos": "BOWL",
+      "ovr": 87,
+      "tier": 2
+    },
+    "David Miller": {
+      "pos": "BAT",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Shakib Al Hasan": {
+      "pos": "AR",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Litton Das": {
+      "pos": "WK",
+      "ovr": 83,
+      "tier": 3
+    },
+    "Mustafizur Rahman": {
+      "pos": "BOWL",
+      "ovr": 84,
+      "tier": 3
+    },
+    "Tamim Iqbal": {
+      "pos": "BAT",
+      "ovr": 84,
+      "tier": 3
+    },
+    "Rashid Khan": {
+      "pos": "BOWL",
+      "ovr": 92,
+      "tier": 1
+    },
+    "Mohammad Nabi": {
+      "pos": "AR",
+      "ovr": 83,
+      "tier": 3
+    },
+    "Rahmanullah Gurbaz": {
+      "pos": "WK",
+      "ovr": 84,
+      "tier": 3
+    },
+    "Angelo Mathews": {
+      "pos": "AR",
+      "ovr": 84,
+      "tier": 3
+    },
+    "Wanindu Hasaranga": {
+      "pos": "BOWL",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Pathum Nissanka": {
+      "pos": "BAT",
+      "ovr": 84,
+      "tier": 3
+    },
+    "Jason Holder": {
+      "pos": "AR",
+      "ovr": 85,
+      "tier": 2
+    },
+    "Nicholas Pooran": {
+      "pos": "WK",
+      "ovr": 87,
+      "tier": 2
+    },
+    "Shai Hope": {
+      "pos": "WK",
+      "ovr": 85,
+      "tier": 2
+    },
+    "Kieron Pollard": {
+      "pos": "AR",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Suryakumar Yadav": {
+      "pos": "BAT",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Kuldeep Yadav": {
+      "pos": "BOWL",
+      "ovr": 87,
+      "tier": 2
+    },
+    "Mohammed Siraj": {
+      "pos": "BOWL",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Axar Patel": {
+      "pos": "AR",
+      "ovr": 85,
+      "tier": 2
+    },
+    "Yashasvi Jaiswal": {
+      "pos": "BAT",
+      "ovr": 87,
+      "tier": 2
+    },
+    "Fakhar Zaman": {
+      "pos": "BAT",
+      "ovr": 84,
+      "tier": 3
+    },
+    "Haris Rauf": {
+      "pos": "BOWL",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Jonny Bairstow": {
+      "pos": "WK",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Adil Rashid": {
+      "pos": "BOWL",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Mark Wood": {
+      "pos": "BOWL",
+      "ovr": 87,
+      "tier": 2
+    },
+    "Josh Hazlewood": {
+      "pos": "BOWL",
+      "ovr": 89,
+      "tier": 2
+    },
+    "Adam Zampa": {
+      "pos": "BOWL",
+      "ovr": 85,
+      "tier": 2
+    },
+    "Mitchell Marsh": {
+      "pos": "AR",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Rachin Ravindra": {
+      "pos": "AR",
+      "ovr": 86,
+      "tier": 2
+    },
+    "Daryl Mitchell": {
+      "pos": "BAT",
+      "ovr": 85,
+      "tier": 2
+    },
+    "Heinrich Klaasen": {
+      "pos": "BAT",
+      "ovr": 88,
+      "tier": 2
+    },
+    "Keshav Maharaj": {
+      "pos": "BOWL",
+      "ovr": 84,
+      "tier": 3
+    },
+    "Taskin Ahmed": {
+      "pos": "BOWL",
+      "ovr": 84,
+      "tier": 3
+    },
+    "Najmul Hossain Shanto": {
+      "pos": "BAT",
+      "ovr": 82,
+      "tier": 3
+    },
+    "Ibrahim Zadran": {
+      "pos": "BAT",
+      "ovr": 83,
+      "tier": 3
+    }
+  },
+  "cricketStages": [
+    {
+      "key": "icons",
+      "name": "Icons",
+      "blurb": "All-time greats and the biggest names in the game",
+      "players": [
+        "Virat Kohli",
+        "Rohit Sharma",
+        "MS Dhoni",
+        "Sachin Tendulkar",
+        "Jasprit Bumrah",
+        "Babar Azam",
+        "Shaheen Afridi",
+        "Joe Root",
+        "Ben Stokes",
+        "Jos Buttler",
+        "Steve Smith",
+        "Pat Cummins",
+        "Mitchell Starc",
+        "Kane Williamson",
+        "Kagiso Rabada",
+        "Rashid Khan"
+      ]
+    },
+    {
+      "key": "superstars",
+      "name": "Superstars",
+      "blurb": "Established match-winners",
+      "players": [
+        "Hardik Pandya",
+        "KL Rahul",
+        "Rishabh Pant",
+        "Shubman Gill",
+        "Ravindra Jadeja",
+        "Mohammad Rizwan",
+        "Naseem Shah",
+        "Jofra Archer",
+        "Harry Brook",
+        "David Warner",
+        "Travis Head",
+        "Glenn Maxwell",
+        "Marnus Labuschagne",
+        "Trent Boult",
+        "Tim Southee",
+        "Devon Conway",
+        "Quinton de Kock",
+        "Aiden Markram",
+        "Anrich Nortje",
+        "David Miller",
+        "Shakib Al Hasan",
+        "Wanindu Hasaranga",
+        "Jason Holder",
+        "Nicholas Pooran",
+        "Shai Hope",
+        "Kieron Pollard",
+        "Suryakumar Yadav",
+        "Kuldeep Yadav",
+        "Mohammed Siraj",
+        "Axar Patel",
+        "Yashasvi Jaiswal",
+        "Haris Rauf",
+        "Jonny Bairstow",
+        "Adil Rashid",
+        "Mark Wood",
+        "Josh Hazlewood",
+        "Adam Zampa",
+        "Mitchell Marsh",
+        "Rachin Ravindra",
+        "Daryl Mitchell",
+        "Heinrich Klaasen"
+      ]
+    },
+    {
+      "key": "squad",
+      "name": "Squad players",
+      "blurb": "",
+      "players": []
+    }
+  ]
 }
