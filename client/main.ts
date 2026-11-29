@@ -26,6 +26,7 @@ import {
   home,
   isRoomDialogOpen,
   itemDescription,
+  lotArt,
   mergeManifest,
   photoFor,
   preloadImages,
@@ -520,6 +521,25 @@ function postLeave() {
   }).catch(() => {});
 }
 
+const AVATAR_TONES = ['#8a2a22', '#2f4b6e', '#355e4b', '#6b4e7d', '#9a7330', '#3e5a63', '#7b4a5c', '#5a5348'];
+function avatarTone(name: string) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return AVATAR_TONES[h % AVATAR_TONES.length];
+}
+function avatar(name: string) {
+  const initial = esc((name.trim()[0] || '?').toUpperCase());
+  return `<span class="avatar" aria-hidden="true" style="--av:${avatarTone(name)}">${initial}</span>`;
+}
+
+/** Cover photo for a theme tile in the lobby picker. */
+function themeCover(theme: string): string {
+  const preview = previewItemsFor(theme).find(n => hasPhoto(n, theme));
+  if (preview) return photoFor(preview, theme);
+  const any = getThemeItems(theme).find(n => hasPhoto(n, theme));
+  return any ? photoFor(any, theme) : '';
+}
+
 function joinNames(names: string[]) {
   if (names.length <= 1) return names[0] || '';
   if (names.length === 2) return `${names[0]} and ${names[1]}`;
@@ -531,6 +551,10 @@ const curatedPreviews: Record<string, string[]> = {
   'Dream house': ['Mansion', 'Recording studio', 'Cinema room', 'Pool'],
   'Food menu': ['Tacos', 'Pancakes', 'Pizza', 'Sushi'],
   'Avengers': ['Iron Man', 'Thor', 'Hulk', 'Captain America'],
+  'Animal kingdom': ['Lion', 'Elephant', 'Penguin', 'Octopus'],
+  'Sports day': ['Football', 'Tennis', 'Surfing', 'Boxing'],
+  'Survival kit': ['Tent', 'Campfire', 'Canoe', 'Compass'],
+  'Party planner': ['Disco ball', 'Fireworks', 'Birthday cake', 'Piñata'],
 };
 
 function previewItemsFor(theme: string): string[] {
@@ -746,18 +770,16 @@ function lobby(v: View) {
   </div>
   <div class="invite-box"><label class="eyebrow" for="inv-url">Invite link</label><div class="invite-row"><input id="inv-url" readonly value="${esc(link)}" aria-label="Invite link"><button class="btn sm" id="copy-link" data-a="copy-link">${copyFeedback === 'link' ? 'Copied!' : 'Copy link'}</button></div></div>
 </div>
-<h2 class="sec-h">Theme</h2><div class="chips">${v.themes
-    .map(
-      (t, k) =>
-        `<button class="chip" id="theme-${k}" aria-pressed="${t === v.theme}" ${h ? `data-a="theme" data-v="${esc(t)}"` : 'disabled'}>${esc(t)}</button>`,
-    )
-    .join('')}</div>
-<div class="theme-preview">${previewList
-    .map(n => {
-      const a = art(n, v.theme);
-      return `<figure class="${a ? '' : 'text-only'}">${a}<figcaption>${esc(n)}</figcaption></figure>`;
+<div class="sec-row"><h2 class="sec-h">Category</h2><span class="mute">${h ? 'Pick what the table bids on' : `${esc(hostName)} picks the category`}</span></div><div class="theme-picker" role="group" aria-label="Category">${v.themes
+    .map((t, k) => {
+      const cover = themeCover(t);
+      return `<button class="theme-tile" id="theme-${k}" aria-pressed="${t === v.theme}" ${h ? `data-a="theme" data-v="${esc(t)}"` : 'disabled'}>${
+        cover ? `<img src="./${esc(cover)}" alt="" loading="lazy" decoding="async">` : `<span class="theme-tile-mono">${esc(t.slice(0, 2))}</span>`
+      }<span class="theme-tile-name">${esc(t)}</span><small>${getThemeItems(t).length}</small></button>`;
     })
     .join('')}</div>
+<p class="eyebrow preview-label">A few lots in ${esc(v.theme)}</p>
+<div class="theme-preview">${previewList.map(n => `<figure>${lotArt(n, v.theme)}<figcaption>${esc(n)}</figcaption></figure>`).join('')}</div>
 ${sizeSection}
 <h3 class="sec-h-sm">Rounds</h3><div class="chips">${[1, 3, 5]
     .map(
@@ -769,10 +791,9 @@ ${sizeSection}
 <div class="cta"><button class="btn big${starting ? ' busy' : ''}" id="start-btn" ${h && v.players.length >= 3 && allOnline && !tooFewItems && !starting ? '' : 'disabled'} data-a="start">${starting ? 'Starting…' : 'Start round 1'}</button></div></div>
 <div class="panel players-panel"><div class="panel-head"><h3>Players</h3><span class="count-pill">${v.players.length}/8</span></div><ul class="plist">${v.players
     .map((p, i) => {
-      const initial = esc((p.name.trim()[0] || '?').toUpperCase());
       const badgeClass = i === v.host ? 'st-pill host' : p.reconnecting ? 'st-pill warn' : !p.on ? 'st-pill off' : 'st-pill';
       const badgeText = i === v.host ? 'Host' : p.reconnecting ? 'Reconnecting…' : !p.on ? 'Offline' : 'Ready';
-      return `<li class="${!p.on ? 'dim' : ''}"><span class="p-id"><span class="avatar" aria-hidden="true">${initial}</span><span>${esc(p.name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</span></span><span class="p-meta"><span class="${badgeClass}">${badgeText}</span>${h && i !== v.you ? `<button class="link-btn" id="kick-${i}" data-a="kick" data-v="${i}">Remove</button>` : ''}</span></li>`;
+      return `<li class="${!p.on ? 'dim' : ''}"><span class="p-id">${avatar(p.name)}<span>${esc(p.name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</span></span><span class="p-meta"><span class="${badgeClass}">${badgeText}</span>${h && i !== v.you ? `<button class="link-btn" id="kick-${i}" data-a="kick" data-v="${i}">Remove</button>` : ''}</span></li>`;
     })
     .join('')}</ul></div></div></div>`;
 }
@@ -902,12 +923,12 @@ function panel(v: View, p: View['players'][0], i: number, label: string) {
             sellDisabled ? 'Cannot sell while holding highest bid' : `Sell back for +$${refund} (50% refund)`
           }" ${sellDisabled ? 'disabled' : ''}>Sell +$${refund}</button>`
         : '';
-      return `<div class="pk">${art(s.t, v.theme)}<span class="pk-name">${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b>${sellHtml}</div>`;
+      return `<div class="pk">${lotArt(s.t, v.theme)}<span class="pk-name">${esc(s.t)}</span><b>${s.p ? '$' + s.p : 'Free'}</b>${sellHtml}</div>`;
     }
     if (leading && !previewShown) {
       previewShown = true;
       const lotName = v.lot!.name;
-      return `<div class="pk pending" role="note" aria-label="Currently leading ${esc(lotName)} at $${v.bid} — not won yet" title="Pending: ${esc(label)} holds the highest bid so far"><div class="pk-top"><span class="pending-tag">Leading</span><span class="pending-hint">if ends</span><b>$${v.bid}</b></div><div class="pk-main">${art(lotName, v.theme)}<span class="pending-name">${esc(lotName)}</span></div></div>`;
+      return `<div class="pk pending" role="note" aria-label="Currently leading ${esc(lotName)} at $${v.bid} — not won yet" title="Pending: ${esc(label)} holds the highest bid so far"><div class="pk-top"><span class="pending-tag">Leading</span><span class="pending-hint">if ends</span><b>$${v.bid}</b></div><div class="pk-main">${lotArt(lotName, v.theme)}<span class="pending-name">${esc(lotName)}</span></div></div>`;
     }
     return `<div class="pk e"><span class="pk-num">${String(k + 1).padStart(2, '0')}</span><span>Empty pick</span></div>`;
   }).join('');
@@ -1073,7 +1094,7 @@ function auction(v: View) {
             .slice(0, 2)
             .toUpperCase(),
         )}</b><small>${fMeta.tier === 1 ? 'ICON / SUPERSTAR' : fMeta.tier === 2 ? 'STAR' : 'FIRST XI'}</small></div></div>`
-      : '');
+      : lotArt(l.name, v.theme));
   const metaBadge =
     football && fMeta
       ? `<span class="tag">${esc(v.theme)} · ${fMeta.pos} · OVR ${fMeta.ovr}${fMeta.tier === 1 ? ' · Top Star' : ''}</span>`
@@ -1097,7 +1118,7 @@ function auction(v: View) {
       : ''
   }<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`;
 
-  const heroBox = `<div class="hero${football ? ' fc-spotlight' : ''}">${heroArt}<div class="info"><div class="info-meta">${metaBadge}<span class="kick-pill${w >= 0 ? ' ok' : ''}">${kick}</span></div><h2>${esc(l.name)}</h2>${itemDescription(l.name, v.theme) ? `<p class="lot-desc">${esc(itemDescription(l.name, v.theme))}</p>` : ''}
+  const heroBox = `<div class="hero${football ? ' fc-spotlight' : ''}">${heroArt}<div class="info"><div class="info-meta">${metaBadge}<span class="kick-pill${w >= 0 ? ' ok' : ''}${v.sold ? ' sold' : ''}">${kick}</span></div><p class="lot-no">Lot ${String(l.n).padStart(2, '0')} <span>of ${l.of}</span></p><h2>${esc(l.name)}</h2>${itemDescription(l.name, v.theme) ? `<p class="lot-desc">${esc(itemDescription(l.name, v.theme))}</p>` : ''}
 <div class="holder"><div class="price" id="pr">${priceText}</div><div><small>${bidLabel}</small><b>${leaderText}</b></div></div>${line}${soldControls}</div></div>`;
 
   if (football) {
@@ -1233,7 +1254,7 @@ function vote(v: View) {
   const voteCards = others
     .map((i, idx) => {
       const p = v.players[i];
-      const mosaic = `<div class="vote-mosaic">${p.slots.map(s => art(s.t, v.theme)).join('')}</div>`;
+      const mosaic = `<div class="vote-mosaic">${p.slots.map(s => lotArt(s.t, v.theme)).join('')}</div>`;
       const items = p.slots.map(s => `<div class="it"><span>${esc(s.t)}</span></div>`).join('');
       const chosen = pick === i;
       return `<button class="lc" id="vote-${i}" aria-pressed="${chosen}" data-a="vote" data-v="${i}"><div class="lc-head"><h3>Lineup ${idx + 1}</h3>${chosen ? '<span class="st-pill turn">Selected</span>' : ''}</div>${mosaic}${items}</button>`;
@@ -1242,7 +1263,7 @@ function vote(v: View) {
 
   const me = v.players[v.you];
   const myCard = me
-    ? `<article class="lc yours"><div class="lc-head"><h3>Your lineup</h3><span class="badge-you">$${me.money} left</span></div><div class="vote-mosaic">${me.slots.map(s => art(s.t, v.theme)).join('')}</div>${me.slots
+    ? `<article class="lc yours"><div class="lc-head"><h3>Your lineup</h3><span class="badge-you">$${me.money} left</span></div><div class="vote-mosaic">${me.slots.map(s => lotArt(s.t, v.theme)).join('')}</div>${me.slots
         .map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${s.p ? '$' + s.p : 'Free'}</small></div>`)
         .join('')}</article>`
     : '';
@@ -1269,7 +1290,7 @@ function results(v: View) {
       const votes = v.votes![i];
       const isWin = v.gain![i] === 3 && top > 0;
       const isAiPick = v.aiVote === i;
-      return `<article class="lc${isWin ? ' win-card' : ''}${isAiPick ? ' ai-card' : ''}"><div class="lc-head"><h3>${esc(p.name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</h3><div class="lc-badges">${isAiPick ? '<span class="ai-vote-pill">AI Pick +1</span>' : ''}<span class="st-pill${isWin ? ' turn' : ''}">${votes} vote${votes === 1 ? '' : 's'}</span></div></div><div class="vote-mosaic">${p.slots.map(s => art(s.t, v.theme)).join('')}</div>${p.slots
+      return `<article class="lc${isWin ? ' win-card' : ''}${isAiPick ? ' ai-card' : ''}"><div class="lc-head"><h3>${esc(p.name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</h3><div class="lc-badges">${isAiPick ? '<span class="ai-vote-pill">AI Pick +1</span>' : ''}<span class="st-pill${isWin ? ' turn' : ''}">${votes} vote${votes === 1 ? '' : 's'}</span></div></div><div class="vote-mosaic">${p.slots.map(s => lotArt(s.t, v.theme)).join('')}</div>${p.slots
         .map(s => `<div class="it"><span>${esc(s.t)}</span><small class="mute">${s.p ? '$' + s.p : 'Free'}</small></div>`)
         .join('')}</article>`;
     })
@@ -1299,7 +1320,7 @@ function results(v: View) {
           .map(
             i =>
               `<div class="winner-block">${ws_.length > 1 ? `<div class="winner-name">${esc(v.players[i].name)}</div>` : ''}<div class="winner-lineup" aria-label="${esc(v.players[i].name)}">${v.players[i].slots
-                .map(s => `<figure>${art(s.t, v.theme)}<figcaption>${esc(s.t)}</figcaption></figure>`)
+                .map(s => `<figure>${lotArt(s.t, v.theme)}<figcaption>${esc(s.t)}</figcaption></figure>`)
                 .join('')}</div></div>`,
           )
           .join('')}</div>`
@@ -1336,15 +1357,33 @@ function final(v: View) {
     champs.length > 1
       ? `${joinNames(champs.map(i => esc(v.players[i].name)))} tie for the win.`
       : `${esc(v.players[champs[0]].name)} wins.`;
-  let rank = 1;
-  return `<div class="wrap">${bar(`<span>Final standings</span><button class="btn ghost sm" id="leave-btn" data-a="leave">Leave</button>`)}<h1 style="font-size:clamp(40px,8vw,84px)">${headline}</h1>
-<div style="margin:30px 0">${o
-    .map((i, r) => {
-      if (r > 0 && v.players[i].pts < v.players[o[r - 1]].pts) rank = r + 1;
-      const win = v.players[i].pts === topPts;
-      return `<div class="res" style="grid-template-columns:40px 1fr 110px"><span class="${win ? 'win' : 'mute'}">${rank}</span><span>${esc(v.players[i].name)}</span><span class="${win ? 'win' : 'mute'}">${v.players[i].pts} pts</span></div>`;
+  const ranks: number[] = [];
+  o.forEach((i, r) => {
+    ranks.push(r > 0 && v.players[i].pts === v.players[o[r - 1]].pts ? ranks[r - 1] : r + 1);
+  });
+  const medal = ['1st', '2nd', '3rd'];
+  // Podium shows the top three in classic 2-1-3 order.
+  const podiumOrder = [1, 0, 2].filter(k => k < o.length);
+  const podium = `<ol class="podium" aria-label="Top three">${podiumOrder
+    .map(k => {
+      const i = o[k];
+      const p = v.players[i];
+      return `<li class="podium-step p${ranks[k]}"><div class="podium-who">${avatar(p.name)}<b>${esc(p.name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</b><span class="pts">${p.pts} pt${p.pts === 1 ? '' : 's'}</span></div><div class="podium-block"><span>${medal[ranks[k] - 1] || ranks[k] + 'th'}</span></div></li>`;
     })
-    .join('')}</div>
+    .join('')}</ol>`;
+  const rest = o.slice(3);
+  return `<div class="wrap final-wrap">${bar(`<span>Final standings</span><button class="btn ghost sm" id="leave-btn" data-a="leave">Leave</button>`)}<p class="eyebrow">Final standings</p><h1 class="final-title">${headline}</h1>
+${podium}
+${
+  rest.length
+    ? `<div class="standings">${rest
+        .map((i, r) => {
+          const k = r + 3;
+          return `<div class="res standing-row"><span class="mute">${ranks[k]}</span><span class="p-id">${avatar(v.players[i].name)}${esc(v.players[i].name)}${i === v.you ? ' <span class="badge-you">You</span>' : ''}</span><span class="mute">${v.players[i].pts} pt${v.players[i].pts === 1 ? '' : 's'}</span></div>`;
+        })
+        .join('')}</div>`
+    : ''
+}
 <div class="actions">${
     v.you === v.host
       ? `<button class="btn big${restarting ? ' busy' : ''}" id="again-btn" data-a="again" ${restarting ? 'disabled' : ''}>${restarting ? 'Returning…' : 'Play again'}</button>`
