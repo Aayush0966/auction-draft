@@ -527,6 +527,10 @@ const curatedPreviews: Record<string, string[]> = {
   'Dream house': ['Mansion', 'Recording studio', 'Cinema room', 'Pool'],
   'Food menu': ['Tacos', 'Pancakes', 'Pizza', 'Sushi'],
   'Avengers': ['Iron Man', 'Thor', 'Hulk', 'Captain America'],
+  'Animal kingdom': ['Lion', 'Elephant', 'Penguin', 'Octopus'],
+  'Sports day': ['Football', 'Tennis', 'Surfing', 'Boxing'],
+  'Survival kit': ['Tent', 'Campfire', 'Canoe', 'Compass'],
+  'Party planner': ['Disco ball', 'Fireworks', 'Birthday cake', 'Piñata'],
 };
 
 function previewItemsFor(theme: string): string[] {
