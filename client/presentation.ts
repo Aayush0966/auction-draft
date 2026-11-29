@@ -332,7 +332,8 @@ export function home() {
   const totalLots = cols.reduce((sum, c) => sum + c.lots.length, 0);
   return `<div class="home-page"><header class="top"><div class="container nav">${brand()}
     <div class="nav-actions">${themeToggleButton('help-link nav-theme-btn')}<button class="help-link" data-a="help">How to play</button></div></div></header>
-    <main class="container"><section class="landing">
+    <main class="container"><div class="home-hero"><img src="./cover.webp" alt="Auction Draft cover art — an auction gavel with draft cards" width="960" height="640" fetchpriority="high"></div>
+    <section class="landing">
       <div class="intro">
         <p class="hero-kicker">Live multiplayer party draft</p>
         <h1>Draft the XI.<br><em>Own the table.</em></h1>
