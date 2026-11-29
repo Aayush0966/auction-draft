@@ -100,6 +100,42 @@
     "star-lord": "images/avengers/18-star-lord.webp",
     "groot": "images/avengers/19-groot.webp",
     "rocket raccoon": "images/avengers/20-rocket-raccoon.webp",
+    "lion": "images/animal-kingdom/01-lion.webp",
+    "tiger": "images/animal-kingdom/02-tiger.webp",
+    "elephant": "images/animal-kingdom/03-elephant.webp",
+    "gorilla": "images/animal-kingdom/04-gorilla.webp",
+    "wolf": "images/animal-kingdom/05-wolf.webp",
+    "grizzly bear": "images/animal-kingdom/06-grizzly-bear.webp",
+    "polar bear": "images/animal-kingdom/07-polar-bear.webp",
+    "leopard": "images/animal-kingdom/08-leopard.webp",
+    "giraffe": "images/animal-kingdom/09-giraffe.webp",
+    "zebra": "images/animal-kingdom/10-zebra.webp",
+    "rhino": "images/animal-kingdom/11-rhino.webp",
+    "hippo": "images/animal-kingdom/12-hippo.webp",
+    "kangaroo": "images/animal-kingdom/13-kangaroo.webp",
+    "koala": "images/animal-kingdom/14-koala.webp",
+    "panda": "images/animal-kingdom/15-panda.webp",
+    "eagle": "images/animal-kingdom/16-eagle.webp",
+    "owl": "images/animal-kingdom/17-owl.webp",
+    "parrot": "images/animal-kingdom/18-parrot.webp",
+    "peacock": "images/animal-kingdom/19-peacock.webp",
+    "flamingo": "images/animal-kingdom/20-flamingo.webp",
+    "penguin": "images/animal-kingdom/21-penguin.webp",
+    "dolphin": "images/animal-kingdom/22-dolphin.webp",
+    "shark": "images/animal-kingdom/23-shark.webp",
+    "blue whale": "images/animal-kingdom/24-blue-whale.webp",
+    "octopus": "images/animal-kingdom/25-octopus.webp",
+    "crocodile": "images/animal-kingdom/26-crocodile.webp",
+    "cobra": "images/animal-kingdom/27-cobra.webp",
+    "sea turtle": "images/animal-kingdom/28-sea-turtle.webp",
+    "red fox": "images/animal-kingdom/29-red-fox.webp",
+    "sloth": "images/animal-kingdom/30-sloth.webp",
+    "otter": "images/animal-kingdom/31-otter.webp",
+    "orangutan": "images/animal-kingdom/32-orangutan.webp",
+    "bison": "images/animal-kingdom/33-bison.webp",
+    "camel": "images/animal-kingdom/34-camel.webp",
+    "wild horse": "images/animal-kingdom/35-wild-horse.webp",
+    "moose": "images/animal-kingdom/36-moose.webp",
     "spider man": "images/avengers/07-spider-man.webp",
     "ant man": "images/avengers/10-ant-man.webp",
     "star lord": "images/avengers/18-star-lord.webp",
@@ -147,8 +183,44 @@
     "dream tunnel": "images/doraemon-gadgets/18-dream-tunnel.png",
     "magic hand": "images/doraemon-gadgets/19-magic-hand.jpg",
     "time belt": "images/doraemon-gadgets/20-time-belt.jpg",
+    "speed shoes": "images/doraemon-gadgets/21-speed-shoes.webp",
+    "ghost lamp": "images/doraemon-gadgets/22-ghost-lamp.webp",
+    "shadow scissors": "images/doraemon-gadgets/23-shadow-scissors.webp",
+    "mirror world": "images/doraemon-gadgets/24-mirror-world.webp",
+    "gourmet tablecloth": "images/doraemon-gadgets/25-gourmet-tablecloth.webp",
+    "mood-maker orchestra": "images/doraemon-gadgets/26-mood-maker-orchestra.webp",
+    "mood maker orchestra": "images/doraemon-gadgets/26-mood-maker-orchestra.webp",
+    "doctor bag": "images/doraemon-gadgets/27-doctor-bag.webp",
+    "reality pillow": "images/doraemon-gadgets/28-reality-pillow.webp",
     "off road jeep": "images/dream-garage/08-off-road-jeep.webp",
     "walk in wardrobe": "images/dream-house/14-walk-in-wardrobe.webp",
+    "helipad": "images/dream-house/21-helipad.webp",
+    "observatory": "images/dream-house/22-observatory.webp",
+    "boat dock": "images/dream-house/23-boat-dock.webp",
+    "arcade": "images/dream-house/24-arcade.webp",
+    "ski lift": "images/dream-house/25-ski-lift.webp",
+    "private beach": "images/dream-house/26-private-beach.webp",
+    "vineyard": "images/dream-house/27-vineyard.webp",
+    "podcast studio": "images/dream-house/28-podcast-studio.webp",
+    "go-kart track": "images/dream-house/29-go-kart-track.webp",
+    "go kart track": "images/dream-house/29-go-kart-track.webp",
+    "climbing wall": "images/dream-house/30-climbing-wall.webp",
+    "guest cottage": "images/dream-house/31-guest-cottage.webp",
+    "chef's kitchen": "images/dream-house/32-chefs-kitchen.webp",
+    "chefs kitchen": "images/dream-house/32-chefs-kitchen.webp",
+    "home spa": "images/dream-house/33-home-spa.webp",
+    "panic room": "images/dream-house/34-panic-room.webp",
+    "indoor waterfall": "images/dream-house/35-indoor-waterfall.webp",
+    "hot pot": "images/food-draft/21-hot-pot.webp",
+    "paella": "images/food-draft/22-paella.webp",
+    "falafel": "images/food-draft/23-falafel.webp",
+    "pho": "images/food-draft/24-pho.webp",
+    "kebab": "images/food-draft/25-kebab.webp",
+    "gyoza": "images/food-draft/26-gyoza.webp",
+    "lobster roll": "images/food-draft/27-lobster-roll.webp",
+    "poutine": "images/food-draft/28-poutine.webp",
+    "risotto": "images/food-draft/29-risotto.webp",
+    "bibimbap": "images/food-draft/30-bibimbap.webp",
     "lionel messi": "images/football-players/01-lionel-messi.jpg",
     "cristiano ronaldo": "images/football-players/02-cristiano-ronaldo.jpg",
     "neymar jr": "images/football-players/03-neymar-jr.jpg",
@@ -315,6 +387,43 @@
     "shrek": "images/movies/18-shrek.jpg",
     "coco": "images/movies/19-coco.webp",
     "your name": "images/movies/20-your-name.webp",
+    "disco ball": "images/party-planner/01-disco-ball.webp",
+    "fireworks": "images/party-planner/02-fireworks.webp",
+    "sparklers": "images/party-planner/03-sparklers.webp",
+    "party poppers": "images/party-planner/04-party-poppers.webp",
+    "confetti": "images/party-planner/05-confetti.webp",
+    "balloons": "images/party-planner/06-balloons.webp",
+    "birthday cake": "images/party-planner/07-birthday-cake.webp",
+    "piñata": "images/party-planner/08-pinata.webp",
+    "pinata": "images/party-planner/08-pinata.webp",
+    "karaoke": "images/party-planner/09-karaoke.webp",
+    "live band": "images/party-planner/10-live-band.webp",
+    "drummer": "images/party-planner/11-drummer.webp",
+    "saxophone solo": "images/party-planner/12-saxophone-solo.webp",
+    "violinist": "images/party-planner/13-violinist.webp",
+    "trumpet fanfare": "images/party-planner/14-trumpet-fanfare.webp",
+    "grand piano": "images/party-planner/15-grand-piano.webp",
+    "dj": "images/party-planner/16-dj.webp",
+    "video games": "images/party-planner/17-video-games.webp",
+    "pizza party": "images/party-planner/18-pizza-party.webp",
+    "popcorn": "images/party-planner/19-popcorn.webp",
+    "mocktails": "images/party-planner/20-mocktails.webp",
+    "bubble tea": "images/party-planner/21-bubble-tea.webp",
+    "ice cream bar": "images/party-planner/22-ice-cream-bar.webp",
+    "doughnut tower": "images/party-planner/23-doughnut-tower.webp",
+    "cupcakes": "images/party-planner/24-cupcakes.webp",
+    "candy table": "images/party-planner/25-candy-table.webp",
+    "magician": "images/party-planner/26-magician.webp",
+    "juggler": "images/party-planner/27-juggler.webp",
+    "clown": "images/party-planner/28-clown.webp",
+    "circus tent": "images/party-planner/29-circus-tent.webp",
+    "ferris wheel": "images/party-planner/30-ferris-wheel.webp",
+    "roller coaster": "images/party-planner/31-roller-coaster.webp",
+    "carousel": "images/party-planner/32-carousel.webp",
+    "board games": "images/party-planner/33-board-games.webp",
+    "photo booth": "images/party-planner/34-photo-booth.webp",
+    "party bags": "images/party-planner/35-party-bags.webp",
+    "fancy dress": "images/party-planner/36-fancy-dress.webp",
     "pikachu": "images/pokemon/01-pikachu.png",
     "charizard": "images/pokemon/02-charizard.png",
     "bulbasaur": "images/pokemon/03-bulbasaur.jpg",
@@ -356,6 +465,92 @@
     "talking to animals": "images/powers/18-talking-to-animals.webp",
     "duplication": "images/powers/19-duplication.jpg",
     "immortality": "images/powers/20-immortality.jpg",
+    "precognition": "images/powers/21-precognition.webp",
+    "magnetokinesis": "images/powers/22-magnetokinesis.webp",
+    "sonic scream": "images/powers/23-sonic-scream.webp",
+    "energy absorption": "images/powers/24-energy-absorption.webp",
+    "mind control": "images/powers/25-mind-control.webp",
+    "earth bending": "images/powers/26-earth-bending.webp",
+    "technopathy": "images/powers/27-technopathy.webp",
+    "ice powers": "images/powers/28-ice-powers.webp",
+    "shadow clones": "images/powers/29-shadow-clones.webp",
+    "reality warping": "images/powers/30-reality-warping.webp",
+    "intangibility": "images/powers/31-intangibility.webp",
+    "portal creation": "images/powers/32-portal-creation.webp",
+    "gravity control": "images/powers/33-gravity-control.webp",
+    "football": "images/sports-day/01-football.webp",
+    "basketball": "images/sports-day/02-basketball.webp",
+    "american football": "images/sports-day/03-american-football.webp",
+    "baseball": "images/sports-day/04-baseball.webp",
+    "tennis": "images/sports-day/05-tennis.webp",
+    "badminton": "images/sports-day/06-badminton.webp",
+    "cricket": "images/sports-day/07-cricket.webp",
+    "ice hockey": "images/sports-day/08-ice-hockey.webp",
+    "field hockey": "images/sports-day/09-field-hockey.webp",
+    "table tennis": "images/sports-day/10-table-tennis.webp",
+    "volleyball": "images/sports-day/11-volleyball.webp",
+    "rugby": "images/sports-day/12-rugby.webp",
+    "golf": "images/sports-day/13-golf.webp",
+    "bowling": "images/sports-day/14-bowling.webp",
+    "boxing": "images/sports-day/15-boxing.webp",
+    "karate": "images/sports-day/16-karate.webp",
+    "fencing": "images/sports-day/17-fencing.webp",
+    "skiing": "images/sports-day/18-skiing.webp",
+    "snowboarding": "images/sports-day/19-snowboarding.webp",
+    "ice skating": "images/sports-day/20-ice-skating.webp",
+    "skateboarding": "images/sports-day/21-skateboarding.webp",
+    "surfing": "images/sports-day/22-surfing.webp",
+    "swimming": "images/sports-day/23-swimming.webp",
+    "cycling": "images/sports-day/24-cycling.webp",
+    "mountain biking": "images/sports-day/25-mountain-biking.webp",
+    "horse racing": "images/sports-day/26-horse-racing.webp",
+    "weightlifting": "images/sports-day/27-weightlifting.webp",
+    "wrestling": "images/sports-day/28-wrestling.webp",
+    "handball": "images/sports-day/29-handball.webp",
+    "water polo": "images/sports-day/30-water-polo.webp",
+    "curling": "images/sports-day/31-curling.webp",
+    "rock climbing": "images/sports-day/32-rock-climbing.webp",
+    "archery": "images/sports-day/33-archery.webp",
+    "darts": "images/sports-day/34-darts.webp",
+    "snooker": "images/sports-day/35-snooker.webp",
+    "running": "images/sports-day/36-running.webp",
+    "tent": "images/survival-kit/01-tent.webp",
+    "axe": "images/survival-kit/02-axe.webp",
+    "torch": "images/survival-kit/03-torch.webp",
+    "compass": "images/survival-kit/04-compass.webp",
+    "rope": "images/survival-kit/05-rope.webp",
+    "fishing rod": "images/survival-kit/06-fishing-rod.webp",
+    "first-aid kit": "images/survival-kit/07-first-aid-kit.webp",
+    "first aid kit": "images/survival-kit/07-first-aid-kit.webp",
+    "water bottle": "images/survival-kit/08-water-bottle.webp",
+    "knife": "images/survival-kit/09-knife.webp",
+    "map": "images/survival-kit/10-map.webp",
+    "campfire": "images/survival-kit/11-campfire.webp",
+    "canned food": "images/survival-kit/12-canned-food.webp",
+    "radio": "images/survival-kit/13-radio.webp",
+    "batteries": "images/survival-kit/14-batteries.webp",
+    "sunglasses": "images/survival-kit/15-sunglasses.webp",
+    "umbrella": "images/survival-kit/16-umbrella.webp",
+    "hammer": "images/survival-kit/17-hammer.webp",
+    "saw": "images/survival-kit/18-saw.webp",
+    "ladder": "images/survival-kit/19-ladder.webp",
+    "toolbox": "images/survival-kit/20-toolbox.webp",
+    "canoe": "images/survival-kit/21-canoe.webp",
+    "life ring": "images/survival-kit/22-life-ring.webp",
+    "magnifying glass": "images/survival-kit/23-magnifying-glass.webp",
+    "satellite phone": "images/survival-kit/24-satellite-phone.webp",
+    "pickaxe": "images/survival-kit/25-pickaxe.webp",
+    "bow and arrow": "images/survival-kit/26-bow-and-arrow.webp",
+    "guitar": "images/survival-kit/27-guitar.webp",
+    "books": "images/survival-kit/28-books.webp",
+    "coffee": "images/survival-kit/29-coffee.webp",
+    "sewing kit": "images/survival-kit/30-sewing-kit.webp",
+    "diving mask": "images/survival-kit/31-diving-mask.webp",
+    "lantern": "images/survival-kit/32-lantern.webp",
+    "soap": "images/survival-kit/33-soap.webp",
+    "teddy bear": "images/survival-kit/34-teddy-bear.webp",
+    "parachute": "images/survival-kit/35-parachute.webp",
+    "hourglass": "images/survival-kit/36-hourglass.webp",
     "darth vader": "images/villains/03-darth-vader.jpg",
     "voldemort": "images/villains/04-voldemort.jpg",
     "ultron": "images/villains/06-ultron.jpg",
@@ -525,6 +720,66 @@
       {
         "name": "Aquarium wall",
         "url": "images/dream-house/20-aquarium-wall.webp"
+      },
+      {
+        "name": "Helipad",
+        "url": "images/dream-house/21-helipad.webp"
+      },
+      {
+        "name": "Observatory",
+        "url": "images/dream-house/22-observatory.webp"
+      },
+      {
+        "name": "Boat dock",
+        "url": "images/dream-house/23-boat-dock.webp"
+      },
+      {
+        "name": "Arcade",
+        "url": "images/dream-house/24-arcade.webp"
+      },
+      {
+        "name": "Ski lift",
+        "url": "images/dream-house/25-ski-lift.webp"
+      },
+      {
+        "name": "Private beach",
+        "url": "images/dream-house/26-private-beach.webp"
+      },
+      {
+        "name": "Vineyard",
+        "url": "images/dream-house/27-vineyard.webp"
+      },
+      {
+        "name": "Podcast studio",
+        "url": "images/dream-house/28-podcast-studio.webp"
+      },
+      {
+        "name": "Go-kart track",
+        "url": "images/dream-house/29-go-kart-track.webp"
+      },
+      {
+        "name": "Climbing wall",
+        "url": "images/dream-house/30-climbing-wall.webp"
+      },
+      {
+        "name": "Guest cottage",
+        "url": "images/dream-house/31-guest-cottage.webp"
+      },
+      {
+        "name": "Chef's kitchen",
+        "url": "images/dream-house/32-chefs-kitchen.webp"
+      },
+      {
+        "name": "Home spa",
+        "url": "images/dream-house/33-home-spa.webp"
+      },
+      {
+        "name": "Panic room",
+        "url": "images/dream-house/34-panic-room.webp"
+      },
+      {
+        "name": "Indoor waterfall",
+        "url": "images/dream-house/35-indoor-waterfall.webp"
       }
     ],
     "food-draft": [
@@ -607,6 +862,46 @@
       {
         "name": "Chocolate cake",
         "url": "images/food-draft/20-chocolate-cake.webp"
+      },
+      {
+        "name": "Hot pot",
+        "url": "images/food-draft/21-hot-pot.webp"
+      },
+      {
+        "name": "Paella",
+        "url": "images/food-draft/22-paella.webp"
+      },
+      {
+        "name": "Falafel",
+        "url": "images/food-draft/23-falafel.webp"
+      },
+      {
+        "name": "Pho",
+        "url": "images/food-draft/24-pho.webp"
+      },
+      {
+        "name": "Kebab",
+        "url": "images/food-draft/25-kebab.webp"
+      },
+      {
+        "name": "Gyoza",
+        "url": "images/food-draft/26-gyoza.webp"
+      },
+      {
+        "name": "Lobster roll",
+        "url": "images/food-draft/27-lobster-roll.webp"
+      },
+      {
+        "name": "Poutine",
+        "url": "images/food-draft/28-poutine.webp"
+      },
+      {
+        "name": "Risotto",
+        "url": "images/food-draft/29-risotto.webp"
+      },
+      {
+        "name": "Bibimbap",
+        "url": "images/food-draft/30-bibimbap.webp"
       }
     ],
     "dream-holiday": [
@@ -855,6 +1150,152 @@
         "url": "images/avengers/20-rocket-raccoon.webp"
       }
     ],
+    "animal-kingdom": [
+      {
+        "name": "Lion",
+        "url": "images/animal-kingdom/01-lion.webp"
+      },
+      {
+        "name": "Tiger",
+        "url": "images/animal-kingdom/02-tiger.webp"
+      },
+      {
+        "name": "Elephant",
+        "url": "images/animal-kingdom/03-elephant.webp"
+      },
+      {
+        "name": "Gorilla",
+        "url": "images/animal-kingdom/04-gorilla.webp"
+      },
+      {
+        "name": "Wolf",
+        "url": "images/animal-kingdom/05-wolf.webp"
+      },
+      {
+        "name": "Grizzly bear",
+        "url": "images/animal-kingdom/06-grizzly-bear.webp"
+      },
+      {
+        "name": "Polar bear",
+        "url": "images/animal-kingdom/07-polar-bear.webp"
+      },
+      {
+        "name": "Leopard",
+        "url": "images/animal-kingdom/08-leopard.webp"
+      },
+      {
+        "name": "Giraffe",
+        "url": "images/animal-kingdom/09-giraffe.webp"
+      },
+      {
+        "name": "Zebra",
+        "url": "images/animal-kingdom/10-zebra.webp"
+      },
+      {
+        "name": "Rhino",
+        "url": "images/animal-kingdom/11-rhino.webp"
+      },
+      {
+        "name": "Hippo",
+        "url": "images/animal-kingdom/12-hippo.webp"
+      },
+      {
+        "name": "Kangaroo",
+        "url": "images/animal-kingdom/13-kangaroo.webp"
+      },
+      {
+        "name": "Koala",
+        "url": "images/animal-kingdom/14-koala.webp"
+      },
+      {
+        "name": "Panda",
+        "url": "images/animal-kingdom/15-panda.webp"
+      },
+      {
+        "name": "Eagle",
+        "url": "images/animal-kingdom/16-eagle.webp"
+      },
+      {
+        "name": "Owl",
+        "url": "images/animal-kingdom/17-owl.webp"
+      },
+      {
+        "name": "Parrot",
+        "url": "images/animal-kingdom/18-parrot.webp"
+      },
+      {
+        "name": "Peacock",
+        "url": "images/animal-kingdom/19-peacock.webp"
+      },
+      {
+        "name": "Flamingo",
+        "url": "images/animal-kingdom/20-flamingo.webp"
+      },
+      {
+        "name": "Penguin",
+        "url": "images/animal-kingdom/21-penguin.webp"
+      },
+      {
+        "name": "Dolphin",
+        "url": "images/animal-kingdom/22-dolphin.webp"
+      },
+      {
+        "name": "Shark",
+        "url": "images/animal-kingdom/23-shark.webp"
+      },
+      {
+        "name": "Blue whale",
+        "url": "images/animal-kingdom/24-blue-whale.webp"
+      },
+      {
+        "name": "Octopus",
+        "url": "images/animal-kingdom/25-octopus.webp"
+      },
+      {
+        "name": "Crocodile",
+        "url": "images/animal-kingdom/26-crocodile.webp"
+      },
+      {
+        "name": "Cobra",
+        "url": "images/animal-kingdom/27-cobra.webp"
+      },
+      {
+        "name": "Sea turtle",
+        "url": "images/animal-kingdom/28-sea-turtle.webp"
+      },
+      {
+        "name": "Red fox",
+        "url": "images/animal-kingdom/29-red-fox.webp"
+      },
+      {
+        "name": "Sloth",
+        "url": "images/animal-kingdom/30-sloth.webp"
+      },
+      {
+        "name": "Otter",
+        "url": "images/animal-kingdom/31-otter.webp"
+      },
+      {
+        "name": "Orangutan",
+        "url": "images/animal-kingdom/32-orangutan.webp"
+      },
+      {
+        "name": "Bison",
+        "url": "images/animal-kingdom/33-bison.webp"
+      },
+      {
+        "name": "Camel",
+        "url": "images/animal-kingdom/34-camel.webp"
+      },
+      {
+        "name": "Wild horse",
+        "url": "images/animal-kingdom/35-wild-horse.webp"
+      },
+      {
+        "name": "Moose",
+        "url": "images/animal-kingdom/36-moose.webp"
+      }
+    ],
     "cartoon-characters": [
       {
         "name": "Mickey Mouse",
@@ -1017,6 +1458,38 @@
       {
         "name": "Time Belt",
         "url": "images/doraemon-gadgets/20-time-belt.jpg"
+      },
+      {
+        "name": "Speed Shoes",
+        "url": "images/doraemon-gadgets/21-speed-shoes.webp"
+      },
+      {
+        "name": "Ghost Lamp",
+        "url": "images/doraemon-gadgets/22-ghost-lamp.webp"
+      },
+      {
+        "name": "Shadow Scissors",
+        "url": "images/doraemon-gadgets/23-shadow-scissors.webp"
+      },
+      {
+        "name": "Mirror World",
+        "url": "images/doraemon-gadgets/24-mirror-world.webp"
+      },
+      {
+        "name": "Gourmet Tablecloth",
+        "url": "images/doraemon-gadgets/25-gourmet-tablecloth.webp"
+      },
+      {
+        "name": "Mood-Maker Orchestra",
+        "url": "images/doraemon-gadgets/26-mood-maker-orchestra.webp"
+      },
+      {
+        "name": "Doctor Bag",
+        "url": "images/doraemon-gadgets/27-doctor-bag.webp"
+      },
+      {
+        "name": "Reality Pillow",
+        "url": "images/doraemon-gadgets/28-reality-pillow.webp"
       }
     ],
     "football-players": [
@@ -1651,6 +2124,152 @@
         "url": "images/movies/20-your-name.webp"
       }
     ],
+    "party-planner": [
+      {
+        "name": "Disco ball",
+        "url": "images/party-planner/01-disco-ball.webp"
+      },
+      {
+        "name": "Fireworks",
+        "url": "images/party-planner/02-fireworks.webp"
+      },
+      {
+        "name": "Sparklers",
+        "url": "images/party-planner/03-sparklers.webp"
+      },
+      {
+        "name": "Party poppers",
+        "url": "images/party-planner/04-party-poppers.webp"
+      },
+      {
+        "name": "Confetti",
+        "url": "images/party-planner/05-confetti.webp"
+      },
+      {
+        "name": "Balloons",
+        "url": "images/party-planner/06-balloons.webp"
+      },
+      {
+        "name": "Birthday cake",
+        "url": "images/party-planner/07-birthday-cake.webp"
+      },
+      {
+        "name": "Piñata",
+        "url": "images/party-planner/08-pinata.webp"
+      },
+      {
+        "name": "Karaoke",
+        "url": "images/party-planner/09-karaoke.webp"
+      },
+      {
+        "name": "Live band",
+        "url": "images/party-planner/10-live-band.webp"
+      },
+      {
+        "name": "Drummer",
+        "url": "images/party-planner/11-drummer.webp"
+      },
+      {
+        "name": "Saxophone solo",
+        "url": "images/party-planner/12-saxophone-solo.webp"
+      },
+      {
+        "name": "Violinist",
+        "url": "images/party-planner/13-violinist.webp"
+      },
+      {
+        "name": "Trumpet fanfare",
+        "url": "images/party-planner/14-trumpet-fanfare.webp"
+      },
+      {
+        "name": "Grand piano",
+        "url": "images/party-planner/15-grand-piano.webp"
+      },
+      {
+        "name": "DJ",
+        "url": "images/party-planner/16-dj.webp"
+      },
+      {
+        "name": "Video games",
+        "url": "images/party-planner/17-video-games.webp"
+      },
+      {
+        "name": "Pizza party",
+        "url": "images/party-planner/18-pizza-party.webp"
+      },
+      {
+        "name": "Popcorn",
+        "url": "images/party-planner/19-popcorn.webp"
+      },
+      {
+        "name": "Mocktails",
+        "url": "images/party-planner/20-mocktails.webp"
+      },
+      {
+        "name": "Bubble tea",
+        "url": "images/party-planner/21-bubble-tea.webp"
+      },
+      {
+        "name": "Ice cream bar",
+        "url": "images/party-planner/22-ice-cream-bar.webp"
+      },
+      {
+        "name": "Doughnut tower",
+        "url": "images/party-planner/23-doughnut-tower.webp"
+      },
+      {
+        "name": "Cupcakes",
+        "url": "images/party-planner/24-cupcakes.webp"
+      },
+      {
+        "name": "Candy table",
+        "url": "images/party-planner/25-candy-table.webp"
+      },
+      {
+        "name": "Magician",
+        "url": "images/party-planner/26-magician.webp"
+      },
+      {
+        "name": "Juggler",
+        "url": "images/party-planner/27-juggler.webp"
+      },
+      {
+        "name": "Clown",
+        "url": "images/party-planner/28-clown.webp"
+      },
+      {
+        "name": "Circus tent",
+        "url": "images/party-planner/29-circus-tent.webp"
+      },
+      {
+        "name": "Ferris wheel",
+        "url": "images/party-planner/30-ferris-wheel.webp"
+      },
+      {
+        "name": "Roller coaster",
+        "url": "images/party-planner/31-roller-coaster.webp"
+      },
+      {
+        "name": "Carousel",
+        "url": "images/party-planner/32-carousel.webp"
+      },
+      {
+        "name": "Board games",
+        "url": "images/party-planner/33-board-games.webp"
+      },
+      {
+        "name": "Photo booth",
+        "url": "images/party-planner/34-photo-booth.webp"
+      },
+      {
+        "name": "Party bags",
+        "url": "images/party-planner/35-party-bags.webp"
+      },
+      {
+        "name": "Fancy dress",
+        "url": "images/party-planner/36-fancy-dress.webp"
+      }
+    ],
     "pokemon": [
       {
         "name": "Pikachu",
@@ -1813,6 +2432,350 @@
       {
         "name": "Immortality",
         "url": "images/powers/20-immortality.jpg"
+      },
+      {
+        "name": "Precognition",
+        "url": "images/powers/21-precognition.webp"
+      },
+      {
+        "name": "Magnetokinesis",
+        "url": "images/powers/22-magnetokinesis.webp"
+      },
+      {
+        "name": "Sonic Scream",
+        "url": "images/powers/23-sonic-scream.webp"
+      },
+      {
+        "name": "Energy Absorption",
+        "url": "images/powers/24-energy-absorption.webp"
+      },
+      {
+        "name": "Mind Control",
+        "url": "images/powers/25-mind-control.webp"
+      },
+      {
+        "name": "Earth Bending",
+        "url": "images/powers/26-earth-bending.webp"
+      },
+      {
+        "name": "Technopathy",
+        "url": "images/powers/27-technopathy.webp"
+      },
+      {
+        "name": "Ice Powers",
+        "url": "images/powers/28-ice-powers.webp"
+      },
+      {
+        "name": "Shadow Clones",
+        "url": "images/powers/29-shadow-clones.webp"
+      },
+      {
+        "name": "Reality Warping",
+        "url": "images/powers/30-reality-warping.webp"
+      },
+      {
+        "name": "Intangibility",
+        "url": "images/powers/31-intangibility.webp"
+      },
+      {
+        "name": "Portal Creation",
+        "url": "images/powers/32-portal-creation.webp"
+      },
+      {
+        "name": "Gravity Control",
+        "url": "images/powers/33-gravity-control.webp"
+      }
+    ],
+    "sports-day": [
+      {
+        "name": "Football",
+        "url": "images/sports-day/01-football.webp"
+      },
+      {
+        "name": "Basketball",
+        "url": "images/sports-day/02-basketball.webp"
+      },
+      {
+        "name": "American football",
+        "url": "images/sports-day/03-american-football.webp"
+      },
+      {
+        "name": "Baseball",
+        "url": "images/sports-day/04-baseball.webp"
+      },
+      {
+        "name": "Tennis",
+        "url": "images/sports-day/05-tennis.webp"
+      },
+      {
+        "name": "Badminton",
+        "url": "images/sports-day/06-badminton.webp"
+      },
+      {
+        "name": "Cricket",
+        "url": "images/sports-day/07-cricket.webp"
+      },
+      {
+        "name": "Ice hockey",
+        "url": "images/sports-day/08-ice-hockey.webp"
+      },
+      {
+        "name": "Field hockey",
+        "url": "images/sports-day/09-field-hockey.webp"
+      },
+      {
+        "name": "Table tennis",
+        "url": "images/sports-day/10-table-tennis.webp"
+      },
+      {
+        "name": "Volleyball",
+        "url": "images/sports-day/11-volleyball.webp"
+      },
+      {
+        "name": "Rugby",
+        "url": "images/sports-day/12-rugby.webp"
+      },
+      {
+        "name": "Golf",
+        "url": "images/sports-day/13-golf.webp"
+      },
+      {
+        "name": "Bowling",
+        "url": "images/sports-day/14-bowling.webp"
+      },
+      {
+        "name": "Boxing",
+        "url": "images/sports-day/15-boxing.webp"
+      },
+      {
+        "name": "Karate",
+        "url": "images/sports-day/16-karate.webp"
+      },
+      {
+        "name": "Fencing",
+        "url": "images/sports-day/17-fencing.webp"
+      },
+      {
+        "name": "Skiing",
+        "url": "images/sports-day/18-skiing.webp"
+      },
+      {
+        "name": "Snowboarding",
+        "url": "images/sports-day/19-snowboarding.webp"
+      },
+      {
+        "name": "Ice skating",
+        "url": "images/sports-day/20-ice-skating.webp"
+      },
+      {
+        "name": "Skateboarding",
+        "url": "images/sports-day/21-skateboarding.webp"
+      },
+      {
+        "name": "Surfing",
+        "url": "images/sports-day/22-surfing.webp"
+      },
+      {
+        "name": "Swimming",
+        "url": "images/sports-day/23-swimming.webp"
+      },
+      {
+        "name": "Cycling",
+        "url": "images/sports-day/24-cycling.webp"
+      },
+      {
+        "name": "Mountain biking",
+        "url": "images/sports-day/25-mountain-biking.webp"
+      },
+      {
+        "name": "Horse racing",
+        "url": "images/sports-day/26-horse-racing.webp"
+      },
+      {
+        "name": "Weightlifting",
+        "url": "images/sports-day/27-weightlifting.webp"
+      },
+      {
+        "name": "Wrestling",
+        "url": "images/sports-day/28-wrestling.webp"
+      },
+      {
+        "name": "Handball",
+        "url": "images/sports-day/29-handball.webp"
+      },
+      {
+        "name": "Water polo",
+        "url": "images/sports-day/30-water-polo.webp"
+      },
+      {
+        "name": "Curling",
+        "url": "images/sports-day/31-curling.webp"
+      },
+      {
+        "name": "Rock climbing",
+        "url": "images/sports-day/32-rock-climbing.webp"
+      },
+      {
+        "name": "Archery",
+        "url": "images/sports-day/33-archery.webp"
+      },
+      {
+        "name": "Darts",
+        "url": "images/sports-day/34-darts.webp"
+      },
+      {
+        "name": "Snooker",
+        "url": "images/sports-day/35-snooker.webp"
+      },
+      {
+        "name": "Running",
+        "url": "images/sports-day/36-running.webp"
+      }
+    ],
+    "survival-kit": [
+      {
+        "name": "Tent",
+        "url": "images/survival-kit/01-tent.webp"
+      },
+      {
+        "name": "Axe",
+        "url": "images/survival-kit/02-axe.webp"
+      },
+      {
+        "name": "Torch",
+        "url": "images/survival-kit/03-torch.webp"
+      },
+      {
+        "name": "Compass",
+        "url": "images/survival-kit/04-compass.webp"
+      },
+      {
+        "name": "Rope",
+        "url": "images/survival-kit/05-rope.webp"
+      },
+      {
+        "name": "Fishing rod",
+        "url": "images/survival-kit/06-fishing-rod.webp"
+      },
+      {
+        "name": "First-aid kit",
+        "url": "images/survival-kit/07-first-aid-kit.webp"
+      },
+      {
+        "name": "Water bottle",
+        "url": "images/survival-kit/08-water-bottle.webp"
+      },
+      {
+        "name": "Knife",
+        "url": "images/survival-kit/09-knife.webp"
+      },
+      {
+        "name": "Map",
+        "url": "images/survival-kit/10-map.webp"
+      },
+      {
+        "name": "Campfire",
+        "url": "images/survival-kit/11-campfire.webp"
+      },
+      {
+        "name": "Canned food",
+        "url": "images/survival-kit/12-canned-food.webp"
+      },
+      {
+        "name": "Radio",
+        "url": "images/survival-kit/13-radio.webp"
+      },
+      {
+        "name": "Batteries",
+        "url": "images/survival-kit/14-batteries.webp"
+      },
+      {
+        "name": "Sunglasses",
+        "url": "images/survival-kit/15-sunglasses.webp"
+      },
+      {
+        "name": "Umbrella",
+        "url": "images/survival-kit/16-umbrella.webp"
+      },
+      {
+        "name": "Hammer",
+        "url": "images/survival-kit/17-hammer.webp"
+      },
+      {
+        "name": "Saw",
+        "url": "images/survival-kit/18-saw.webp"
+      },
+      {
+        "name": "Ladder",
+        "url": "images/survival-kit/19-ladder.webp"
+      },
+      {
+        "name": "Toolbox",
+        "url": "images/survival-kit/20-toolbox.webp"
+      },
+      {
+        "name": "Canoe",
+        "url": "images/survival-kit/21-canoe.webp"
+      },
+      {
+        "name": "Life ring",
+        "url": "images/survival-kit/22-life-ring.webp"
+      },
+      {
+        "name": "Magnifying glass",
+        "url": "images/survival-kit/23-magnifying-glass.webp"
+      },
+      {
+        "name": "Satellite phone",
+        "url": "images/survival-kit/24-satellite-phone.webp"
+      },
+      {
+        "name": "Pickaxe",
+        "url": "images/survival-kit/25-pickaxe.webp"
+      },
+      {
+        "name": "Bow and arrow",
+        "url": "images/survival-kit/26-bow-and-arrow.webp"
+      },
+      {
+        "name": "Guitar",
+        "url": "images/survival-kit/27-guitar.webp"
+      },
+      {
+        "name": "Books",
+        "url": "images/survival-kit/28-books.webp"
+      },
+      {
+        "name": "Coffee",
+        "url": "images/survival-kit/29-coffee.webp"
+      },
+      {
+        "name": "Sewing kit",
+        "url": "images/survival-kit/30-sewing-kit.webp"
+      },
+      {
+        "name": "Diving mask",
+        "url": "images/survival-kit/31-diving-mask.webp"
+      },
+      {
+        "name": "Lantern",
+        "url": "images/survival-kit/32-lantern.webp"
+      },
+      {
+        "name": "Soap",
+        "url": "images/survival-kit/33-soap.webp"
+      },
+      {
+        "name": "Teddy bear",
+        "url": "images/survival-kit/34-teddy-bear.webp"
+      },
+      {
+        "name": "Parachute",
+        "url": "images/survival-kit/35-parachute.webp"
+      },
+      {
+        "name": "Hourglass",
+        "url": "images/survival-kit/36-hourglass.webp"
       }
     ],
     "villains": [
