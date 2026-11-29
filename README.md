@@ -49,5 +49,10 @@ The 80 photos from `auction-draft-images.zip` are served locally as optimized We
 $20 and 4 slots per player, 3 to 8 players, bidding opens at $1 in turn order (bid or pass, pass = out for that lot),
 you cannot bid more than your money minus $1 per other empty slot, full lineups sit out, leftovers fill empty slots free,
 secret vote (no self-vote), 3 points for most votes (ties share), 1 for second, multi-round leaderboard.
+Football players: 14 picks (XI + 3 bench) and $120. The auction runs in three rounds, in this order:
+Legends, Superstars, then Squad players (lists in `footballStages` in `shared/catalog.json`).
+Each round opens with a 10-second look at its pool (the host can start bidding early), and the pool panel
+shows every round's players as sold, yours, on the block or still to come. Managers can switch between
+8 formations any time until the votes are counted; players are re-seated in their best positions.
 Edge cases: disconnected players auto-pass once their reconnect grace runs out and can rejoin (same browser tab), host can skip a turn,
 host passes to the next player if the host leaves, lots nobody bids on go to the leftover pile.

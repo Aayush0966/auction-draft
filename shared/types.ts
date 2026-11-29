@@ -18,6 +18,20 @@ export interface PubPlayer {
   passed: boolean;
 }
 
+export interface AuctionPoolItem {
+  name: string;
+  status: 'sold' | 'unsold' | 'live' | 'upcoming';
+  price: number;
+  mine: boolean;
+}
+
+export interface AuctionRound {
+  key: string;
+  name: string;
+  blurb: string;
+  pool: AuctionPoolItem[];
+}
+
 export interface View {
   pid: string;
   code: string;
@@ -32,6 +46,12 @@ export interface View {
   slots: number;
   budget: number;
   lot: { n: number; of: number; name: string } | null;
+  /** Football: the auction's rounds (legends, superstars, squad players) with each round's pool. */
+  auctionRounds?: AuctionRound[] | null;
+  /** Index into auctionRounds of the round being auctioned now, or -1. */
+  auctionRound?: number;
+  /** Set while a new round's pool is on show before bidding opens. */
+  roundIntro?: { round: number; remainingMs: number; durationMs: number } | null;
   bid: number;
   lead: number;
   turn: number;

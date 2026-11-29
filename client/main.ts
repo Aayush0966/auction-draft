@@ -1,10 +1,11 @@
-import type { View } from '../shared/types';
+import type { AuctionPoolItem, AuctionRound, View } from '../shared/types';
 import {
   BENCH_COUNT,
   DEFAULT_FORMATION,
   FOOTBALL_BUDGET,
   FOOTBALL_SQUAD_SIZE,
   FORMATION_NAMES,
+  arrangeForFormation,
   XI_COUNT,
   footballMeta,
   getFormationNodes,
@@ -62,6 +63,9 @@ let lastLotKey = '';
 let selectedPitchIdx = -1;
 let draggingPitchIdx = -1;
 let compareIdx = -1;
+// Which auction round's pool is open in the pool panel (-1 follows the live round).
+let poolTab = -1;
+let lastAuctionRound = -1;
 
 function extractRoomCode(raw: string): string {
   const s = raw.trim();
@@ -673,7 +677,9 @@ function renderPitch(opts: PitchRenderOpts) {
           : `<span class="fc-drag-hint">${
               selectedPitchIdx >= 0
                 ? 'Tap any pitch or bench slot to swap (tap again to cancel).'
-                : 'Drag cards between XI & Bench · click +$ to sell back 50%.'
+                : canSell
+                  ? 'Drag cards between XI & Bench · click +$ to sell back 50%.'
+                  : 'Drag or tap cards to swap them between the XI and the bench.'
             }</span>`
       }</div>`
     : '';
@@ -940,6 +946,70 @@ function footballBidderStrip(v: View, order: number[], labels: string[]) {
     .join('')}</div></div>`;
 }
 
+const POOL_STATUS: Record<string, string> = { sold: 'Sold', unsold: 'Unsold', live: 'On the block', upcoming: 'Up next' };
+
+function poolCard(item: AuctionPoolItem, theme: string, next: boolean, lotNo: number) {
+  const meta = footballMeta(item.name);
+  const photo = photoFor(item.name, theme);
+  const label =
+    item.status === 'sold'
+      ? item.mine ? `Yours · $${item.price}` : `Sold · $${item.price}`
+      : next ? 'Next' : item.status === 'upcoming' ? `Lot ${lotNo}` : POOL_STATUS[item.status];
+  return `<li class="pool-card ${item.status}${item.mine ? ' mine' : ''}${next ? ' next' : ''}">
+    <span class="pool-face">${photo ? `<img src="./${esc(photo)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(shortCardName(item.name).slice(0, 2).toUpperCase())}</b>`}</span>
+    <span class="pool-info"><b>${esc(item.name)}</b><small>${esc(meta.pos)} · OVR ${meta.ovr}</small></span>
+    <span class="pool-st">${label}</span>
+  </li>`;
+}
+
+function poolList(round: AuctionRound, theme: string) {
+  const liveNow = round.pool.some(y => y.status === 'live');
+  const nextIdx = round.pool.findIndex(x => x.status === 'upcoming');
+  return `<ul class="pool-grid">${round.pool.map((x, k) => poolCard(x, theme, k === nextIdx && !liveNow, k + 1)).join('')}</ul>`;
+}
+
+/** The football auction's round-by-round pool, with a tab per round. */
+function poolPanel(v: View) {
+  const rounds = v.auctionRounds || [];
+  if (!rounds.length) return '';
+  const live = v.auctionRound ?? -1;
+  const k = poolTab >= 0 && poolTab < rounds.length ? poolTab : Math.max(0, live);
+  const round = rounds[k];
+  const sold = round.pool.filter(x => x.status === 'sold').length;
+  const left = round.pool.filter(x => x.status === 'upcoming' || x.status === 'live').length;
+  const tabs = rounds
+    .map((r, i) => `<button type="button" class="chip sm-chip" data-a="pool-tab" data-v="${i}" aria-pressed="${i === k}">${i + 1}. ${esc(r.name)}${i === live ? ' · now' : ''}</button>`)
+    .join('');
+  return `<section class="pool-panel" aria-label="Auction round pools">
+    <div class="pool-head"><h3>Round pool</h3><div class="pool-tabs">${tabs}</div></div>
+    <p class="mute pool-sum">${esc(round.blurb)} · ${round.pool.length} players · ${left} still to go · ${sold} sold</p>
+    ${poolList(round, v.theme)}
+  </section>`;
+}
+
+/** Shown when a new auction round starts: its whole pool, before bidding opens. */
+function roundIntro(v: View) {
+  const rounds = v.auctionRounds || [];
+  const info = v.roundIntro!;
+  const round = rounds[info.round];
+  if (!round) return '';
+  const secs = Math.max(0, Math.ceil(info.remainingMs / 1000));
+  const pct = Math.max(0, Math.min(100, (info.remainingMs / info.durationMs) * 100));
+  const h = v.you === v.host;
+  const starting = pendingBtn === 'next-btn';
+  const startBtn = h
+    ? `<button class="btn${starting ? ' busy' : ''}" id="next-btn" data-a="next" ${starting ? 'disabled' : ''}>${starting ? 'Starting…' : 'Start bidding now'}</button>`
+    : '';
+  return `<section class="round-intro" aria-live="polite">
+    <p class="ri-kicker">Round ${info.round + 1} of ${rounds.length}</p>
+    <h2>${esc(round.name)}</h2>
+    <p class="mute">${esc(round.blurb)} · ${round.pool.length} players up for auction</p>
+    <div class="ri-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="ri-go"><span>Bidding opens in ${secs}s</span>${startBtn}</div>
+    ${poolList(round, v.theme)}
+  </section>`;
+}
+
 function auction(v: View) {
   const l = v.lot!;
   const w = v.sold ? v.sold.w : -1;
@@ -1009,8 +1079,20 @@ function auction(v: View) {
       ? `<span class="tag">${esc(v.theme)} · ${fMeta.pos} · OVR ${fMeta.ovr}${fMeta.tier === 1 ? ' · Top Star' : ''}</span>`
       : `<span class="tag">${esc(v.theme)} · Round ${v.round}</span>`;
 
-  const topControls = `<span class="round-pill">Round ${v.round}/${v.rounds} · Lot ${String(l.n).padStart(2, '0')}/${l.of}</span>${
-    h && !v.sold
+  const rounds = football ? v.auctionRounds || [] : [];
+  const liveRound = v.auctionRound ?? -1;
+  if (liveRound !== lastAuctionRound) {
+    lastAuctionRound = liveRound;
+    poolTab = -1;
+  }
+  const curRound = liveRound >= 0 ? rounds[liveRound] : null;
+  const lotInRound = curRound ? curRound.pool.findIndex(x => x.name === l.name) + 1 : 0;
+  const gamePill = v.rounds > 1 ? `<span class="round-pill">Game ${v.round}/${v.rounds}</span>` : '';
+  const lotPill = curRound
+    ? `<span class="round-pill">Round ${liveRound + 1}/${rounds.length} · ${esc(curRound.name)} · Lot ${lotInRound}/${curRound.pool.length}</span>${gamePill}`
+    : `<span class="round-pill">Round ${v.round}/${v.rounds} · Lot ${String(l.n).padStart(2, '0')}/${l.of}</span>`;
+  const topControls = `${lotPill}${
+    h && !v.sold && !v.roundIntro
       ? `<button class="btn ghost sm${skipping ? ' busy' : ''}" id="skip-btn" data-a="skip" ${skipping ? 'disabled' : ''}>${skipping ? 'Skipping…' : 'Skip turn'}</button>`
       : ''
   }<button class="btn ghost sm" id="help-btn" data-a="help">Rules</button><button class="btn ghost sm" id="leave-btn" data-a="ask-leave">Leave</button>`;
@@ -1021,12 +1103,16 @@ function auction(v: View) {
   if (football) {
     const me = P[v.you];
     const sellBlocked = !v.sold && v.lead === v.you;
+    const bidArea = v.roundIntro
+      ? roundIntro(v)
+      : `${heroBox}
+        ${buildBidConsole(v, labels)}
+        ${footballBidderStrip(v, order, labels)}
+        ${poolPanel(v)}`;
     return `<div class="wrap fc-wrap">${bar(topControls)}
     <div class="fc-stage">
       <div class="fc-bid-col">
-        ${heroBox}
-        ${buildBidConsole(v, labels)}
-        ${footballBidderStrip(v, order, labels)}
+        ${bidArea}
       </div>
       <div class="fc-pitch-col">
         ${
@@ -1129,6 +1215,7 @@ function vote(v: View) {
               ${renderPitch({
                 player: me,
                 theme: v.theme,
+                interactive: true,
                 title: `Your Starting XI ($${me.money} left)`,
               })}
             </div>
@@ -1429,7 +1516,11 @@ document.addEventListener('click', e => {
     if (!updateControlsInPlace()) draw();
   } else if (a === 'formation' && V && raw) {
     const me = V.players[V.you];
-    if (me) me.formation = raw;
+    if (me) {
+      me.formation = raw;
+      if (me.slots.length) me.pitch = arrangeForFormation(me.pitch, me.slots, raw, FOOTBALL_SQUAD_SIZE);
+    }
+    selectedPitchIdx = -1;
     mutEpoch++;
     draw(true);
     send({ t: 'formation', v: raw });
@@ -1452,6 +1543,9 @@ document.addEventListener('click', e => {
     } else {
       performPitchSwap(selectedPitchIdx, n);
     }
+  } else if (a === 'pool-tab' && !isNaN(n)) {
+    poolTab = n;
+    draw(true);
   } else if (a === 'compare' && !isNaN(n)) {
     compareIdx = n;
     draw(true);
