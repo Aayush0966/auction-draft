@@ -4,11 +4,17 @@ Real-time multiplayer party game. Runs **directly on Vercel** (serverless + poll
 
 ## Deploy to Vercel (the normal way)
 
-1. Import this repo in Vercel — no build settings to change (`vercel.json` is empty on purpose; the client bundle `public/app.js` is committed ready-built, and the API is plain serverless functions in `api/`).
-2. In the Vercel project, open the **Storage** tab and add an **Upstash Redis** database. Vercel sets `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` automatically — the game needs them so rooms survive across serverless instances (see `.env.example`).
+1. Import this repo in Vercel — no build settings to change (`vercel.json` configures cache headers; the client bundle `public/app.js` is committed ready-built, and the API is plain serverless functions in `api/`).
+2. Configure the existing Vercel project to use the **same Upstash Redis database as the other party games**. Set the server-only pair `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or the Vercel fallback pair `KV_REST_API_URL` and `KV_REST_API_TOKEN` (see `.env.example`). Do not provision an extra database for this game.
 3. Deploy. Done.
 
-How it works on Vercel: there is no long-lived server. Rooms are JSON in Redis (`lib/store.js`), the game engine is `lib/game.js`, and every timed behaviour from the old WebSocket server (sold-lot delay, reconnect grace) is a lazy deadline checked on each request (`step()` in `lib/game.js`). Clients poll `GET /api/game?code&pid` once a second — that poll is also the presence heartbeat. With no Redis env the store falls back to in-memory, which is **local-only**.
+How it works on Vercel: there is no long-lived server. Rooms are JSON in Redis (`lib/store.js`), the game engine is `lib/game.js`, and every timed behaviour from the old WebSocket server (sold-lot delay, reconnect grace) is a lazy deadline checked on each request (`step()` in `lib/game.js`). Clients poll `GET /api/game?code&pid` every two seconds during active play, or every four seconds in the lobby and on score screens. The poll also updates presence. Hidden tabs pause; the final screen polls slowly so guests can see the host start a rematch. With no Redis env the store falls back to in-memory, which is **local-only**.
+
+Rooms use `ad:room:<code>` and expire six hours after creation or the last write. Redis writes use a short per-room lease and only the current lease-holder can commit. Redis is never called from the browser.
+
+The shared Upstash Free database has a [500,000-command monthly quota, 250 MB storage and 10 GB monthly bandwidth](https://upstash.com/pricing/redis). It's [archived after at least 30 days of inactivity](https://upstash.com/docs/redis/help/faq); one request every few weeks keeps it active.
+
+Optional environment variables for the AI judge: `GROQ_API_KEY`, `GEMINI_API_KEY`, `CEREBRAS_API_KEY` or `OPENROUTER_API_KEY`, with optional `AI_PROVIDER` and `GROQ_MODEL`, `GEMINI_MODEL`, `CEREBRAS_MODEL` or `OPENROUTER_MODEL` overrides. If absent, or if `AI_JUDGE_DISABLE=1`, the existing built-in judge is used. `PORT` only controls the local Node server.
 
 ## Run locally
 
@@ -16,6 +22,7 @@ How it works on Vercel: there is no long-lived server. Rooms are JSON in Redis (
 npm install
 npm start          # node server.js — serves the game + API at http://localhost:3000
 npm test           # end-to-end HTTP test against a scratch server
+npm run test:redis # same game flow plus lock/TTL checks on disposable Redis (requires redis-server and redis-cli)
 npm run check      # type-check the TypeScript sources
 npm run build      # rebuild public/app.js from client/ (commit the result)
 ```
