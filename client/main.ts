@@ -52,6 +52,9 @@ let lastPhase = '';
 let tt = 0;
 let pollTimer = 0;
 let pollInFlight = false;
+let lastPollAt = -Infinity;
+const ACTIVE_POLL_MS = 2000;
+const QUIET_POLL_MS = 4000;
 let isDisconnected = false;
 let copyFeedback: 'link' | 'code' | '' = '';
 let copyFeedbackTimer = 0;
@@ -382,6 +385,10 @@ function handleView(m: any, fromMutation = false) {
       ? 'Your bid! · Auction Draft'
       : `Room ${m.code} · Auction Draft`;
   draw();
+  if (fromMutation) {
+    lastPollAt = performance.now();
+    stopPolling();
+  }
   startPolling();
 }
 
@@ -410,14 +417,15 @@ async function rejoinSavedSession(s: SavedSession) {
 }
 
 async function poll() {
-  if (pollInFlight) return;
-  const s = getTabSession() || initialSession;
+  if (pollInFlight || document.hidden) return;
+  const s = getTabSession() || (pendingRejoin ? initialSession : null);
   if (!s) {
     stopPolling();
     return;
   }
   markTabAlive(s.pid);
   pollInFlight = true;
+  lastPollAt = performance.now();
   const epoch = mutEpoch;
   try {
     const res = await fetch(`./api/game?code=${encodeURIComponent(s.code)}&pid=${encodeURIComponent(s.pid)}`, {
@@ -434,13 +442,24 @@ async function poll() {
     notePollFailure();
   } finally {
     pollInFlight = false;
+    startPolling();
   }
 }
 
-function startPolling() {
-  if (pollTimer) return;
+function pollInterval() {
+  return V?.phase === 'auction' || V?.phase === 'vote' || V?.phase === 'reveal'
+    ? ACTIVE_POLL_MS : QUIET_POLL_MS;
+}
+
+function startPolling(immediate = false) {
+  if (pollTimer || pollInFlight || document.hidden || (!V && !pendingRejoin)) return;
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
-  pollTimer = window.setInterval(() => void poll(), 900);
+  const timeSincePoll = performance.now() - lastPollAt;
+  const delay = immediate ? ACTIVE_POLL_MS : pollInterval();
+  pollTimer = window.setTimeout(() => {
+    pollTimer = 0;
+    void poll();
+  }, Math.max(0, delay - timeSincePoll));
 }
 
 function stopPolling() {
@@ -452,8 +471,8 @@ function pollNow() {
   const s = getTabSession() || (pendingRejoin ? initialSession : null);
   if (s) {
     markTabAlive(s.pid);
-    startPolling();
-    void poll();
+    stopPolling();
+    startPolling(true);
   }
 }
 
@@ -1744,6 +1763,7 @@ window.addEventListener('pagehide', releaseAliveLock);
 window.addEventListener('beforeunload', releaseAliveLock);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') pollNow();
+  else stopPolling();
 });
 
 draw(true);
