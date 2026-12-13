@@ -637,7 +637,8 @@
     "keshav maharaj": "https://cms.sabcsport.com/storage/images/keshav-maharaj-profile_1600x900.webp",
     "taskin ahmed": "https://images.gujaratimidday.com/Image_GMD/images/2025/mar/Taskin-ahmed_d.jpg",
     "najmul hossain shanto": "https://media.cricketwinner.com/media/2025/06/Bangladeshs-captain-Najmul-Hossain-Shanto-celebrates-his-century-during-the-first-day-of-the-first-cricket-test-match-between-Sri-Lanka-and-Bangladesh-in-Galle-Sri-Lanka.webp",
-    "ibrahim zadran": "https://www.igamingkeeda.com/wp-content/uploads/al_opt_content/IMAGE/www.igamingkeeda.com/wp-content/uploads/2025/02/Ibrahim-Zadran.jpg.bv.webp"
+    "ibrahim zadran": "https://www.igamingkeeda.com/wp-content/uploads/al_opt_content/IMAGE/www.igamingkeeda.com/wp-content/uploads/2025/02/Ibrahim-Zadran.jpg.bv.webp",
+    "roshan kaami": "images/villains/21-roshan-kaami.svg"
   },
   "byFolder": {
     "dream-house": [
@@ -2858,6 +2859,10 @@
       {
         "name": "Scar",
         "url": "images/villains/20-scar.jpg"
+      },
+      {
+        "name": "Roshan Kaami",
+        "url": "images/villains/21-roshan-kaami.svg"
       }
     ],
     "cricket-players": [
