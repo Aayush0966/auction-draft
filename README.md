@@ -27,6 +27,8 @@ npm run check      # type-check the TypeScript sources
 npm run build      # rebuild public/app.js from client/ (commit the result)
 ```
 
+During the auction, press `B` to bid and `P` to pass. On phones the lobby has a Share button for the invite link.
+
 Open the URL on each phone or browser. One player creates a room, the others join with the 4-letter code.
 `PORT=8080 npm start` changes the port.
 
