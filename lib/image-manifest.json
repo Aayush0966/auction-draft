@@ -567,8 +567,7 @@
     "madara uchiha": "images/villains/17-madara-uchiha.webp",
     "muzan kibutsuji": "images/villains/18-muzan-kibutsuji.webp",
     "cruella de vil": "images/villains/19-cruella-de-vil.jpg",
-    "scar": "images/villains/20-scar.jpg",
-    "roshan kaami": "images/villains/21-roshan-kaami.svg"
+    "scar": "images/villains/20-scar.jpg"
   },
   "byFolder": {
     "dream-house": [
@@ -2789,10 +2788,6 @@
       {
         "name": "Scar",
         "url": "images/villains/20-scar.jpg"
-      },
-      {
-        "name": "Roshan Kaami",
-        "url": "images/villains/21-roshan-kaami.svg"
       }
     ]
   }
