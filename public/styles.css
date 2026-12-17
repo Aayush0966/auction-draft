@@ -675,3 +675,40 @@ body.dark .lc.ai-card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 50%
   .pool-grid { grid-template-columns: 1fr; max-height: 280px; }
   .pool-head { align-items: flex-start; flex-direction: column; }
 }
+
+/* ─── Landing redesign (design_standard): near-black, deep green, gilt.
+   Flat colour, one surface level, ledger rules instead of badge cards. ─── */
+.home-page { --paper:#0b100e; --surface:#101a14; --raised:#142219; --ink:#f2ead8; --mute:#a8b8ad; --faint:#7d8f83;
+  --line:#244236; --line-strong:#315c46; --soft:#122019; --accent:#d6a84b; --accent-ink:#0b100e; --accent-soft:#1d2a1a;
+  --gold:#d6a84b; --gold-soft:#1d2a1a; background:var(--paper); color:var(--ink); min-height:100dvh; }
+.home-page .top { background:rgba(11,16,14,.92); border-bottom:1px solid var(--line); }
+.home-page .brand { color:var(--ink); }
+.home-page .brand-mark { background:#1d5c3a; color:#f2ead8; box-shadow:none; border-radius:8px; }
+.home-page .help-link { color:var(--mute); } .home-page .help-link:hover { color:var(--ink); }
+.home-page .landing { padding-top:clamp(44px,6vw,88px); border-bottom:1px solid var(--line); }
+.home-page .hero-kicker { color:var(--gold); }
+.home-page .intro h1 em { color:var(--gold); }
+.home-page .lead { color:var(--mute); } .home-page .lead b { color:var(--ink); }
+.home-page .btn.primary { background:#1d5c3a; border-color:#1d5c3a; color:#fff; box-shadow:none; border-radius:10px; }
+.home-page .btn.primary:hover { background:#25734a; box-shadow:none; }
+.home-page .btn.secondary { background:transparent; border-color:var(--line-strong); color:var(--ink); box-shadow:none; border-radius:10px; }
+.home-page .btn.secondary:hover { border-color:var(--gold); background:transparent; }
+.home-page .landing-stats { border-top:1px solid var(--line); }
+.home-page .landing-stats dt { color:var(--ink); } .home-page .landing-stats dd { color:var(--mute); }
+.mode-ledger { list-style:none; margin:26px 0 0; padding:0; border-top:1px solid var(--line); }
+.mode-ledger li { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:11px 2px; border-bottom:1px solid var(--line); color:var(--mute); font-size:.92rem; }
+.mode-ledger b { color:var(--gold); font:600 .92rem var(--mono); display:inline-flex; }
+.home-page .fc-showcase-card { background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:none; padding:14px; }
+.home-page .fc-showcase-pill { background:transparent; border-color:var(--line-strong); color:var(--gold); border-radius:6px; }
+.home-page .fc-showcase-budget, .home-page .fc-showcase-card figcaption span { color:var(--mute); }
+.home-page .catalog { padding:clamp(36px,5vw,64px) 0 8px; }
+.home-page .eyebrow { color:var(--gold); }
+.home-page .count-pill { background:transparent; border:1px solid var(--line-strong); color:var(--mute); }
+.home-page .collection .cover { border-radius:10px; box-shadow:none; background:var(--soft); }
+.home-page .collection:hover .cover { transform:none; box-shadow:0 0 0 1px var(--gold); }
+.home-page .collection-label strong { color:var(--ink); }
+.home-page .collection:hover .collection-label strong { color:var(--gold); }
+.home-page .collection-label small { color:var(--mute); }
+.home-page .new-tag { background:var(--gold); color:#0b100e; }
+.home-page .site-foot { border-top:1px solid var(--line); color:var(--mute); }
+@media (prefers-reduced-motion: reduce) { .home-page * { transition:none !important; } }
