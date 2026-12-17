@@ -48,6 +48,9 @@ const ALIASES: Record<string, string> = {
 const paths: Record<string, string> = {
   gavel: '<path d="m12.5 3 7 7-3 3-7-7zM5 21l-2-2 9-9 2 2zM13 21h8M15 18h4"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
 };
 
 export function icon(type: string) {
@@ -332,23 +335,23 @@ export function home() {
   const totalLots = cols.reduce((sum, c) => sum + c.lots.length, 0);
   return `<div class="home-page"><header class="top"><div class="container nav">${brand()}
     <div class="nav-actions">${themeToggleButton('help-link nav-theme-btn')}<button class="help-link" data-a="help">How to play</button></div></div></header>
-    <main class="container"><div class="home-hero"><img src="./cover.webp" alt="Auction Draft cover art — an auction gavel with draft cards" width="960" height="640" fetchpriority="high"></div>
+    <main class="container">
     <section class="landing">
       <div class="intro">
         <p class="hero-kicker">Live multiplayer party draft</p>
         <h1>Draft the XI.<br><em>Own the table.</em></h1>
         <p class="lead">Outbid friends in live auction rooms. Collect <b>4 picks with $20</b> from any category, or draft a <b>full XI and 3 subs with $120</b> on a drag-and-drop pitch. Sell picks back at half price, then vote blind for the best lineup.</p>
-        <div class="actions"><button class="btn primary big" data-a="open-create">Create room</button><button class="btn secondary big" data-a="open-join">Join room</button></div>
+        <div class="actions"><button class="btn primary big" data-a="open-create">Create room ${icon('arrow')}</button><button class="btn secondary big" data-a="open-join">${icon('users')} Join room</button></div>
         <dl class="landing-stats">
           <div><dt>${cols.length}</dt><dd>categories</dd></div>
           <div><dt>${totalLots}</dt><dd>lots to win</dd></div>
           <div><dt>3–8</dt><dd>players per room</dd></div>
         </dl>
-        <div class="landing-badges">
-          <span>Football XI + 3 subs · $120</span>
-          <span>Party draft · 4 picks · $20</span>
-          <span>Half-price sell back · AI judge +1</span>
-        </div>
+        <ul class="mode-ledger">
+          <li><span>Football XI + 3 subs</span><b>$120</b></li>
+          <li><span>Party draft · 4 picks</span><b>$20</b></li>
+          <li><span>Sell back at half price · AI judge +1 vote</span><b>${icon('trophy')}</b></li>
+        </ul>
       </div>
       ${homeShowcaseCard()}
     </section>
