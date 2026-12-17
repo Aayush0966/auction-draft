@@ -333,38 +333,77 @@ function homeShowcaseCard() {
 export function home() {
   const cols = getDisplayCollections();
   const totalLots = cols.reduce((sum, c) => sum + c.lots.length, 0);
-  return `<div class="home-page"><header class="top"><div class="container nav">${brand()}
-    <div class="nav-actions">${themeToggleButton('help-link nav-theme-btn')}<button class="help-link" data-a="help">How to play</button></div></div></header>
-    <main class="container">
-    <section class="landing">
-      <div class="intro">
-        <p class="hero-kicker">Live multiplayer party draft</p>
-        <h1>Draft the XI.<br><em>Own the table.</em></h1>
-        <p class="lead">Outbid friends in live auction rooms. Collect <b>4 picks with $20</b> from any category, or draft a <b>full XI and 3 subs with $120</b> on a drag-and-drop pitch. Sell picks back at half price, then vote blind for the best lineup.</p>
-        <div class="actions"><button class="btn primary big" data-a="open-create">Create room ${icon('arrow')}</button><button class="btn secondary big" data-a="open-join">${icon('users')} Join room</button></div>
-        <dl class="landing-stats">
-          <div><dt>${cols.length}</dt><dd>categories</dd></div>
-          <div><dt>${totalLots}</dt><dd>lots to win</dd></div>
-          <div><dt>3–8</dt><dd>players per room</dd></div>
-        </dl>
-        <ul class="mode-ledger">
-          <li><span>Football XI + 3 subs</span><b>$120</b></li>
-          <li><span>Party draft · 4 picks</span><b>$20</b></li>
-          <li><span>Sell back at half price · AI judge +1 vote</span><b>${icon('trophy')}</b></li>
-        </ul>
+  const stageLots = cols.flatMap(c => c.lots.slice(0, 2)).slice(0, 6);
+  const ticker = cols.map(c => `<span>${esc(c.title)} <b>${c.lots.length} lots</b></span>`).join('<i>◆</i>');
+  return `<div class="home-page home2">
+  <div class="ticker" aria-hidden="true"><div class="ticker-track">${ticker}<i>◆</i>${ticker}<i>◆</i></div></div>
+  <header class="top"><div class="nav2">${brand()}<nav><a href="#modes">Modes</a><a href="#catalogue">Catalogue</a><button class="help-link" data-a="help">How to play</button>${themeToggleButton('help-link nav-theme-btn')}</nav></div></header>
+  <main>
+    <section class="stage">
+      <div class="stage-copy">
+        <p class="live-line"><span class="live-dot"></span> LIVE AUCTION · 3–8 PLAYERS · ONE ROOM CODE</p>
+        <h1><span>AUCTION</span><span class="outline">DRAFT</span></h1>
+        <p class="stage-lead">Every lot goes under the hammer. Outbid your friends, build the lineup nobody else saw coming, then win the blind vote.</p>
+        <div class="actions"><button class="btn primary big" data-a="open-create">Open the bidding ${icon('arrow')}</button><button class="btn secondary big" data-a="open-join">${icon('users')} Join with code</button></div>
+        <div class="stage-stats"><span><b>${cols.length}</b> categories</span><span><b>${totalLots}</b> lots</span><span><b>½</b> sell-back price</span></div>
       </div>
-      ${homeShowcaseCard()}
+      <div class="lot-stage" aria-label="Live lot preview">
+        <div class="lot-head"><span>LOT 07 / ${totalLots}</span><span class="lot-live">BIDDING OPEN</span></div>
+        <div class="lot-images">${stageLots.slice(0,3).map((l,i)=>`<figure class="lot-img li${i}"><img src="./${esc(l.url)}" alt="${esc(l.name)}"><figcaption>${esc(l.name)}</figcaption></figure>`).join('')}</div>
+        <div class="bid-ladder">
+          <div><span>Opening</span><b>$1</b></div><div><span>Current bid</span><b class="bid-now">$14</b></div><div><span>Your budget</span><b>$20</b></div>
+        </div>
+        <div class="bid-bar"><span></span></div>
+        <div class="bid-feed"><span>Bid $12</span><span>Bid $13</span><strong>Bid $14 — going once…</strong></div>
+        <div class="sold-stamp">SOLD</div>
+      </div>
     </section>
-    <section class="catalog"><div class="section-title"><div><p class="eyebrow">The catalogue</p><h2>Pick a category, then bid on every lot</h2></div><span class="count-pill">${totalLots} lots</span></div>
-      <div class="collection-grid">${cols
-        .map(
-          (c, i) => `<button class="collection" data-a="collection" data-v="${i}">
-        <div class="cover"><img src="./${esc(c.coverUrl)}" alt="" loading="eager" decoding="async">${NEW_FOLDERS.has(c.folder) ? '<span class="new-tag">New</span>' : ''}</div>
-        <div class="collection-label"><strong>${esc(c.title)}</strong><small>${c.lots.length} lots</small></div></button>`,
-        )
-        .join('')}</div>
+
+    <section class="modes" id="modes">
+      <div class="modes-head"><p>01 — CHOOSE YOUR TABLE</p><h2>Two ways<br>to spend it all.</h2></div>
+      <div class="mode-split">
+        <article class="mode-panel mode-xi">
+          <div class="mode-top"><span>FOOTBALL XI + BENCH</span><b>$120</b></div>
+          <h3>Draft a<br>starting XI.</h3>
+          <p>14 players. Drag them across a 4-3-3 pitch, keep 3 on the bench, survive the blind vote.</p>
+          <ul><li>11 starters + 3 subs</li><li>Formation board</li><li>Up to 6 managers</li></ul>
+          <button class="btn primary big" data-a="open-create">Create XI room ${icon('arrow')}</button>
+        </article>
+        <article class="mode-panel mode-party">
+          <div class="mode-top"><span>PARTY DRAFT</span><b>$20</b></div>
+          <h3>Four picks.<br>No mercy.</h3>
+          <p>Any category, four lots, twenty dollars. Sell a mistake back at half price and bid again.</p>
+          <ul><li>${cols.length} categories</li><li>Sell-back at ½ price</li><li>AI judge +1 vote</li></ul>
+          <button class="btn secondary big" data-a="open-create">Create party room ${icon('arrow')}</button>
+        </article>
+      </div>
     </section>
-    <footer class="site-foot"><span>${brand()}</span><span class="mute">Bid, draft, vote. One room code, every phone.</span></footer></main></div>`;
+
+    <section class="round">
+      <p class="round-kicker">02 — ONE ROUND</p>
+      <ol class="round-steps">
+        <li><span>01</span><h3>Bid</h3><p>Lots appear one by one. Raise, pass early, or let a rival overpay.</p></li>
+        <li><span>02</span><h3>Build</h3><p>Fill your four slots or your XI. Sell back at half price when plans change.</p></li>
+        <li><span>03</span><h3>Vote blind</h3><p>Lineups face off anonymously. Most votes takes 3 points, second takes 1.</p></li>
+      </ol>
+    </section>
+
+    <section class="catalog2" id="catalogue">
+      <div class="catalog2-head"><div><p>03 — THE CATALOGUE</p><h2>${totalLots} lots.<br>Pick your poison.</h2></div><span>Tap a category to inspect every lot</span></div>
+      <div class="index-list">${cols.map((c,i)=>`<button class="index-row" data-a="collection" data-v="${i}">
+        <span class="index-no">${String(i+1).padStart(2,'0')}</span>
+        <span class="index-thumb"><img src="./${esc(c.coverUrl)}" alt="" loading="lazy" decoding="async"></span>
+        <span class="index-title">${esc(c.title)}${NEW_FOLDERS.has(c.folder)?'<em>New</em>':''}</span>
+        <span class="index-count">${c.lots.length} lots</span>
+        <span class="index-arrow">${icon('arrow')}</span></button>`).join('')}</div>
+    </section>
+
+    <section class="final-cta">
+      <p>THE HAMMER IS WAITING</p><h2>Your table.<br>Your prices.</h2>
+      <div class="actions"><button class="btn primary big" data-a="open-create">Create room ${icon('arrow')}</button><button class="btn secondary big" data-a="open-join">Join room</button></div>
+    </section>
+    <footer class="site-foot"><span>${brand()}</span><span class="mute">Bid · Build · Vote blind</span></footer>
+  </main></div>`;
 }
 
 export interface DialogExtras {
