@@ -787,7 +787,9 @@ function lobby(v: View) {
     <p class="eyebrow">Room code</p>
     <div class="code-row"><div class="code">${v.code}</div><button class="btn ghost sm" id="copy-code" data-a="copy-code">${copyFeedback === 'code' ? 'Copied!' : 'Copy'}</button></div>
   </div>
-  <div class="invite-box"><label class="eyebrow" for="inv-url">Invite link</label><div class="invite-row"><input id="inv-url" readonly value="${esc(link)}" aria-label="Invite link"><button class="btn sm" id="copy-link" data-a="copy-link">${copyFeedback === 'link' ? 'Copied!' : 'Copy link'}</button></div></div>
+  <div class="invite-box"><label class="eyebrow" for="inv-url">Invite link</label><div class="invite-row"><input id="inv-url" readonly value="${esc(link)}" aria-label="Invite link"><button class="btn sm" id="copy-link" data-a="copy-link">${copyFeedback === 'link' ? 'Copied!' : 'Copy link'}</button>${
+    typeof navigator.share === 'function' ? '<button class="btn ghost sm" id="share-btn" data-a="share">Share</button>' : ''
+  }</div></div>
 </div>
 <div class="sec-row"><h2 class="sec-h">Category</h2><span class="mute">${h ? 'Pick what the table bids on' : `${esc(hostName)} picks the category`}</span></div><div class="theme-picker" role="group" aria-label="Category">${v.themes
     .map((t, k) => {
@@ -1551,6 +1553,10 @@ document.addEventListener('click', e => {
   else if (a === 'leave' || a === 'confirm-leave') leaveRoom();
   else if (a === 'copy-link' && V) {
     handleCopy('link', inviteUrl(V.code), 'Invite link copied.', 'Select and copy the invite link.');
+  } else if (a === 'share' && V) {
+    navigator
+      .share({ title: 'Auction Draft', text: `Join my auction. Room ${V.code}`, url: inviteUrl(V.code) })
+      .catch(() => undefined);
   } else if (a === 'copy-code' && V) {
     const code = V.code;
     handleCopy('code', code, `Room code ${code} copied.`, `Room code: ${code}`);
@@ -1638,6 +1644,19 @@ document.addEventListener('click', e => {
     send({ t: 'vote', v: n });
   } else {
     send({ t: a, v: raw !== undefined && raw !== '' && !isNaN(n) ? n : raw });
+  }
+});
+
+// B bids and P passes during the auction (ignored while typing or with a dialog open).
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+  const t = e.target as HTMLElement | null;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  const key = e.key.toLowerCase();
+  const btn = key === 'b' ? document.getElementById('bid-go') : key === 'p' ? document.getElementById('bid-pass') : null;
+  if (btn instanceof HTMLButtonElement && !btn.disabled) {
+    e.preventDefault();
+    btn.click();
   }
 });
 

@@ -1,6 +1,5 @@
 import catalog from '../shared/catalog.json';
 import initialManifest from '../lib/image-manifest.json';
-import { footballMeta, getFormationNodes, shortCardName } from '../shared/football';
 
 export interface LotEntry {
   name: string;
@@ -181,7 +180,7 @@ export function lotArt(name: string, theme?: string) {
 }
 
 export function brand() {
-  return `<span class="brand"><span class="brand-mark">${icon('gavel')}</span>Auction Draft</span>`;
+  return `<span class="brand"><span class="brand-mark">${icon('gavel')}</span>Auction <em>Draft</em></span>`;
 }
 
 export type ThemeMode = 'light' | 'dark';
@@ -190,11 +189,10 @@ let themeMode: ThemeMode = (() => {
   try {
     const saved = localStorage.getItem('ad-theme');
     if (saved === 'dark' || saved === 'light') return saved;
-    if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
   } catch {
     // ignore storage errors
   }
-  return 'light';
+  return 'dark';
 })();
 
 export function getThemeMode(): ThemeMode {
@@ -238,9 +236,6 @@ interface DisplayCollection {
   lots: LotEntry[];
 }
 
-/** Collections added in the latest catalogue update (marked "New" on the home page). */
-const NEW_FOLDERS = new Set(['animal-kingdom', 'sports-day', 'survival-kit', 'party-planner']);
-
 function getDisplayCollections(): DisplayCollection[] {
   const out: DisplayCollection[] = [];
   const seenFolders = new Set<string>();
@@ -274,94 +269,68 @@ function getDisplayCollections(): DisplayCollection[] {
   return out;
 }
 
-const HOME_SHOWCASE_XI = [
-  'Vinicius Junior',
-  'Pelé',
-  'Lionel Messi',
-  'Jude Bellingham',
-  'Rodri',
-  'Kevin De Bruyne',
-  'Diego Maradona',
-  'Virgil van Dijk',
-  'Cristiano Ronaldo',
-  'Trent Alexander-Arnold',
-  'Mohamed Salah',
-];
-
-function homeShowcaseCard() {
-  const nodes = getFormationNodes('4-3-3');
-  const pitchCards = nodes
-    .map((node, idx) => {
-      const player = HOME_SHOWCASE_XI[idx];
-      const url = photoFor(player, 'Football players');
-      const meta = footballMeta(player);
-      const surname = shortCardName(player);
-      return `<div class="hero-fc-node" style="left:${node.x}%;top:${node.y}%">
-        <div class="hero-fc-chip">
-          <span class="hero-fc-ovr">${meta.ovr}</span>
-          ${url ? `<img src="./${esc(url)}" alt="${esc(player)}" width="44" height="44" decoding="async">` : ''}
-          <span class="hero-fc-name">${esc(surname)}</span>
-        </div>
-      </div>`;
-    })
-    .join('');
-
-  return `<aside class="feature fc-showcase-card" aria-label="Football XI + Bench 4-3-3 pitch preview">
-    <div class="fc-showcase-head">
-      <span class="fc-showcase-pill">FC SQUAD EDITION · 4-3-3</span>
-      <span class="fc-showcase-budget">$120 Budget · 11 XI + 3 Bench</span>
-    </div>
-    <div class="fc-mini-pitch">
-      <svg class="pitch-svg" viewBox="0 0 360 440" preserveAspectRatio="none" aria-hidden="true">
-        <defs><pattern id="home-turf" width="360" height="80" patternUnits="userSpaceOnUse"><rect width="360" height="40" fill="#123d28"/><rect y="40" width="360" height="40" fill="#0f3523"/></pattern></defs>
-        <rect width="360" height="440" fill="url(#home-turf)"/>
-        <rect x="14" y="14" width="332" height="412" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
-        <line x1="14" y1="220" x2="346" y2="220" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
-        <circle cx="180" cy="220" r="44" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
-        <rect x="86" y="14" width="188" height="68" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="2"/>
-        <rect x="86" y="358" width="188" height="68" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="2"/>
-      </svg>
-      ${pitchCards}
-    </div>
-    <figcaption><strong>Drag-and-drop Starting XI</strong><span>Blind comparison vote</span></figcaption>
-  </aside>`;
-}
+const PLATE_FOLDERS = ['dream-house', 'movies', 'villains', 'dream-holiday', 'heroes', 'animal-kingdom'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
 export function home() {
   const cols = getDisplayCollections();
   const totalLots = cols.reduce((sum, c) => sum + c.lots.length, 0);
-  return `<div class="home-page"><header class="top"><div class="container nav">${brand()}
-    <div class="nav-actions">${themeToggleButton('help-link nav-theme-btn')}<button class="help-link" data-a="help">How to play</button></div></div></header>
-    <main class="container"><div class="home-hero"><img src="./cover.webp" alt="Auction Draft cover art — an auction gavel with draft cards" width="960" height="640" fetchpriority="high"></div>
-    <section class="landing">
-      <div class="intro">
-        <p class="hero-kicker">Live multiplayer party draft</p>
-        <h1>Draft the XI.<br><em>Own the table.</em></h1>
-        <p class="lead">Outbid friends in live auction rooms. Collect <b>4 picks with $20</b> from any category, or draft a <b>full XI and 3 subs with $120</b> on a drag-and-drop pitch. Sell picks back at half price, then vote blind for the best lineup.</p>
-        <div class="actions"><button class="btn primary big" data-a="open-create">Create room</button><button class="btn secondary big" data-a="open-join">Join room</button></div>
-        <dl class="landing-stats">
-          <div><dt>${cols.length}</dt><dd>categories</dd></div>
-          <div><dt>${totalLots}</dt><dd>lots to win</dd></div>
-          <div><dt>3–8</dt><dd>players per room</dd></div>
-        </dl>
-        <div class="landing-badges">
-          <span>Football XI + 3 subs · $120</span>
-          <span>Party draft · 4 picks · $20</span>
-          <span>Half-price sell back · AI judge +1</span>
-        </div>
-      </div>
-      ${homeShowcaseCard()}
-    </section>
-    <section class="catalog"><div class="section-title"><div><p class="eyebrow">The catalogue</p><h2>Pick a category, then bid on every lot</h2></div><span class="count-pill">${totalLots} lots</span></div>
-      <div class="collection-grid">${cols
-        .map(
-          (c, i) => `<button class="collection" data-a="collection" data-v="${i}">
-        <div class="cover"><img src="./${esc(c.coverUrl)}" alt="" loading="eager" decoding="async">${NEW_FOLDERS.has(c.folder) ? '<span class="new-tag">New</span>' : ''}</div>
-        <div class="collection-label"><strong>${esc(c.title)}</strong><small>${c.lots.length} lots</small></div></button>`,
-        )
-        .join('')}</div>
-    </section>
-    <footer class="site-foot"><span>${brand()}</span><span class="mute">Bid, draft, vote. One room code, every phone.</span></footer></main></div>`;
+  const plates = PLATE_FOLDERS.map(f => cols.find(c => c.folder === f)).filter((c): c is DisplayCollection => Boolean(c));
+  const steps = [
+    ['i', 'Gather', 'Open a room and share the four-letter code or invite link. Friends take their seats from their own phones.'],
+    ['ii', 'Bid', 'Each lot opens at $1 and passes round the table in turn. Bid higher, or pass and watch it go.'],
+    ['iii', 'Draft', 'Fill your slots before the money runs out. You can sell a pick back for half price to change direction.'],
+    ['iv', 'Vote', 'Lineups are revealed and the room votes in secret. The best lineup takes the night.'],
+  ];
+  const nav = (label: string, id: string) => `<a href="#${id}">${label}</a>`;
+  return `<div class="lp">
+  <section class="lp-hero" id="top">
+    <img class="lp-hero-img" src="./images/dream-garage/02-classic-vintage-car.webp" alt="" width="668" height="446" fetchpriority="high">
+    <div class="lp-hero-shade"></div><div class="lp-frame"></div>
+    <header class="lp-nav"><a class="lp-wordmark" href="#top">Auction <em>Draft</em></a>
+      <nav>${nav('House rules', 'rules')}${nav('The sales', 'sales')}${nav('Catalogue', 'catalogue')}<button class="lp-mode" data-a="toggle-theme" aria-label="Switch colour theme for the game screens">${getThemeMode() === 'dark' ? 'Light' : 'Dark'} rooms</button><button class="lp-outline" data-a="open-join">Take a paddle</button></nav></header>
+    <div class="lp-hero-body">
+      <p class="lp-kicker">An evening sale for three to eight friends</p>
+      <h1>Going, going,<br><em>drafted.</em></h1>
+      <p class="lp-lead">Twenty dollars. Four empty slots. One gavel. Outbid your friends live, then let the room vote on whose lineup deserves the night.</p>
+      <div class="lp-actions"><button class="lp-btn gold" data-a="open-create">Open an auction</button><button class="lp-btn line" data-a="open-join">Enter with a code</button></div>
+    </div>
+    <dl class="lp-board">
+      <div><dt>Players</dt><dd>3 to 8</dd></div><div><dt>Opening bid</dt><dd>$1</dd></div>
+      <div><dt>Purse</dt><dd>$20 · $120 for football</dd></div><div><dt>Catalogue</dt><dd>${cols.length} categories · ${totalLots} lots</dd></div>
+    </dl>
+  </section>
+  <section class="lp-ivory" id="rules"><div class="lp-wrap lp-rules">
+    <div class="lp-side"><p class="lp-label">I. The house rules</p><i></i></div>
+    <div><p class="lp-big">Every player arrives with <em>twenty dollars</em> and four empty slots. Lots come up one at a time, opening at a dollar. Bid, or pass and sit that one out. Spend carelessly and you will watch the last great lot go to someone else.</p>
+    <p class="lp-small">When the gavel has fallen on every lot, lineups are revealed and the room votes in secret. Most votes takes three points, second place takes one. No accounts, no downloads: one room code, every phone.</p></div>
+  </div>
+  <div class="lp-wrap lp-steps">${steps
+    .map(([n, t, d]) => `<div class="lp-step"><span class="n">${n}</span><h3>${t}</h3><p>${d}</p></div>`)
+    .join('')}</div></section>
+  <section class="lp-sales" id="sales">
+    <div class="lp-sale lp-sale-a"><img src="./images/dream-house/01-mansion.webp" alt="" decoding="async"><div class="lp-shade"></div>
+      <div class="lp-sale-in"><p class="lp-label gold">The party sale</p><h2>$20.<br><em>Four lots.</em></h2><p>Choose any category, from dream houses to Pokémon. Sell a pick back at half price if you change your mind, and an AI judge may add a bonus point.</p></div></div>
+    <div class="lp-sale lp-sale-b">
+      <svg viewBox="0 0 300 380" aria-hidden="true"><g fill="none" stroke="#d2ab5f" stroke-width="1.5" opacity=".75"><rect x="10" y="10" width="280" height="360"/><line x1="10" y1="190" x2="290" y2="190"/><circle cx="150" cy="190" r="38"/><rect x="80" y="10" width="140" height="58"/><rect x="80" y="312" width="140" height="58"/></g><g fill="#d2ab5f"><circle cx="150" cy="345" r="5"/><circle cx="45" cy="290" r="5"/><circle cx="115" cy="300" r="5"/><circle cx="185" cy="300" r="5"/><circle cx="255" cy="290" r="5"/><circle cx="80" cy="210" r="5"/><circle cx="150" cy="195" r="5"/><circle cx="220" cy="210" r="5"/><circle cx="55" cy="100" r="5"/><circle cx="150" cy="80" r="5"/><circle cx="245" cy="100" r="5"/></g></svg>
+      <div class="lp-sale-in"><p class="lp-label gold">The squad sale</p><h2>$120.<br><em>Eleven and three.</em></h2><p>A full football squad in three rounds: Legends, Superstars, then Squad players. Place them on the pitch and switch between eight formations until the votes are counted.</p></div></div>
+  </section>
+  <section class="lp-dark" id="catalogue"><div class="lp-wrap">
+    <div class="lp-cat-head"><div><p class="lp-label gold">II. The catalogue</p><h2>Plates from<br><em>the collection.</em></h2></div><p class="lp-small">${cols.length} categories, and every lot can be previewed before the bidding starts.</p></div>
+    <div class="lp-plates">${plates
+      .map(
+        (c, i) => `<button class="lp-plate" data-a="collection" data-v="${cols.indexOf(c)}"><img src="./${esc(c.coverUrl)}" alt="" decoding="async"><span class="cap"><b>Plate ${ROMAN[i]}</b><span>${esc(c.title)}</span></span></button>`,
+      )
+      .join('')}</div></div></section>
+  <section class="lp-ivory" id="paddle"><div class="lp-wrap lp-paddle-row">
+    <div><p class="lp-label">III. Take a paddle</p><h2 class="lp-cta">Raise it<br><em>when ready.</em></h2>
+      <p class="lp-small">Your host holds a four-letter code. Enter it and you are seated. Starting the sale yourself? You are the auctioneer, and the code is yours to hand out.</p>
+      <div class="lp-actions"><button class="lp-btn ink" data-a="open-create">Open an auction</button><button class="lp-btn gold" data-a="open-join">Join with a code</button></div></div>
+    <div class="lp-paddle" role="img" aria-label="An auction paddle showing a room code"><i class="stick"></i><div class="face"><small>Room</small><b>ABCD</b></div></div>
+  </div></section>
+  <footer class="lp-foot"><p class="lp-mark">Auction <em>Draft</em></p>
+    <div><span>Bid. Draft. Vote.</span><span class="links">${nav('House rules', 'rules')}${nav('The sales', 'sales')}${nav('Catalogue', 'catalogue')}</span><span>One room code, every phone</span></div></footer>
+</div>`;
 }
 
 export interface DialogExtras {
