@@ -1,82 +1,82 @@
+<div align="center">
+  <img src="public/cover.webp" alt="Auction Draft" width="640" />
+
 # Auction Draft
 
-Real-time multiplayer party game. Runs **directly on Vercel** (serverless + polling), and locally with a plain Node server.
+A live auction party game for 3 to 8 friends. Everyone gets $20 and four empty slots,<br />
+bids on lots in turn, and the room votes on whose lineup wins the night.
 
-## Deploy to Vercel (the normal way)
+**[Play it →](https://auction-draft-aayush-chettris-projects.vercel.app)**
 
-1. Import this repo in Vercel — no build settings to change (`vercel.json` configures cache headers; the client bundle `public/app.js` is committed ready-built, and the API is plain serverless functions in `api/`).
-2. Configure the existing Vercel project to use the **same Upstash Redis database as the other party games**. Set the server-only pair `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or the Vercel fallback pair `KV_REST_API_URL` and `KV_REST_API_TOKEN` (see `.env.example`). Do not provision an extra database for this game.
-3. Deploy. Done.
+</div>
 
-How it works on Vercel: there is no long-lived server. Rooms are JSON in Redis (`lib/store.js`), the game engine is `lib/game.js`, and every timed behaviour from the old WebSocket server (sold-lot delay, reconnect grace) is a lazy deadline checked on each request (`step()` in `lib/game.js`). Clients poll `GET /api/game?code&pid` every two seconds during active play, or every four seconds in the lobby and on score screens. The poll also updates presence. Hidden tabs pause; the final screen polls slowly so guests can see the host start a rematch. With no Redis env the store falls back to in-memory, which is **local-only**.
+## How to play
 
-Rooms use `ad:room:<code>` and expire six hours after creation or the last write. Redis writes use a short per-room lease and only the current lease-holder can commit. Redis is never called from the browser.
+1. One player opens a room. Everyone else joins from their own phone with the 4-letter code or the invite link.
+2. Pick a category: dream houses, food, Pokémon, powers, movies, villains, football players and more (16 in all, plus a mixed collection).
+3. Each lot opens at $1 and goes round the table. Bid higher, or pass and sit that lot out. On a computer, `B` bids and `P` passes.
+4. When every lot is sold, lineups are revealed and everyone votes in secret (no self-votes). Most votes scores 3, second place 1. An optional AI judge can add a bonus point.
 
-The shared Upstash Free database has a [500,000-command monthly quota, 250 MB storage and 10 GB monthly bandwidth](https://upstash.com/pricing/redis). It's [archived after at least 30 days of inactivity](https://upstash.com/docs/redis/help/faq); one request every few weeks keeps it active.
+**Rules in detail:** you can never bid more than your money minus $1 for each other empty slot, full lineups sit out, unsold lots fill empty slots for free, and you can sell a pick back for half price. Disconnected players auto-pass and can rejoin from the same tab; the host can skip a turn.
 
-Optional environment variables for the AI judge: `GROQ_API_KEY`, `GEMINI_API_KEY`, `CEREBRAS_API_KEY` or `OPENROUTER_API_KEY`, with optional `AI_PROVIDER` and `GROQ_MODEL`, `GEMINI_MODEL`, `CEREBRAS_MODEL` or `OPENROUTER_MODEL` overrides. If absent, or if `AI_JUDGE_DISABLE=1`, the existing built-in judge is used. `PORT` only controls the local Node server.
+**Football mode:** $120 for a full squad (an XI plus 3 on the bench) bought in three rounds, Legends, Superstars and Squad players, each opening with a 10-second look at its pool. Switch between eight formations until the votes are counted.
 
-## Run locally
+## Tech stack
+
+TypeScript client bundled with esbuild (no framework), Vercel serverless functions in `api/`, Upstash Redis (REST) for rooms, and optional AI judges (Groq, Gemini, Cerebras or OpenRouter).
+
+## How it works
+
+- **No long-lived server.** Rooms are JSON in Redis (`ad:room:<code>`, expiring 6 hours after the last write). The game rules in `lib/game.js` run on every request, and timed events such as the sold-lot pause or a reconnect grace are deadlines checked when the next request arrives.
+- **Polling.** Clients poll `GET /api/game` every 2 seconds during play and every 4 seconds in the lobby, and pause when the tab is hidden.
+- **Safe writes.** Each write takes a short per-room lease, so two players acting at once never overwrite each other. Redis is never called from the browser.
+- **Local play.** `server.js` serves the same API and `public/` on one port. Without Redis credentials it keeps rooms in memory, which is fine locally but not on Vercel.
+
+## Getting started
+
+Requires Node.js 20 or newer and [pnpm](https://pnpm.io).
+
+```bash
+git clone https://github.com/Aayush0966/auction-draft.git
+cd auction-draft
+pnpm install
+pnpm start          # builds the client, then serves the game at http://localhost:3000
+```
+
+Open the URL on several phones or browser windows. `PORT=8080 pnpm start` changes the port.
+
+All environment variables are optional locally and listed in [`.env.example`](.env.example): `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for shared rooms (required on Vercel), and an AI key such as `GROQ_API_KEY` for the AI judge.
+
+### Deploy
+
+Import the repo in Vercel and set the two Upstash variables. `vercel.json` runs `pnpm run build` and serves `public/`; the API is the plain functions in `api/`.
+
+## Scripts
+
+| Command | Does |
+| --- | --- |
+| `pnpm start` | Build the client and run the local server |
+| `pnpm build` | Index the images (`lib/image-manifest.json`) and bundle `client/` into `public/app.js` |
+| `pnpm test` | End-to-end HTTP test of a full game against a scratch server |
+| `pnpm test:redis` | Same game plus lock and expiry checks on a throwaway Redis (needs `redis-server`) |
+| `pnpm check` | TypeScript |
+
+## Project structure
 
 ```
-npm install
-npm start          # node server.js — serves the game + API at http://localhost:3000
-npm test           # end-to-end HTTP test against a scratch server
-npm run test:redis # same game flow plus lock/TTL checks on disposable Redis (requires redis-server and redis-cli)
-npm run check      # type-check the TypeScript sources
-npm run build      # rebuild public/app.js from client/ (commit the result)
+api/              Serverless endpoints: game (poll + actions), room lookup, images
+lib/              Game rules, request handling, Redis store, AI judge, image index
+client/           Every screen of the game, rendered from the room view
+shared/           Categories, lots, football squads and the types shared with the client
+public/           index.html, styles, fonts and lot images (public/images/<category>/)
+server.js         Local server for development
+test/             End-to-end tests
 ```
 
-During the auction, press `B` to bid and `P` to pass. On phones the lobby has a Share button for the invite link.
+### Images
 
-Open the URL on each phone or browser. One player creates a room, the others join with the 4-letter code.
-`PORT=8080 npm start` changes the port.
+Lot pictures live in `public/images/<category>/NN-name.webp` (720 px, WebP). Add a file to a category folder and run `pnpm build` to index it; lots without a picture show a monogram card. Football player photos list their photographer and licence in [`public/images/football-players/CREDITS.csv`](public/images/football-players/CREDITS.csv). The generic category art uses [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Fonts are Instrument Serif and Inter under the SIL Open Font Licence (`public/fonts/`).
 
-The original TypeScript/WebSocket server is kept untouched as a legacy local alternative: `npm run start:legacy`.
+## License
 
-## Where things live
-
-- `lib/game.js`      all game rules and room state (the serverless port of `server/index.ts`; server is the single source of truth)
-- `lib/handler.js`   request routing for create/join/rejoin/act/leave + room views
-- `lib/store.js`     Upstash Redis REST store, in-memory fallback locally
-- `lib/data.js`      themes and lot lists (JS port of `shared/themes.ts` + `shared/collections.ts`)
-- `api/game.js`      the single game endpoint (GET poll + POST actions)
-- `api/room.js`      room-info lookup for invite links
-- `server.js`        local dev server: serves `public/` and mounts the same handler
-- `shared/types.ts`  the `View` object sent to every client
-- `shared/themes.ts` themes and item lists (34+ items per theme; add your own — mirror them in `lib/data.js`)
-- `client/main.ts`   every screen; only the transport changed (polling + fetch instead of WebSocket)
-- `public/styles.css` all styling and colour tokens (`:root`)
-- `server/index.ts`  legacy WebSocket server, kept for local use
-
-## Images
-
-The 80 photos from `auction-draft-images.zip` are served locally as optimized WebP files in `public/images/`. The collection entries in `shared/collections.ts` connect each photo to the gallery and the Mixed collection game theme. Original themes reuse matching photos and use text-only entries for items without a matching photo. The ZIP includes the original image source manifest.
-
-### New categories and generated lot art
-
-`Animal kingdom`, `Sports day`, `Survival kit` and `Party planner` (36 lots each) use
-[Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D renders (MIT licence),
-composited onto a soft per-category backdrop. The same treatment fills generic lots that had no photo
-in Food menu, Dream house, Powers and Doraemon Gadgets. Lots that still have no photo (mostly licensed
-characters) are shown as a monogram card (`lotArt()` in `client/presentation.ts`) instead of an empty box.
-
-After adding images to a folder, run `npm run build`: it re-syncs `lib/image-manifest.json` and rebuilds `public/app.js`.
-
-### Fonts
-
-`public/fonts/` holds self-hosted Instrument Serif (display) and Inter (UI), both under the SIL Open Font Licence
-(licence files alongside).
-
-## Rules implemented
-
-$20 and 4 slots per player, 3 to 8 players, bidding opens at $1 in turn order (bid or pass, pass = out for that lot),
-you cannot bid more than your money minus $1 per other empty slot, full lineups sit out, leftovers fill empty slots free,
-secret vote (no self-vote), 3 points for most votes (ties share), 1 for second, multi-round leaderboard.
-Football players: 14 picks (XI + 3 bench) and $120. The auction runs in three rounds, in this order:
-Legends, Superstars, then Squad players (lists in `footballStages` in `shared/catalog.json`).
-Each round opens with a 10-second look at its pool (the host can start bidding early), and the pool panel
-shows every round's players as sold, yours, on the block or still to come. Managers can switch between
-8 formations any time until the votes are counted; players are re-seated in their best positions.
-Edge cases: disconnected players auto-pass once their reconnect grace runs out and can rejoin (same browser tab), host can skip a turn,
-host passes to the next player if the host leaves, lots nobody bids on go to the leftover pile.
+Code: [MIT](LICENSE) © Aayush Budhathoki. Images of characters, films and players belong to their respective owners and are used here for a non-commercial fan game.

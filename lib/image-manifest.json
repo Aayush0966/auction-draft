@@ -20,26 +20,26 @@
     "library": "images/dream-house/18-library.webp",
     "rooftop terrace": "images/dream-house/19-rooftop-terrace.webp",
     "aquarium wall": "images/dream-house/20-aquarium-wall.webp",
-    "burrito": "images/food-draft/01-burrito.webp",
-    "chinese takeaway": "images/food-draft/02-chinese-takeaway.webp",
-    "pizza": "images/food-draft/03-pizza.webp",
-    "dumplings": "images/food-draft/04-dumplings.webp",
-    "ramen": "images/food-draft/05-ramen.webp",
-    "shawarma": "images/food-draft/06-shawarma.webp",
-    "barbecue": "images/food-draft/07-barbecue.webp",
-    "tacos": "images/food-draft/08-tacos.webp",
-    "sushi": "images/food-draft/09-sushi.webp",
-    "burger": "images/food-draft/10-burger.webp",
-    "pasta": "images/food-draft/11-pasta.webp",
-    "curry": "images/food-draft/12-curry.webp",
-    "fried chicken": "images/food-draft/13-fried-chicken.webp",
-    "steak": "images/food-draft/14-steak.webp",
-    "pancakes": "images/food-draft/15-pancakes.webp",
-    "ice cream sundae": "images/food-draft/16-ice-cream-sundae.webp",
-    "salad bowl": "images/food-draft/17-salad-bowl.webp",
-    "soup": "images/food-draft/18-soup.webp",
-    "sandwich": "images/food-draft/19-sandwich.webp",
-    "chocolate cake": "images/food-draft/20-chocolate-cake.webp",
+    "burrito": "images/food/01-burrito.webp",
+    "chinese takeaway": "images/food/02-chinese-takeaway.webp",
+    "pizza": "images/food/03-pizza.webp",
+    "dumplings": "images/food/04-dumplings.webp",
+    "ramen": "images/food/05-ramen.webp",
+    "shawarma": "images/food/06-shawarma.webp",
+    "barbecue": "images/food/07-barbecue.webp",
+    "tacos": "images/food/08-tacos.webp",
+    "sushi": "images/food/09-sushi.webp",
+    "burger": "images/food/10-burger.webp",
+    "pasta": "images/food/11-pasta.webp",
+    "curry": "images/food/12-curry.webp",
+    "fried chicken": "images/food/13-fried-chicken.webp",
+    "steak": "images/food/14-steak.webp",
+    "pancakes": "images/food/15-pancakes.webp",
+    "ice cream sundae": "images/food/16-ice-cream-sundae.webp",
+    "salad bowl": "images/food/17-salad-bowl.webp",
+    "soup": "images/food/18-soup.webp",
+    "sandwich": "images/food/19-sandwich.webp",
+    "chocolate cake": "images/food/20-chocolate-cake.webp",
     "beach villa maldives": "images/dream-holiday/01-beach-villa-maldives.webp",
     "ski chalet alps": "images/dream-holiday/02-ski-chalet-alps.webp",
     "safari lodge africa": "images/dream-holiday/03-safari-lodge-africa.webp",
@@ -140,49 +140,49 @@
     "ant man": "images/avengers/10-ant-man.webp",
     "star lord": "images/avengers/18-star-lord.webp",
     "mickey mouse": "images/cartoon-characters/01-mickey-mouse.webp",
-    "donald duck": "images/cartoon-characters/02-donald-duck.jpg",
-    "tom and jerry": "images/cartoon-characters/03-tom-and-jerry.jpg",
+    "donald duck": "images/cartoon-characters/02-donald-duck.webp",
+    "tom and jerry": "images/cartoon-characters/03-tom-and-jerry.webp",
     "bugs bunny": "images/cartoon-characters/04-bugs-bunny.webp",
-    "scooby-doo": "images/cartoon-characters/05-scooby-doo.jpg",
-    "scooby doo": "images/cartoon-characters/05-scooby-doo.jpg",
-    "spongebob": "images/cartoon-characters/06-spongebob.jpg",
-    "patrick star": "images/cartoon-characters/07-patrick-star.jpg",
-    "dora the explorer": "images/cartoon-characters/08-dora-the-explorer.png",
-    "peppa pig": "images/cartoon-characters/09-peppa-pig.jpg",
+    "scooby-doo": "images/cartoon-characters/05-scooby-doo.webp",
+    "scooby doo": "images/cartoon-characters/05-scooby-doo.webp",
+    "spongebob": "images/cartoon-characters/06-spongebob.webp",
+    "patrick star": "images/cartoon-characters/07-patrick-star.webp",
+    "dora the explorer": "images/cartoon-characters/08-dora-the-explorer.webp",
+    "peppa pig": "images/cartoon-characters/09-peppa-pig.webp",
     "oggy": "images/cartoon-characters/10-oggy.webp",
-    "motu patlu": "images/cartoon-characters/11-motu-patlu.jpg",
-    "chhota bheem": "images/cartoon-characters/12-chhota-bheem.jpg",
-    "krishna": "images/cartoon-characters/13-krishna.jpg",
-    "ben 10": "images/cartoon-characters/14-ben-10.jpg",
-    "pokemon ash and pikachu together": "images/cartoon-characters/15-pokemon-ash-and-pikachu-together.png",
-    "mr bean animated": "images/cartoon-characters/16-mr-bean-animated.jpg",
-    "pink panther": "images/cartoon-characters/17-pink-panther.png",
+    "motu patlu": "images/cartoon-characters/11-motu-patlu.webp",
+    "chhota bheem": "images/cartoon-characters/12-chhota-bheem.webp",
+    "krishna": "images/cartoon-characters/13-krishna.webp",
+    "ben 10": "images/cartoon-characters/14-ben-10.webp",
+    "pokemon ash and pikachu together": "images/cartoon-characters/15-pokemon-ash-and-pikachu-together.webp",
+    "mr bean animated": "images/cartoon-characters/16-mr-bean-animated.webp",
+    "pink panther": "images/cartoon-characters/17-pink-panther.webp",
     "popeye": "images/cartoon-characters/18-popeye.webp",
-    "garfield": "images/cartoon-characters/19-garfield.png",
-    "phineas and ferb": "images/cartoon-characters/20-phineas-and-ferb.jpg",
-    "anywhere door": "images/doraemon-gadgets/01-anywhere-door.jpg",
-    "bamboo copter": "images/doraemon-gadgets/02-bamboo-copter.jpg",
-    "time machine": "images/doraemon-gadgets/03-time-machine.jpg",
+    "garfield": "images/cartoon-characters/19-garfield.webp",
+    "phineas and ferb": "images/cartoon-characters/20-phineas-and-ferb.webp",
+    "anywhere door": "images/doraemon-gadgets/01-anywhere-door.webp",
+    "bamboo copter": "images/doraemon-gadgets/02-bamboo-copter.webp",
+    "time machine": "images/doraemon-gadgets/03-time-machine.webp",
     "memory bread": "images/doraemon-gadgets/04-memory-bread.webp",
-    "big light": "images/doraemon-gadgets/05-big-light.jpg",
-    "small light": "images/doraemon-gadgets/06-small-light.jpg",
+    "big light": "images/doraemon-gadgets/05-big-light.webp",
+    "small light": "images/doraemon-gadgets/06-small-light.webp",
     "invisibility cloak": "images/doraemon-gadgets/07-invisibility-cloak.webp",
-    "translation gummy": "images/doraemon-gadgets/08-translation-gummy.jpg",
-    "air cannon": "images/doraemon-gadgets/09-air-cannon.jpg",
-    "pass-through hoop": "images/doraemon-gadgets/10-pass-through-hoop.png",
-    "pass through hoop": "images/doraemon-gadgets/10-pass-through-hoop.png",
-    "what-if phone booth": "images/doraemon-gadgets/11-what-if-phone-booth.jpg",
-    "what if phone booth": "images/doraemon-gadgets/11-what-if-phone-booth.jpg",
-    "time cloth": "images/doraemon-gadgets/12-time-cloth.jpg",
-    "dress-up camera": "images/doraemon-gadgets/13-dress-up-camera.jpg",
-    "dress up camera": "images/doraemon-gadgets/13-dress-up-camera.jpg",
-    "copy robot": "images/doraemon-gadgets/14-copy-robot.jpg",
-    "weather box": "images/doraemon-gadgets/15-weather-box.png",
-    "future diary": "images/doraemon-gadgets/16-future-diary.jpg",
-    "gulliver tunnel": "images/doraemon-gadgets/17-gulliver-tunnel.jpg",
-    "dream tunnel": "images/doraemon-gadgets/18-dream-tunnel.png",
-    "magic hand": "images/doraemon-gadgets/19-magic-hand.jpg",
-    "time belt": "images/doraemon-gadgets/20-time-belt.jpg",
+    "translation gummy": "images/doraemon-gadgets/08-translation-gummy.webp",
+    "air cannon": "images/doraemon-gadgets/09-air-cannon.webp",
+    "pass-through hoop": "images/doraemon-gadgets/10-pass-through-hoop.webp",
+    "pass through hoop": "images/doraemon-gadgets/10-pass-through-hoop.webp",
+    "what-if phone booth": "images/doraemon-gadgets/11-what-if-phone-booth.webp",
+    "what if phone booth": "images/doraemon-gadgets/11-what-if-phone-booth.webp",
+    "time cloth": "images/doraemon-gadgets/12-time-cloth.webp",
+    "dress-up camera": "images/doraemon-gadgets/13-dress-up-camera.webp",
+    "dress up camera": "images/doraemon-gadgets/13-dress-up-camera.webp",
+    "copy robot": "images/doraemon-gadgets/14-copy-robot.webp",
+    "weather box": "images/doraemon-gadgets/15-weather-box.webp",
+    "future diary": "images/doraemon-gadgets/16-future-diary.webp",
+    "gulliver tunnel": "images/doraemon-gadgets/17-gulliver-tunnel.webp",
+    "dream tunnel": "images/doraemon-gadgets/18-dream-tunnel.webp",
+    "magic hand": "images/doraemon-gadgets/19-magic-hand.webp",
+    "time belt": "images/doraemon-gadgets/20-time-belt.webp",
     "speed shoes": "images/doraemon-gadgets/21-speed-shoes.webp",
     "ghost lamp": "images/doraemon-gadgets/22-ghost-lamp.webp",
     "shadow scissors": "images/doraemon-gadgets/23-shadow-scissors.webp",
@@ -211,43 +211,43 @@
     "home spa": "images/dream-house/33-home-spa.webp",
     "panic room": "images/dream-house/34-panic-room.webp",
     "indoor waterfall": "images/dream-house/35-indoor-waterfall.webp",
-    "hot pot": "images/food-draft/21-hot-pot.webp",
-    "paella": "images/food-draft/22-paella.webp",
-    "falafel": "images/food-draft/23-falafel.webp",
-    "pho": "images/food-draft/24-pho.webp",
-    "kebab": "images/food-draft/25-kebab.webp",
-    "gyoza": "images/food-draft/26-gyoza.webp",
-    "lobster roll": "images/food-draft/27-lobster-roll.webp",
-    "poutine": "images/food-draft/28-poutine.webp",
-    "risotto": "images/food-draft/29-risotto.webp",
-    "bibimbap": "images/food-draft/30-bibimbap.webp",
-    "lionel messi": "images/football-players/01-lionel-messi.jpg",
-    "cristiano ronaldo": "images/football-players/02-cristiano-ronaldo.jpg",
-    "neymar jr": "images/football-players/03-neymar-jr.jpg",
+    "hot pot": "images/food/21-hot-pot.webp",
+    "paella": "images/food/22-paella.webp",
+    "falafel": "images/food/23-falafel.webp",
+    "pho": "images/food/24-pho.webp",
+    "kebab": "images/food/25-kebab.webp",
+    "gyoza": "images/food/26-gyoza.webp",
+    "lobster roll": "images/food/27-lobster-roll.webp",
+    "poutine": "images/food/28-poutine.webp",
+    "risotto": "images/food/29-risotto.webp",
+    "bibimbap": "images/food/30-bibimbap.webp",
+    "lionel messi": "images/football-players/01-lionel-messi.webp",
+    "cristiano ronaldo": "images/football-players/02-cristiano-ronaldo.webp",
+    "neymar jr": "images/football-players/03-neymar-jr.webp",
     "kylian mbappe": "images/football-players/04-kylian-mbappe.webp",
-    "erling haaland": "images/football-players/05-erling-haaland.jpg",
+    "erling haaland": "images/football-players/05-erling-haaland.webp",
     "jude bellingham": "images/football-players/06-jude-bellingham.webp",
     "vinicius junior": "images/football-players/07-vinicius-junior.webp",
-    "mohamed salah": "images/football-players/08-mohamed-salah.jpg",
+    "mohamed salah": "images/football-players/08-mohamed-salah.webp",
     "kevin de bruyne": "images/football-players/09-kevin-de-bruyne.webp",
-    "robert lewandowski": "images/football-players/10-robert-lewandowski.jpg",
-    "harry kane": "images/football-players/11-harry-kane.jpg",
+    "robert lewandowski": "images/football-players/10-robert-lewandowski.webp",
+    "harry kane": "images/football-players/11-harry-kane.webp",
     "son heung-min": "images/football-players/12-son-heung-min.webp",
     "son heung min": "images/football-players/12-son-heung-min.webp",
     "bukayo saka": "images/football-players/13-bukayo-saka.webp",
     "lamine yamal": "images/football-players/14-lamine-yamal.webp",
     "cole palmer": "images/football-players/15-cole-palmer.webp",
-    "jamal musiala": "images/football-players/16-jamal-musiala.jpg",
-    "pedri": "images/football-players/17-pedri.png",
-    "bruno fernandes": "images/football-players/18-bruno-fernandes.jpg",
-    "rodri": "images/football-players/19-rodri.jpg",
+    "jamal musiala": "images/football-players/16-jamal-musiala.webp",
+    "pedri": "images/football-players/17-pedri.webp",
+    "bruno fernandes": "images/football-players/18-bruno-fernandes.webp",
+    "rodri": "images/football-players/19-rodri.webp",
     "virgil van dijk": "images/football-players/20-virgil-van-dijk.webp",
     "phil foden": "images/football-players/21-phil-foden.webp",
-    "trent alexander-arnold": "images/football-players/22-trent-alexander-arnold.jpg",
-    "trent alexander arnold": "images/football-players/22-trent-alexander-arnold.jpg",
-    "pelé": "images/football-players/23-pele.jpg",
-    "pele": "images/football-players/23-pele.jpg",
-    "diego maradona": "images/football-players/24-diego-maradona.jpg",
+    "trent alexander-arnold": "images/football-players/22-trent-alexander-arnold.webp",
+    "trent alexander arnold": "images/football-players/22-trent-alexander-arnold.webp",
+    "pelé": "images/football-players/23-pele.webp",
+    "pele": "images/football-players/23-pele.webp",
+    "diego maradona": "images/football-players/24-diego-maradona.webp",
     "manuel neuer": "images/football-players/25-manuel-neuer.webp",
     "gianluigi buffon": "images/football-players/26-gianluigi-buffon.webp",
     "iker casillas": "images/football-players/27-iker-casillas.webp",
@@ -334,57 +334,57 @@
     "wayne rooney": "images/football-players/94-wayne-rooney.webp",
     "zlatan ibrahimovic": "images/football-players/95-zlatan-ibrahimovic.webp",
     "ederson": "images/football-players/96-ederson.webp",
-    "batman": "images/heroes/03-batman.png",
+    "batman": "images/heroes/03-batman.webp",
     "superman": "images/heroes/04-superman.webp",
-    "wonder woman": "images/heroes/08-wonder-woman.jpg",
+    "wonder woman": "images/heroes/08-wonder-woman.webp",
     "naruto": "images/heroes/09-naruto.webp",
-    "goku": "images/heroes/10-goku.jpg",
-    "luffy": "images/heroes/11-luffy.jpg",
-    "tanjiro": "images/heroes/12-tanjiro.jpg",
-    "deku": "images/heroes/13-deku.png",
-    "ash ketchum": "images/heroes/15-ash-ketchum.png",
+    "goku": "images/heroes/10-goku.webp",
+    "luffy": "images/heroes/11-luffy.webp",
+    "tanjiro": "images/heroes/12-tanjiro.webp",
+    "deku": "images/heroes/13-deku.webp",
+    "ash ketchum": "images/heroes/15-ash-ketchum.webp",
     "nobita": "images/heroes/16-nobita.webp",
-    "doraemon": "images/heroes/17-doraemon.jpg",
-    "shinchan": "images/heroes/18-shinchan.jpg",
-    "mario": "images/heroes/19-mario.jpg",
+    "doraemon": "images/heroes/17-doraemon.webp",
+    "shinchan": "images/heroes/18-shinchan.webp",
+    "mario": "images/heroes/19-mario.webp",
     "sonic": "images/heroes/20-sonic.webp",
-    "flame kaiser": "images/idaten-jump-bikes/01-flame-kaiser.jpg",
+    "flame kaiser": "images/idaten-jump-bikes/01-flame-kaiser.webp",
     "neptune": "images/idaten-jump-bikes/02-neptune.webp",
     "imperial tiger": "images/idaten-jump-bikes/03-imperial-tiger.webp",
     "imperial dragon": "images/idaten-jump-bikes/04-imperial-dragon.webp",
     "aero scissors": "images/idaten-jump-bikes/05-aero-scissors.webp",
-    "thunder king": "images/idaten-jump-bikes/06-thunder-king.jpg",
-    "mountain lion": "images/idaten-jump-bikes/07-mountain-lion.png",
+    "thunder king": "images/idaten-jump-bikes/06-thunder-king.webp",
+    "mountain lion": "images/idaten-jump-bikes/07-mountain-lion.webp",
     "hammer head": "images/idaten-jump-bikes/08-hammer-head.webp",
     "bloody fang": "images/idaten-jump-bikes/09-bloody-fang.webp",
     "imperial x": "images/idaten-jump-bikes/10-imperial-x.webp",
-    "sho yamato with flame kaiser": "images/idaten-jump-bikes/11-sho-yamato-with-flame-kaiser.jpg",
-    "kakeru sakamaki bike": "images/idaten-jump-bikes/12-kakeru-sakamaki-bike.jpg",
-    "makoto shido bike": "images/idaten-jump-bikes/13-makoto-shido-bike.jpg",
-    "kyoichi shido bike": "images/idaten-jump-bikes/14-kyoichi-shido-bike.jpg",
-    "arthur bike": "images/idaten-jump-bikes/15-arthur-bike.jpg",
-    "ayumu yamato bike": "images/idaten-jump-bikes/16-ayumu-yamato-bike.jpg",
-    "gabu samejima bike": "images/idaten-jump-bikes/17-gabu-samejima-bike.jpg",
-    "taiga samejima bike": "images/idaten-jump-bikes/18-taiga-samejima-bike.jpg",
-    "hosuke the owl": "images/idaten-jump-bikes/19-hosuke-the-owl.png",
-    "idaten jump race start": "images/idaten-jump-bikes/20-idaten-jump-race-start.jpg",
-    "titanic": "images/movies/01-titanic.jpg",
-    "avatar": "images/movies/02-avatar.jpg",
+    "sho yamato with flame kaiser": "images/idaten-jump-bikes/11-sho-yamato-with-flame-kaiser.webp",
+    "kakeru sakamaki bike": "images/idaten-jump-bikes/12-kakeru-sakamaki-bike.webp",
+    "makoto shido bike": "images/idaten-jump-bikes/13-makoto-shido-bike.webp",
+    "kyoichi shido bike": "images/idaten-jump-bikes/14-kyoichi-shido-bike.webp",
+    "arthur bike": "images/idaten-jump-bikes/15-arthur-bike.webp",
+    "ayumu yamato bike": "images/idaten-jump-bikes/16-ayumu-yamato-bike.webp",
+    "gabu samejima bike": "images/idaten-jump-bikes/17-gabu-samejima-bike.webp",
+    "taiga samejima bike": "images/idaten-jump-bikes/18-taiga-samejima-bike.webp",
+    "hosuke the owl": "images/idaten-jump-bikes/19-hosuke-the-owl.webp",
+    "idaten jump race start": "images/idaten-jump-bikes/20-idaten-jump-race-start.webp",
+    "titanic": "images/movies/01-titanic.webp",
+    "avatar": "images/movies/02-avatar.webp",
     "avengers endgame": "images/movies/03-avengers-endgame.webp",
-    "batman the dark knight": "images/movies/05-batman-the-dark-knight.jpg",
-    "harry potter": "images/movies/06-harry-potter.jpg",
-    "jurassic park": "images/movies/07-jurassic-park.jpg",
-    "frozen": "images/movies/08-frozen.jpg",
-    "toy story": "images/movies/09-toy-story.jpg",
+    "batman the dark knight": "images/movies/05-batman-the-dark-knight.webp",
+    "harry potter": "images/movies/06-harry-potter.webp",
+    "jurassic park": "images/movies/07-jurassic-park.webp",
+    "frozen": "images/movies/08-frozen.webp",
+    "toy story": "images/movies/09-toy-story.webp",
     "the lion king": "images/movies/10-the-lion-king.webp",
     "inception": "images/movies/11-inception.webp",
-    "interstellar": "images/movies/12-interstellar.jpg",
-    "joker": "images/movies/13-joker.jpg",
+    "interstellar": "images/movies/12-interstellar.webp",
+    "joker": "images/movies/13-joker.webp",
     "john wick": "images/movies/14-john-wick.webp",
-    "fast and furious": "images/movies/15-fast-and-furious.jpg",
-    "kung fu panda": "images/movies/16-kung-fu-panda.jpg",
-    "minions": "images/movies/17-minions.jpg",
-    "shrek": "images/movies/18-shrek.jpg",
+    "fast and furious": "images/movies/15-fast-and-furious.webp",
+    "kung fu panda": "images/movies/16-kung-fu-panda.webp",
+    "minions": "images/movies/17-minions.webp",
+    "shrek": "images/movies/18-shrek.webp",
     "coco": "images/movies/19-coco.webp",
     "your name": "images/movies/20-your-name.webp",
     "disco ball": "images/party-planner/01-disco-ball.webp",
@@ -424,47 +424,47 @@
     "photo booth": "images/party-planner/34-photo-booth.webp",
     "party bags": "images/party-planner/35-party-bags.webp",
     "fancy dress": "images/party-planner/36-fancy-dress.webp",
-    "pikachu": "images/pokemon/01-pikachu.png",
-    "charizard": "images/pokemon/02-charizard.png",
-    "bulbasaur": "images/pokemon/03-bulbasaur.jpg",
-    "squirtle": "images/pokemon/04-squirtle.png",
-    "eevee": "images/pokemon/05-eevee.png",
-    "mewtwo": "images/pokemon/06-mewtwo.jpg",
-    "gengar": "images/pokemon/07-gengar.png",
-    "snorlax": "images/pokemon/08-snorlax.png",
-    "dragonite": "images/pokemon/09-dragonite.png",
-    "lucario": "images/pokemon/10-lucario.png",
-    "greninja": "images/pokemon/11-greninja.png",
-    "jigglypuff": "images/pokemon/12-jigglypuff.png",
-    "psyduck": "images/pokemon/13-psyduck.png",
-    "meowth": "images/pokemon/14-meowth.png",
-    "charmander": "images/pokemon/15-charmander.jpg",
-    "blastoise": "images/pokemon/16-blastoise.png",
+    "pikachu": "images/pokemon/01-pikachu.webp",
+    "charizard": "images/pokemon/02-charizard.webp",
+    "bulbasaur": "images/pokemon/03-bulbasaur.webp",
+    "squirtle": "images/pokemon/04-squirtle.webp",
+    "eevee": "images/pokemon/05-eevee.webp",
+    "mewtwo": "images/pokemon/06-mewtwo.webp",
+    "gengar": "images/pokemon/07-gengar.webp",
+    "snorlax": "images/pokemon/08-snorlax.webp",
+    "dragonite": "images/pokemon/09-dragonite.webp",
+    "lucario": "images/pokemon/10-lucario.webp",
+    "greninja": "images/pokemon/11-greninja.webp",
+    "jigglypuff": "images/pokemon/12-jigglypuff.webp",
+    "psyduck": "images/pokemon/13-psyduck.webp",
+    "meowth": "images/pokemon/14-meowth.webp",
+    "charmander": "images/pokemon/15-charmander.webp",
+    "blastoise": "images/pokemon/16-blastoise.webp",
     "venusaur": "images/pokemon/17-venusaur.webp",
     "gyarados": "images/pokemon/18-gyarados.webp",
     "lapras": "images/pokemon/19-lapras.webp",
-    "ditto": "images/pokemon/20-ditto.png",
-    "flight": "images/powers/01-flight.jpg",
+    "ditto": "images/pokemon/20-ditto.webp",
+    "flight": "images/powers/01-flight.webp",
     "super strength": "images/powers/02-super-strength.webp",
-    "invisibility": "images/powers/03-invisibility.jpg",
-    "teleportation": "images/powers/04-teleportation.jpg",
-    "time travel": "images/powers/05-time-travel.jpg",
-    "mind reading": "images/powers/06-mind-reading.png",
+    "invisibility": "images/powers/03-invisibility.webp",
+    "teleportation": "images/powers/04-teleportation.webp",
+    "time travel": "images/powers/05-time-travel.webp",
+    "mind reading": "images/powers/06-mind-reading.webp",
     "super speed": "images/powers/07-super-speed.webp",
-    "fire control": "images/powers/08-fire-control.png",
+    "fire control": "images/powers/08-fire-control.webp",
     "water control": "images/powers/09-water-control.webp",
     "lightning control": "images/powers/10-lightning-control.webp",
-    "healing": "images/powers/11-healing.jpg",
-    "shape shifting": "images/powers/12-shape-shifting.jpg",
+    "healing": "images/powers/11-healing.webp",
+    "shape shifting": "images/powers/12-shape-shifting.webp",
     "telekinesis": "images/powers/13-telekinesis.webp",
-    "x-ray vision": "images/powers/14-x-ray-vision.jpg",
-    "x ray vision": "images/powers/14-x-ray-vision.jpg",
+    "x-ray vision": "images/powers/14-x-ray-vision.webp",
+    "x ray vision": "images/powers/14-x-ray-vision.webp",
     "super intelligence": "images/powers/15-super-intelligence.webp",
     "force field": "images/powers/16-force-field.webp",
-    "weather control": "images/powers/17-weather-control.jpg",
+    "weather control": "images/powers/17-weather-control.webp",
     "talking to animals": "images/powers/18-talking-to-animals.webp",
-    "duplication": "images/powers/19-duplication.jpg",
-    "immortality": "images/powers/20-immortality.jpg",
+    "duplication": "images/powers/19-duplication.webp",
+    "immortality": "images/powers/20-immortality.webp",
     "precognition": "images/powers/21-precognition.webp",
     "magnetokinesis": "images/powers/22-magnetokinesis.webp",
     "sonic scream": "images/powers/23-sonic-scream.webp",
@@ -551,23 +551,23 @@
     "teddy bear": "images/survival-kit/34-teddy-bear.webp",
     "parachute": "images/survival-kit/35-parachute.webp",
     "hourglass": "images/survival-kit/36-hourglass.webp",
-    "darth vader": "images/villains/03-darth-vader.jpg",
-    "voldemort": "images/villains/04-voldemort.jpg",
-    "ultron": "images/villains/06-ultron.jpg",
+    "darth vader": "images/villains/03-darth-vader.webp",
+    "voldemort": "images/villains/04-voldemort.webp",
+    "ultron": "images/villains/06-ultron.webp",
     "green goblin": "images/villains/07-green-goblin.webp",
-    "magneto": "images/villains/08-magneto.jpg",
-    "lex luthor": "images/villains/09-lex-luthor.jpg",
+    "magneto": "images/villains/08-magneto.webp",
+    "lex luthor": "images/villains/09-lex-luthor.webp",
     "harley quinn": "images/villains/10-harley-quinn.webp",
-    "venom": "images/villains/11-venom.jpg",
-    "doctor octopus": "images/villains/12-doctor-octopus.jpg",
-    "bowser": "images/villains/13-bowser.png",
-    "team rocket": "images/villains/14-team-rocket.png",
-    "frieza": "images/villains/15-frieza.jpg",
+    "venom": "images/villains/11-venom.webp",
+    "doctor octopus": "images/villains/12-doctor-octopus.webp",
+    "bowser": "images/villains/13-bowser.webp",
+    "team rocket": "images/villains/14-team-rocket.webp",
+    "frieza": "images/villains/15-frieza.webp",
     "orochimaru": "images/villains/16-orochimaru.webp",
     "madara uchiha": "images/villains/17-madara-uchiha.webp",
     "muzan kibutsuji": "images/villains/18-muzan-kibutsuji.webp",
-    "cruella de vil": "images/villains/19-cruella-de-vil.jpg",
-    "scar": "images/villains/20-scar.jpg"
+    "cruella de vil": "images/villains/19-cruella-de-vil.webp",
+    "scar": "images/villains/20-scar.webp"
   },
   "byFolder": {
     "dream-house": [
@@ -712,126 +712,126 @@
         "url": "images/dream-house/35-indoor-waterfall.webp"
       }
     ],
-    "food-draft": [
+    "food": [
       {
         "name": "Burrito",
-        "url": "images/food-draft/01-burrito.webp"
+        "url": "images/food/01-burrito.webp"
       },
       {
         "name": "Chinese takeaway",
-        "url": "images/food-draft/02-chinese-takeaway.webp"
+        "url": "images/food/02-chinese-takeaway.webp"
       },
       {
         "name": "Pizza",
-        "url": "images/food-draft/03-pizza.webp"
+        "url": "images/food/03-pizza.webp"
       },
       {
         "name": "Dumplings",
-        "url": "images/food-draft/04-dumplings.webp"
+        "url": "images/food/04-dumplings.webp"
       },
       {
         "name": "Ramen",
-        "url": "images/food-draft/05-ramen.webp"
+        "url": "images/food/05-ramen.webp"
       },
       {
         "name": "Shawarma",
-        "url": "images/food-draft/06-shawarma.webp"
+        "url": "images/food/06-shawarma.webp"
       },
       {
         "name": "Barbecue",
-        "url": "images/food-draft/07-barbecue.webp"
+        "url": "images/food/07-barbecue.webp"
       },
       {
         "name": "Tacos",
-        "url": "images/food-draft/08-tacos.webp"
+        "url": "images/food/08-tacos.webp"
       },
       {
         "name": "Sushi",
-        "url": "images/food-draft/09-sushi.webp"
+        "url": "images/food/09-sushi.webp"
       },
       {
         "name": "Burger",
-        "url": "images/food-draft/10-burger.webp"
+        "url": "images/food/10-burger.webp"
       },
       {
         "name": "Pasta",
-        "url": "images/food-draft/11-pasta.webp"
+        "url": "images/food/11-pasta.webp"
       },
       {
         "name": "Curry",
-        "url": "images/food-draft/12-curry.webp"
+        "url": "images/food/12-curry.webp"
       },
       {
         "name": "Fried chicken",
-        "url": "images/food-draft/13-fried-chicken.webp"
+        "url": "images/food/13-fried-chicken.webp"
       },
       {
         "name": "Steak",
-        "url": "images/food-draft/14-steak.webp"
+        "url": "images/food/14-steak.webp"
       },
       {
         "name": "Pancakes",
-        "url": "images/food-draft/15-pancakes.webp"
+        "url": "images/food/15-pancakes.webp"
       },
       {
         "name": "Ice cream sundae",
-        "url": "images/food-draft/16-ice-cream-sundae.webp"
+        "url": "images/food/16-ice-cream-sundae.webp"
       },
       {
         "name": "Salad bowl",
-        "url": "images/food-draft/17-salad-bowl.webp"
+        "url": "images/food/17-salad-bowl.webp"
       },
       {
         "name": "Soup",
-        "url": "images/food-draft/18-soup.webp"
+        "url": "images/food/18-soup.webp"
       },
       {
         "name": "Sandwich",
-        "url": "images/food-draft/19-sandwich.webp"
+        "url": "images/food/19-sandwich.webp"
       },
       {
         "name": "Chocolate cake",
-        "url": "images/food-draft/20-chocolate-cake.webp"
+        "url": "images/food/20-chocolate-cake.webp"
       },
       {
         "name": "Hot pot",
-        "url": "images/food-draft/21-hot-pot.webp"
+        "url": "images/food/21-hot-pot.webp"
       },
       {
         "name": "Paella",
-        "url": "images/food-draft/22-paella.webp"
+        "url": "images/food/22-paella.webp"
       },
       {
         "name": "Falafel",
-        "url": "images/food-draft/23-falafel.webp"
+        "url": "images/food/23-falafel.webp"
       },
       {
         "name": "Pho",
-        "url": "images/food-draft/24-pho.webp"
+        "url": "images/food/24-pho.webp"
       },
       {
         "name": "Kebab",
-        "url": "images/food-draft/25-kebab.webp"
+        "url": "images/food/25-kebab.webp"
       },
       {
         "name": "Gyoza",
-        "url": "images/food-draft/26-gyoza.webp"
+        "url": "images/food/26-gyoza.webp"
       },
       {
         "name": "Lobster roll",
-        "url": "images/food-draft/27-lobster-roll.webp"
+        "url": "images/food/27-lobster-roll.webp"
       },
       {
         "name": "Poutine",
-        "url": "images/food-draft/28-poutine.webp"
+        "url": "images/food/28-poutine.webp"
       },
       {
         "name": "Risotto",
-        "url": "images/food-draft/29-risotto.webp"
+        "url": "images/food/29-risotto.webp"
       },
       {
         "name": "Bibimbap",
-        "url": "images/food-draft/30-bibimbap.webp"
+        "url": "images/food/30-bibimbap.webp"
       }
     ],
     "dream-holiday": [
@@ -1233,11 +1233,11 @@
       },
       {
         "name": "Donald Duck",
-        "url": "images/cartoon-characters/02-donald-duck.jpg"
+        "url": "images/cartoon-characters/02-donald-duck.webp"
       },
       {
         "name": "Tom and Jerry",
-        "url": "images/cartoon-characters/03-tom-and-jerry.jpg"
+        "url": "images/cartoon-characters/03-tom-and-jerry.webp"
       },
       {
         "name": "Bugs Bunny",
@@ -1245,23 +1245,23 @@
       },
       {
         "name": "Scooby-Doo",
-        "url": "images/cartoon-characters/05-scooby-doo.jpg"
+        "url": "images/cartoon-characters/05-scooby-doo.webp"
       },
       {
         "name": "SpongeBob",
-        "url": "images/cartoon-characters/06-spongebob.jpg"
+        "url": "images/cartoon-characters/06-spongebob.webp"
       },
       {
         "name": "Patrick Star",
-        "url": "images/cartoon-characters/07-patrick-star.jpg"
+        "url": "images/cartoon-characters/07-patrick-star.webp"
       },
       {
         "name": "Dora the Explorer",
-        "url": "images/cartoon-characters/08-dora-the-explorer.png"
+        "url": "images/cartoon-characters/08-dora-the-explorer.webp"
       },
       {
         "name": "Peppa Pig",
-        "url": "images/cartoon-characters/09-peppa-pig.jpg"
+        "url": "images/cartoon-characters/09-peppa-pig.webp"
       },
       {
         "name": "Oggy",
@@ -1269,31 +1269,31 @@
       },
       {
         "name": "Motu Patlu",
-        "url": "images/cartoon-characters/11-motu-patlu.jpg"
+        "url": "images/cartoon-characters/11-motu-patlu.webp"
       },
       {
         "name": "Chhota Bheem",
-        "url": "images/cartoon-characters/12-chhota-bheem.jpg"
+        "url": "images/cartoon-characters/12-chhota-bheem.webp"
       },
       {
         "name": "Krishna",
-        "url": "images/cartoon-characters/13-krishna.jpg"
+        "url": "images/cartoon-characters/13-krishna.webp"
       },
       {
         "name": "Ben 10",
-        "url": "images/cartoon-characters/14-ben-10.jpg"
+        "url": "images/cartoon-characters/14-ben-10.webp"
       },
       {
         "name": "Pokemon Ash and Pikachu together",
-        "url": "images/cartoon-characters/15-pokemon-ash-and-pikachu-together.png"
+        "url": "images/cartoon-characters/15-pokemon-ash-and-pikachu-together.webp"
       },
       {
         "name": "Mr Bean animated",
-        "url": "images/cartoon-characters/16-mr-bean-animated.jpg"
+        "url": "images/cartoon-characters/16-mr-bean-animated.webp"
       },
       {
         "name": "Pink Panther",
-        "url": "images/cartoon-characters/17-pink-panther.png"
+        "url": "images/cartoon-characters/17-pink-panther.webp"
       },
       {
         "name": "Popeye",
@@ -1301,25 +1301,25 @@
       },
       {
         "name": "Garfield",
-        "url": "images/cartoon-characters/19-garfield.png"
+        "url": "images/cartoon-characters/19-garfield.webp"
       },
       {
         "name": "Phineas and Ferb",
-        "url": "images/cartoon-characters/20-phineas-and-ferb.jpg"
+        "url": "images/cartoon-characters/20-phineas-and-ferb.webp"
       }
     ],
     "doraemon-gadgets": [
       {
         "name": "Anywhere Door",
-        "url": "images/doraemon-gadgets/01-anywhere-door.jpg"
+        "url": "images/doraemon-gadgets/01-anywhere-door.webp"
       },
       {
         "name": "Bamboo Copter",
-        "url": "images/doraemon-gadgets/02-bamboo-copter.jpg"
+        "url": "images/doraemon-gadgets/02-bamboo-copter.webp"
       },
       {
         "name": "Time Machine",
-        "url": "images/doraemon-gadgets/03-time-machine.jpg"
+        "url": "images/doraemon-gadgets/03-time-machine.webp"
       },
       {
         "name": "Memory Bread",
@@ -1327,11 +1327,11 @@
       },
       {
         "name": "Big Light",
-        "url": "images/doraemon-gadgets/05-big-light.jpg"
+        "url": "images/doraemon-gadgets/05-big-light.webp"
       },
       {
         "name": "Small Light",
-        "url": "images/doraemon-gadgets/06-small-light.jpg"
+        "url": "images/doraemon-gadgets/06-small-light.webp"
       },
       {
         "name": "Invisibility Cloak",
@@ -1339,55 +1339,55 @@
       },
       {
         "name": "Translation Gummy",
-        "url": "images/doraemon-gadgets/08-translation-gummy.jpg"
+        "url": "images/doraemon-gadgets/08-translation-gummy.webp"
       },
       {
         "name": "Air Cannon",
-        "url": "images/doraemon-gadgets/09-air-cannon.jpg"
+        "url": "images/doraemon-gadgets/09-air-cannon.webp"
       },
       {
         "name": "Pass-Through Hoop",
-        "url": "images/doraemon-gadgets/10-pass-through-hoop.png"
+        "url": "images/doraemon-gadgets/10-pass-through-hoop.webp"
       },
       {
         "name": "What-If Phone Booth",
-        "url": "images/doraemon-gadgets/11-what-if-phone-booth.jpg"
+        "url": "images/doraemon-gadgets/11-what-if-phone-booth.webp"
       },
       {
         "name": "Time Cloth",
-        "url": "images/doraemon-gadgets/12-time-cloth.jpg"
+        "url": "images/doraemon-gadgets/12-time-cloth.webp"
       },
       {
         "name": "Dress-Up Camera",
-        "url": "images/doraemon-gadgets/13-dress-up-camera.jpg"
+        "url": "images/doraemon-gadgets/13-dress-up-camera.webp"
       },
       {
         "name": "Copy Robot",
-        "url": "images/doraemon-gadgets/14-copy-robot.jpg"
+        "url": "images/doraemon-gadgets/14-copy-robot.webp"
       },
       {
         "name": "Weather Box",
-        "url": "images/doraemon-gadgets/15-weather-box.png"
+        "url": "images/doraemon-gadgets/15-weather-box.webp"
       },
       {
         "name": "Future Diary",
-        "url": "images/doraemon-gadgets/16-future-diary.jpg"
+        "url": "images/doraemon-gadgets/16-future-diary.webp"
       },
       {
         "name": "Gulliver Tunnel",
-        "url": "images/doraemon-gadgets/17-gulliver-tunnel.jpg"
+        "url": "images/doraemon-gadgets/17-gulliver-tunnel.webp"
       },
       {
         "name": "Dream Tunnel",
-        "url": "images/doraemon-gadgets/18-dream-tunnel.png"
+        "url": "images/doraemon-gadgets/18-dream-tunnel.webp"
       },
       {
         "name": "Magic Hand",
-        "url": "images/doraemon-gadgets/19-magic-hand.jpg"
+        "url": "images/doraemon-gadgets/19-magic-hand.webp"
       },
       {
         "name": "Time Belt",
-        "url": "images/doraemon-gadgets/20-time-belt.jpg"
+        "url": "images/doraemon-gadgets/20-time-belt.webp"
       },
       {
         "name": "Speed Shoes",
@@ -1425,15 +1425,15 @@
     "football-players": [
       {
         "name": "Lionel Messi",
-        "url": "images/football-players/01-lionel-messi.jpg"
+        "url": "images/football-players/01-lionel-messi.webp"
       },
       {
         "name": "Cristiano Ronaldo",
-        "url": "images/football-players/02-cristiano-ronaldo.jpg"
+        "url": "images/football-players/02-cristiano-ronaldo.webp"
       },
       {
         "name": "Neymar Jr",
-        "url": "images/football-players/03-neymar-jr.jpg"
+        "url": "images/football-players/03-neymar-jr.webp"
       },
       {
         "name": "Kylian Mbappe",
@@ -1441,7 +1441,7 @@
       },
       {
         "name": "Erling Haaland",
-        "url": "images/football-players/05-erling-haaland.jpg"
+        "url": "images/football-players/05-erling-haaland.webp"
       },
       {
         "name": "Jude Bellingham",
@@ -1453,7 +1453,7 @@
       },
       {
         "name": "Mohamed Salah",
-        "url": "images/football-players/08-mohamed-salah.jpg"
+        "url": "images/football-players/08-mohamed-salah.webp"
       },
       {
         "name": "Kevin De Bruyne",
@@ -1461,11 +1461,11 @@
       },
       {
         "name": "Robert Lewandowski",
-        "url": "images/football-players/10-robert-lewandowski.jpg"
+        "url": "images/football-players/10-robert-lewandowski.webp"
       },
       {
         "name": "Harry Kane",
-        "url": "images/football-players/11-harry-kane.jpg"
+        "url": "images/football-players/11-harry-kane.webp"
       },
       {
         "name": "Son Heung-min",
@@ -1485,19 +1485,19 @@
       },
       {
         "name": "Jamal Musiala",
-        "url": "images/football-players/16-jamal-musiala.jpg"
+        "url": "images/football-players/16-jamal-musiala.webp"
       },
       {
         "name": "Pedri",
-        "url": "images/football-players/17-pedri.png"
+        "url": "images/football-players/17-pedri.webp"
       },
       {
         "name": "Bruno Fernandes",
-        "url": "images/football-players/18-bruno-fernandes.jpg"
+        "url": "images/football-players/18-bruno-fernandes.webp"
       },
       {
         "name": "Rodri",
-        "url": "images/football-players/19-rodri.jpg"
+        "url": "images/football-players/19-rodri.webp"
       },
       {
         "name": "Virgil van Dijk",
@@ -1509,15 +1509,15 @@
       },
       {
         "name": "Trent Alexander-Arnold",
-        "url": "images/football-players/22-trent-alexander-arnold.jpg"
+        "url": "images/football-players/22-trent-alexander-arnold.webp"
       },
       {
         "name": "Pelé",
-        "url": "images/football-players/23-pele.jpg"
+        "url": "images/football-players/23-pele.webp"
       },
       {
         "name": "Diego Maradona",
-        "url": "images/football-players/24-diego-maradona.jpg"
+        "url": "images/football-players/24-diego-maradona.webp"
       },
       {
         "name": "Manuel Neuer",
@@ -1811,15 +1811,15 @@
     "heroes": [
       {
         "name": "Spider-Man",
-        "url": "images/heroes/01-spider-man.jpg"
+        "url": "images/heroes/01-spider-man.webp"
       },
       {
         "name": "Iron Man",
-        "url": "images/heroes/02-iron-man.jpg"
+        "url": "images/heroes/02-iron-man.webp"
       },
       {
         "name": "Batman",
-        "url": "images/heroes/03-batman.png"
+        "url": "images/heroes/03-batman.webp"
       },
       {
         "name": "Superman",
@@ -1831,15 +1831,15 @@
       },
       {
         "name": "Thor",
-        "url": "images/heroes/06-thor.png"
+        "url": "images/heroes/06-thor.webp"
       },
       {
         "name": "Hulk",
-        "url": "images/heroes/07-hulk.png"
+        "url": "images/heroes/07-hulk.webp"
       },
       {
         "name": "Wonder Woman",
-        "url": "images/heroes/08-wonder-woman.jpg"
+        "url": "images/heroes/08-wonder-woman.webp"
       },
       {
         "name": "Naruto",
@@ -1847,27 +1847,27 @@
       },
       {
         "name": "Goku",
-        "url": "images/heroes/10-goku.jpg"
+        "url": "images/heroes/10-goku.webp"
       },
       {
         "name": "Luffy",
-        "url": "images/heroes/11-luffy.jpg"
+        "url": "images/heroes/11-luffy.webp"
       },
       {
         "name": "Tanjiro",
-        "url": "images/heroes/12-tanjiro.jpg"
+        "url": "images/heroes/12-tanjiro.webp"
       },
       {
         "name": "Deku",
-        "url": "images/heroes/13-deku.png"
+        "url": "images/heroes/13-deku.webp"
       },
       {
         "name": "Ben 10",
-        "url": "images/heroes/14-ben-10.jpg"
+        "url": "images/heroes/14-ben-10.webp"
       },
       {
         "name": "Ash Ketchum",
-        "url": "images/heroes/15-ash-ketchum.png"
+        "url": "images/heroes/15-ash-ketchum.webp"
       },
       {
         "name": "Nobita",
@@ -1875,15 +1875,15 @@
       },
       {
         "name": "Doraemon",
-        "url": "images/heroes/17-doraemon.jpg"
+        "url": "images/heroes/17-doraemon.webp"
       },
       {
         "name": "Shinchan",
-        "url": "images/heroes/18-shinchan.jpg"
+        "url": "images/heroes/18-shinchan.webp"
       },
       {
         "name": "Mario",
-        "url": "images/heroes/19-mario.jpg"
+        "url": "images/heroes/19-mario.webp"
       },
       {
         "name": "Sonic",
@@ -1893,7 +1893,7 @@
     "idaten-jump-bikes": [
       {
         "name": "Flame Kaiser",
-        "url": "images/idaten-jump-bikes/01-flame-kaiser.jpg"
+        "url": "images/idaten-jump-bikes/01-flame-kaiser.webp"
       },
       {
         "name": "Neptune",
@@ -1913,11 +1913,11 @@
       },
       {
         "name": "Thunder King",
-        "url": "images/idaten-jump-bikes/06-thunder-king.jpg"
+        "url": "images/idaten-jump-bikes/06-thunder-king.webp"
       },
       {
         "name": "Mountain Lion",
-        "url": "images/idaten-jump-bikes/07-mountain-lion.png"
+        "url": "images/idaten-jump-bikes/07-mountain-lion.webp"
       },
       {
         "name": "Hammer Head",
@@ -1933,53 +1933,53 @@
       },
       {
         "name": "Sho Yamato with Flame Kaiser",
-        "url": "images/idaten-jump-bikes/11-sho-yamato-with-flame-kaiser.jpg"
+        "url": "images/idaten-jump-bikes/11-sho-yamato-with-flame-kaiser.webp"
       },
       {
         "name": "Kakeru Sakamaki bike",
-        "url": "images/idaten-jump-bikes/12-kakeru-sakamaki-bike.jpg"
+        "url": "images/idaten-jump-bikes/12-kakeru-sakamaki-bike.webp"
       },
       {
         "name": "Makoto Shido bike",
-        "url": "images/idaten-jump-bikes/13-makoto-shido-bike.jpg"
+        "url": "images/idaten-jump-bikes/13-makoto-shido-bike.webp"
       },
       {
         "name": "Kyoichi Shido bike",
-        "url": "images/idaten-jump-bikes/14-kyoichi-shido-bike.jpg"
+        "url": "images/idaten-jump-bikes/14-kyoichi-shido-bike.webp"
       },
       {
         "name": "Arthur bike",
-        "url": "images/idaten-jump-bikes/15-arthur-bike.jpg"
+        "url": "images/idaten-jump-bikes/15-arthur-bike.webp"
       },
       {
         "name": "Ayumu Yamato bike",
-        "url": "images/idaten-jump-bikes/16-ayumu-yamato-bike.jpg"
+        "url": "images/idaten-jump-bikes/16-ayumu-yamato-bike.webp"
       },
       {
         "name": "Gabu Samejima bike",
-        "url": "images/idaten-jump-bikes/17-gabu-samejima-bike.jpg"
+        "url": "images/idaten-jump-bikes/17-gabu-samejima-bike.webp"
       },
       {
         "name": "Taiga Samejima bike",
-        "url": "images/idaten-jump-bikes/18-taiga-samejima-bike.jpg"
+        "url": "images/idaten-jump-bikes/18-taiga-samejima-bike.webp"
       },
       {
         "name": "Hosuke the owl",
-        "url": "images/idaten-jump-bikes/19-hosuke-the-owl.png"
+        "url": "images/idaten-jump-bikes/19-hosuke-the-owl.webp"
       },
       {
         "name": "Idaten Jump race start",
-        "url": "images/idaten-jump-bikes/20-idaten-jump-race-start.jpg"
+        "url": "images/idaten-jump-bikes/20-idaten-jump-race-start.webp"
       }
     ],
     "movies": [
       {
         "name": "Titanic",
-        "url": "images/movies/01-titanic.jpg"
+        "url": "images/movies/01-titanic.webp"
       },
       {
         "name": "Avatar",
-        "url": "images/movies/02-avatar.jpg"
+        "url": "images/movies/02-avatar.webp"
       },
       {
         "name": "Avengers Endgame",
@@ -1991,23 +1991,23 @@
       },
       {
         "name": "Batman The Dark Knight",
-        "url": "images/movies/05-batman-the-dark-knight.jpg"
+        "url": "images/movies/05-batman-the-dark-knight.webp"
       },
       {
         "name": "Harry Potter",
-        "url": "images/movies/06-harry-potter.jpg"
+        "url": "images/movies/06-harry-potter.webp"
       },
       {
         "name": "Jurassic Park",
-        "url": "images/movies/07-jurassic-park.jpg"
+        "url": "images/movies/07-jurassic-park.webp"
       },
       {
         "name": "Frozen",
-        "url": "images/movies/08-frozen.jpg"
+        "url": "images/movies/08-frozen.webp"
       },
       {
         "name": "Toy Story",
-        "url": "images/movies/09-toy-story.jpg"
+        "url": "images/movies/09-toy-story.webp"
       },
       {
         "name": "The Lion King",
@@ -2019,11 +2019,11 @@
       },
       {
         "name": "Interstellar",
-        "url": "images/movies/12-interstellar.jpg"
+        "url": "images/movies/12-interstellar.webp"
       },
       {
         "name": "Joker",
-        "url": "images/movies/13-joker.jpg"
+        "url": "images/movies/13-joker.webp"
       },
       {
         "name": "John Wick",
@@ -2031,19 +2031,19 @@
       },
       {
         "name": "Fast and Furious",
-        "url": "images/movies/15-fast-and-furious.jpg"
+        "url": "images/movies/15-fast-and-furious.webp"
       },
       {
         "name": "Kung Fu Panda",
-        "url": "images/movies/16-kung-fu-panda.jpg"
+        "url": "images/movies/16-kung-fu-panda.webp"
       },
       {
         "name": "Minions",
-        "url": "images/movies/17-minions.jpg"
+        "url": "images/movies/17-minions.webp"
       },
       {
         "name": "Shrek",
-        "url": "images/movies/18-shrek.jpg"
+        "url": "images/movies/18-shrek.webp"
       },
       {
         "name": "Coco",
@@ -2203,67 +2203,67 @@
     "pokemon": [
       {
         "name": "Pikachu",
-        "url": "images/pokemon/01-pikachu.png"
+        "url": "images/pokemon/01-pikachu.webp"
       },
       {
         "name": "Charizard",
-        "url": "images/pokemon/02-charizard.png"
+        "url": "images/pokemon/02-charizard.webp"
       },
       {
         "name": "Bulbasaur",
-        "url": "images/pokemon/03-bulbasaur.jpg"
+        "url": "images/pokemon/03-bulbasaur.webp"
       },
       {
         "name": "Squirtle",
-        "url": "images/pokemon/04-squirtle.png"
+        "url": "images/pokemon/04-squirtle.webp"
       },
       {
         "name": "Eevee",
-        "url": "images/pokemon/05-eevee.png"
+        "url": "images/pokemon/05-eevee.webp"
       },
       {
         "name": "Mewtwo",
-        "url": "images/pokemon/06-mewtwo.jpg"
+        "url": "images/pokemon/06-mewtwo.webp"
       },
       {
         "name": "Gengar",
-        "url": "images/pokemon/07-gengar.png"
+        "url": "images/pokemon/07-gengar.webp"
       },
       {
         "name": "Snorlax",
-        "url": "images/pokemon/08-snorlax.png"
+        "url": "images/pokemon/08-snorlax.webp"
       },
       {
         "name": "Dragonite",
-        "url": "images/pokemon/09-dragonite.png"
+        "url": "images/pokemon/09-dragonite.webp"
       },
       {
         "name": "Lucario",
-        "url": "images/pokemon/10-lucario.png"
+        "url": "images/pokemon/10-lucario.webp"
       },
       {
         "name": "Greninja",
-        "url": "images/pokemon/11-greninja.png"
+        "url": "images/pokemon/11-greninja.webp"
       },
       {
         "name": "Jigglypuff",
-        "url": "images/pokemon/12-jigglypuff.png"
+        "url": "images/pokemon/12-jigglypuff.webp"
       },
       {
         "name": "Psyduck",
-        "url": "images/pokemon/13-psyduck.png"
+        "url": "images/pokemon/13-psyduck.webp"
       },
       {
         "name": "Meowth",
-        "url": "images/pokemon/14-meowth.png"
+        "url": "images/pokemon/14-meowth.webp"
       },
       {
         "name": "Charmander",
-        "url": "images/pokemon/15-charmander.jpg"
+        "url": "images/pokemon/15-charmander.webp"
       },
       {
         "name": "Blastoise",
-        "url": "images/pokemon/16-blastoise.png"
+        "url": "images/pokemon/16-blastoise.webp"
       },
       {
         "name": "Venusaur",
@@ -2279,13 +2279,13 @@
       },
       {
         "name": "Ditto",
-        "url": "images/pokemon/20-ditto.png"
+        "url": "images/pokemon/20-ditto.webp"
       }
     ],
     "powers": [
       {
         "name": "Flight",
-        "url": "images/powers/01-flight.jpg"
+        "url": "images/powers/01-flight.webp"
       },
       {
         "name": "Super Strength",
@@ -2293,19 +2293,19 @@
       },
       {
         "name": "Invisibility",
-        "url": "images/powers/03-invisibility.jpg"
+        "url": "images/powers/03-invisibility.webp"
       },
       {
         "name": "Teleportation",
-        "url": "images/powers/04-teleportation.jpg"
+        "url": "images/powers/04-teleportation.webp"
       },
       {
         "name": "Time Travel",
-        "url": "images/powers/05-time-travel.jpg"
+        "url": "images/powers/05-time-travel.webp"
       },
       {
         "name": "Mind Reading",
-        "url": "images/powers/06-mind-reading.png"
+        "url": "images/powers/06-mind-reading.webp"
       },
       {
         "name": "Super Speed",
@@ -2313,7 +2313,7 @@
       },
       {
         "name": "Fire Control",
-        "url": "images/powers/08-fire-control.png"
+        "url": "images/powers/08-fire-control.webp"
       },
       {
         "name": "Water Control",
@@ -2325,11 +2325,11 @@
       },
       {
         "name": "Healing",
-        "url": "images/powers/11-healing.jpg"
+        "url": "images/powers/11-healing.webp"
       },
       {
         "name": "Shape Shifting",
-        "url": "images/powers/12-shape-shifting.jpg"
+        "url": "images/powers/12-shape-shifting.webp"
       },
       {
         "name": "Telekinesis",
@@ -2337,7 +2337,7 @@
       },
       {
         "name": "X-Ray Vision",
-        "url": "images/powers/14-x-ray-vision.jpg"
+        "url": "images/powers/14-x-ray-vision.webp"
       },
       {
         "name": "Super Intelligence",
@@ -2349,7 +2349,7 @@
       },
       {
         "name": "Weather Control",
-        "url": "images/powers/17-weather-control.jpg"
+        "url": "images/powers/17-weather-control.webp"
       },
       {
         "name": "Talking to Animals",
@@ -2357,11 +2357,11 @@
       },
       {
         "name": "Duplication",
-        "url": "images/powers/19-duplication.jpg"
+        "url": "images/powers/19-duplication.webp"
       },
       {
         "name": "Immortality",
-        "url": "images/powers/20-immortality.jpg"
+        "url": "images/powers/20-immortality.webp"
       },
       {
         "name": "Precognition",
@@ -2715,23 +2715,23 @@
       },
       {
         "name": "Thanos",
-        "url": "images/villains/02-thanos.jpg"
+        "url": "images/villains/02-thanos.webp"
       },
       {
         "name": "Darth Vader",
-        "url": "images/villains/03-darth-vader.jpg"
+        "url": "images/villains/03-darth-vader.webp"
       },
       {
         "name": "Voldemort",
-        "url": "images/villains/04-voldemort.jpg"
+        "url": "images/villains/04-voldemort.webp"
       },
       {
         "name": "Loki",
-        "url": "images/villains/05-loki.jpg"
+        "url": "images/villains/05-loki.webp"
       },
       {
         "name": "Ultron",
-        "url": "images/villains/06-ultron.jpg"
+        "url": "images/villains/06-ultron.webp"
       },
       {
         "name": "Green Goblin",
@@ -2739,11 +2739,11 @@
       },
       {
         "name": "Magneto",
-        "url": "images/villains/08-magneto.jpg"
+        "url": "images/villains/08-magneto.webp"
       },
       {
         "name": "Lex Luthor",
-        "url": "images/villains/09-lex-luthor.jpg"
+        "url": "images/villains/09-lex-luthor.webp"
       },
       {
         "name": "Harley Quinn",
@@ -2751,23 +2751,23 @@
       },
       {
         "name": "Venom",
-        "url": "images/villains/11-venom.jpg"
+        "url": "images/villains/11-venom.webp"
       },
       {
         "name": "Doctor Octopus",
-        "url": "images/villains/12-doctor-octopus.jpg"
+        "url": "images/villains/12-doctor-octopus.webp"
       },
       {
         "name": "Bowser",
-        "url": "images/villains/13-bowser.png"
+        "url": "images/villains/13-bowser.webp"
       },
       {
         "name": "Team Rocket",
-        "url": "images/villains/14-team-rocket.png"
+        "url": "images/villains/14-team-rocket.webp"
       },
       {
         "name": "Frieza",
-        "url": "images/villains/15-frieza.jpg"
+        "url": "images/villains/15-frieza.webp"
       },
       {
         "name": "Orochimaru",
@@ -2783,11 +2783,11 @@
       },
       {
         "name": "Cruella de Vil",
-        "url": "images/villains/19-cruella-de-vil.jpg"
+        "url": "images/villains/19-cruella-de-vil.webp"
       },
       {
         "name": "Scar",
-        "url": "images/villains/20-scar.jpg"
+        "url": "images/villains/20-scar.webp"
       }
     ]
   }
