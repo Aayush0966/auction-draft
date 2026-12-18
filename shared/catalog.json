@@ -109,7 +109,7 @@
       ]
     },
     {
-      "folder": "food-draft",
+      "folder": "food",
       "title": "Food draft",
       "icon": "food",
       "cover": "pizza",
@@ -1067,7 +1067,7 @@
   },
   "themeFolders": {
     "Dream house": "dream-house",
-    "Food menu": "food-draft",
+    "Food menu": "food",
     "Avengers": "avengers",
     "Pokemon": "pokemon",
     "Powers": "powers",
