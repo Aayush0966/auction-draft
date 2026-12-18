@@ -1,1 +1,25 @@
-{"dependencies":{"ws":"^8.18.0"},"devDependencies":{"@types/node":"^22.0.0","@types/ws":"^8.5.12","esbuild":"^0.24.0","tsx":"^4.19.0","typescript":"^5.6.0"},"name":"auction-draft","private":true,"scripts":{"build":"node scripts/sync-images.js && esbuild client/main.ts --bundle --minify --outfile=public/app.js","check":"tsc --noEmit","dev:legacy":"tsx watch server/index.ts","start":"node server.js","start:legacy":"npm run build && tsx server/index.ts","test":"node test/http.js","test:redis":"node test/redis.js"},"version":"1.0.0"}
+{
+  "name": "auction-draft",
+  "version": "1.0.0",
+  "description": "A live auction party game for 3 to 8 friends: bid on lots with $20, build a lineup and let the room vote.",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://auction-draft-aayush-chettris-projects.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aayush0966/auction-draft.git"
+  },
+  "author": "Aayush Budhathoki (https://github.com/Aayush0966)",
+  "scripts": {
+    "build": "node scripts/sync-images.js && esbuild client/main.ts --bundle --minify --outfile=public/app.js",
+    "start": "pnpm run build && node server.js",
+    "check": "tsc --noEmit",
+    "test": "pnpm run build && node test/http.js",
+    "test:redis": "node test/redis.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  }
+}
