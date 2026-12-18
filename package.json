@@ -11,7 +11,7 @@
   },
   "author": "Aayush Budhathoki (https://github.com/Aayush0966)",
   "scripts": {
-    "build": "node scripts/sync-images.js && esbuild client/main.ts --bundle --minify --outfile=public/app.js",
+    "build": "node scripts/sync-images.js && esbuild client/main.ts --bundle --minify --outfile=public/main.js",
     "start": "pnpm run build && node server.js",
     "check": "tsc --noEmit",
     "test": "pnpm run build && node test/http.js",
