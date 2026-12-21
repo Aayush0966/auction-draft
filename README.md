@@ -3,6 +3,8 @@
 
 # Auction Draft
 
+**Live:** https://auctiondraft.lowkeybuilds.dev
+
 A live auction party game for 3 to 8 friends. Everyone gets $20 and four empty slots,<br />
 bids on lots in turn, and the room votes on whose lineup wins the night.
 
