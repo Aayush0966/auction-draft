@@ -447,7 +447,7 @@ async function poll() {
 }
 
 function pollInterval() {
-  return V?.phase === 'auction' || V?.phase === 'vote' || V?.phase === 'reveal'
+  return V?.phase === 'auction' || V?.phase === 'vote'
     ? ACTIVE_POLL_MS : QUIET_POLL_MS;
 }
 
@@ -1496,7 +1496,7 @@ function draw(force = false) {
       lotKey && lotKey === lastLotKey ? document.querySelector<HTMLElement>('.hero > .art') : null;
     lastLotKey = lotKey;
 
-    const renderer = V.phase === 'reveal' ? vote : { lobby, auction, vote, results, final }[V.phase];
+    const renderer = { lobby, auction, vote, results, final }[V.phase];
     $.innerHTML = renderer(V);
 
     // Keep the exact hero .art node on the same lot so bids never cause image flicker

@@ -1,4 +1,5 @@
 node_modules/
+.vercel/
 .env*
 !.env.example
 # Built by `pnpm build` (Vercel builds it on deploy)
