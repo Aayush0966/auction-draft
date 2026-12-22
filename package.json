@@ -4,12 +4,15 @@
   "description": "A live auction party game for 3 to 8 friends: bid on lots with $20, build a lineup and let the room vote.",
   "private": true,
   "license": "MIT",
-  "homepage": "https://auction-draft-aayush-chettris-projects.vercel.app",
+  "homepage": "https://auctiondraft.lowkeybuilds.dev",
   "repository": {
     "type": "git",
     "url": "https://github.com/Aayush0966/auction-draft.git"
   },
   "author": "Aayush Budhathoki (https://github.com/Aayush0966)",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/sync-images.js && esbuild client/main.ts --bundle --minify --outfile=public/js/main.js",
     "start": "pnpm run build && node server.js",
@@ -19,7 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "esbuild": "^0.24.0",
+    "esbuild": "^0.25.12",
     "typescript": "^5.6.0"
   }
 }

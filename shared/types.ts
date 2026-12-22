@@ -1,4 +1,4 @@
-export type Phase = 'lobby' | 'auction' | 'reveal' | 'vote' | 'results' | 'final';
+export type Phase = 'lobby' | 'auction' | 'vote' | 'results' | 'final';
 
 export interface Pick {
   t: string;
@@ -59,7 +59,6 @@ export interface View {
   sold: { w: number; price: number } | null;
   soldElapsedMs?: number;
   soldDurationMs?: number;
-  rv: number;
   players: PubPlayer[];
   myVote: number;
   votes: number[] | null;
