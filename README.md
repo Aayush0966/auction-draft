@@ -3,12 +3,10 @@
 
 # Auction Draft
 
-**Live:** https://auctiondraft.lowkeybuilds.dev
-
 A live auction party game for 3 to 8 friends. Everyone gets $20 and four empty slots,<br />
 bids on lots in turn, and the room votes on whose lineup wins the night.
 
-**[Play it →](https://auction-draft-aayush-chettris-projects.vercel.app)**
+**[Play it → auctiondraft.lowkeybuilds.dev](https://auctiondraft.lowkeybuilds.dev)**
 
 </div>
 
@@ -58,7 +56,7 @@ Import the repo in Vercel and set the two Upstash variables. `vercel.json` runs 
 | Command | Does |
 | --- | --- |
 | `pnpm start` | Build the client and run the local server |
-| `pnpm build` | Index the images (`lib/image-manifest.json`) and bundle `client/` into `public/app.js` |
+| `pnpm build` | Index the images (`lib/image-manifest.json`) and bundle `client/` into `public/js/main.js` |
 | `pnpm test` | End-to-end HTTP test of a full game against a scratch server |
 | `pnpm test:redis` | Same game plus lock and expiry checks on a throwaway Redis (needs `redis-server`) |
 | `pnpm check` | TypeScript |
@@ -77,7 +75,7 @@ test/             End-to-end tests
 
 ### Images
 
-Lot pictures live in `public/images/<category>/NN-name.webp` (720 px, WebP). Add a file to a category folder and run `pnpm build` to index it; lots without a picture show a monogram card. Football player photos list their photographer and licence in [`public/images/football-players/CREDITS.csv`](public/images/football-players/CREDITS.csv). The generic category art uses [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Fonts are Instrument Serif and Inter under the SIL Open Font Licence (`public/fonts/`).
+Lot pictures live in `public/images/<category>/NN-name.webp` (720 px, WebP). Add a file to a category folder and run `pnpm build` to index it; lots without a picture show a monogram card. Football photos taken from Wikimedia Commons list their photographer and licence in [`public/images/football-players/CREDITS.csv`](public/images/football-players/CREDITS.csv). The generic category art uses [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Fonts are Instrument Serif and Inter under the SIL Open Font Licence (`public/fonts/`).
 
 ## License
 
